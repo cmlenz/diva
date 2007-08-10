@@ -10,3 +10,4 @@ Lightweight and Modern Framework for Python Web Applications
 
 * `Installation <install.html>`_
 * `Form Processing <forms.html>`_
+* `Generated API Documentation <api/index.html>`_

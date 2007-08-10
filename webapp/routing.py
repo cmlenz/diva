@@ -29,7 +29,7 @@ from webapp import app
 from webapp.http import abort, request
 from webapp.utils import partial, relpath
 
-__all__ = ['path_to', 'redirect_to']
+__all__ = ['Routing', 'path_to', 'redirect_to']
 __docformat__ = 'restructuredtext en'
 
 log = logging.getLogger('webapp.routing')
