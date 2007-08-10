@@ -1,0 +1,33 @@
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:py="http://genshi.edgewall.org/" py:strip=""
+      xmlns:xi="http://www.w3.org/2001/XInclude">
+  <ul>
+    <li class="frame" py:for="idx, (frame, locals) in enumerate(frames)"
+        py:with="is_last = idx == len(frames) - 1">
+      <a href="#frame${idx}" id="#frame${idx}">
+        <span class="${classes('file', 'toggle', expanded=is_last)}">
+          ${_("File %(name)s, line %(line)s, in", name=frame.filename,
+              line=frame.lineno)}
+        </span>
+        <var>${frame.name}</var>
+      </a>
+      <py:if test="frame.filename and frame.lineno"
+             py:with="before, line, after = get_source_lines(frame.filename, frame.lineno)">
+        <div py:if="before or after"
+             style="${not is_last and 'display: none' or None}">
+          <h4>Source:</h4>
+          <ol start="${frame.lineno - len(before)}">
+            <li py:for="line in before"><code>${line or u'\xa0'}</code></li>
+            <li class="current"><code>${line or u'\xa0'}</code></li>
+            <li py:for="line in after"><code>${line or u'\xa0'}</code></li>
+          </ol>
+        </div>
+      </py:if>
+      <div py:if="locals" class="vars"
+           style="${not is_last and 'display: none' or None}">
+        <h4>Variables:</h4>
+        <xi:include href="debug_node.html" py:with="node=locals" />
+      </div>
+    </li>
+  </ul>
+</html>

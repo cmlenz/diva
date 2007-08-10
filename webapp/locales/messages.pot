@@ -1,0 +1,175 @@
+# Translations template for Webapp.
+# Copyright (C) 2007 ORGANIZATION
+# This file is distributed under the same license as the Webapp project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2007.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: Webapp 1.0\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2007-07-16 19:59+0200\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 0.9dev-r227\n"
+
+#: webapp/errors.py:190
+#, python-format
+msgid "URL: %(url)s"
+msgstr ""
+
+#: webapp/errors.py:191
+msgid "Traceback:"
+msgstr ""
+
+#: webapp/errors.py:196
+msgid "Environment:"
+msgstr ""
+
+#: webapp/errors.py:202
+#, python-format
+msgid "[ERROR] %(type)s: %(value)s"
+msgstr ""
+
+#: webapp/forms.py:171
+msgid "Missing or invalid form token. Are cookies enabled?"
+msgstr ""
+
+#: webapp/security.py:236
+msgid "The account does not exist or the password provided is incorrect."
+msgstr ""
+
+#: webapp/security.py:240
+msgid "Login requires cookies to be enabled."
+msgstr ""
+
+#: webapp/security.py:267
+msgid "You have successfully logged in."
+msgstr ""
+
+#: webapp/security.py:280
+msgid "You have successfully logged out."
+msgstr ""
+
+#: webapp/validation.py:231
+#, python-format
+msgid "Please provide at least %(num)s item."
+msgid_plural "Please provide at least %(num)s items."
+msgstr[0] ""
+msgstr[1] ""
+
+#: webapp/validation.py:237
+#, python-format
+msgid "Please provide no more than %(num)s item."
+msgid_plural "Please provide no more than %(num)s items."
+msgstr[0] ""
+msgstr[1] ""
+
+#: webapp/validation.py:267 webapp/validation.py:298
+msgid "This field is required."
+msgstr ""
+
+#: webapp/validation.py:272
+#, python-format
+msgid "Please enter at least %(num)s character."
+msgid_plural "Please enter at least %(num)s characters."
+msgstr[0] ""
+msgstr[1] ""
+
+#: webapp/validation.py:278
+#, python-format
+msgid "Please enter no more than %(num)s character."
+msgid_plural "Please enter no more than %(num)s characters."
+msgstr[0] ""
+msgstr[1] ""
+
+#: webapp/validation.py:283
+#, python-format
+msgid "Value does not match pattern \"%(pattern)s\"."
+msgstr ""
+
+#: webapp/validation.py:303
+msgid "Please enter a whole number."
+msgstr ""
+
+#: webapp/validation.py:308
+#, python-format
+msgid "Ensure this value is greater than or equal to %(value)s."
+msgstr ""
+
+#: webapp/validation.py:313
+#, python-format
+msgid "Ensure this value is less than or equal to %(value)s."
+msgstr ""
+
+#: webapp/templates/login.html:13 webapp/templates/login.html:19
+#: webapp/templates/login.html:44
+msgid "Log in"
+msgstr ""
+
+#: webapp/templates/login.html:23
+msgid "Name:"
+msgstr ""
+
+#: webapp/templates/login.html:33
+msgid "Password:"
+msgstr ""
+
+#: webapp/templates/internals/debug.html:15
+#: webapp/templates/internals/debug.html:118
+msgid "Debugger"
+msgstr ""
+
+#: webapp/templates/internals/debug.html:122
+msgid "Python Traceback"
+msgstr ""
+
+#: webapp/templates/internals/debug.html:127
+msgid "Template"
+msgstr ""
+
+#: webapp/templates/internals/debug.html:140
+msgid "Template Context"
+msgstr ""
+
+#: webapp/templates/internals/debug.html:145
+msgid "System Information"
+msgstr ""
+
+#: webapp/templates/internals/debug_node.html:33
+msgid "(no members)"
+msgstr ""
+
+#: webapp/templates/internals/debug_tb.html:16
+#, python-format
+msgid "File %(name)s, line %(line)s, in"
+msgstr ""
+
+#: webapp/templates/internals/debug_tb.html:25
+msgid "Source:"
+msgstr ""
+
+#: webapp/templates/internals/debug_tb.html:35
+msgid "Variables:"
+msgstr ""
+
+#: webapp/templates/internals/sysinfo.html:11
+msgid "Name"
+msgstr ""
+
+#: webapp/templates/internals/sysinfo.html:11
+msgid "Version"
+msgstr ""
+
+#: webapp/templates/ui/paging.html:11
+msgid "Previous page"
+msgstr ""
+
+#: webapp/templates/ui/paging.html:19
+msgid "Next page"
+msgstr ""
+

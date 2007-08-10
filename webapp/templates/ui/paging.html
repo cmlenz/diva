@@ -1,0 +1,15 @@
+<ul class="paging" xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:py="http://genshi.edgewall.org/" py:if="paginator.has_more_pages">
+  <li py:choose="paginator.has_previous_page" class="previous">
+    <a py:when="" href="?page=${paginator.page - 1}" title="Previous page">&larr;</a>
+    <py:otherwise>&larr;</py:otherwise>
+  </li>
+  <li py:for="page in range(1, paginator.num_pages + 1)"
+      class="${classes(current=page == paginator.page)}">
+    <a href="?page=${page}" py:strip="page == paginator.page">${page}</a>
+  </li>
+  <li py:choose="paginator.has_next_page" class="next">
+    <a py:when="" href="?page=${paginator.page + 1}" title="Next page">&rarr;</a>
+    <py:otherwise>&rarr;</py:otherwise>
+  </li>
+</ul>

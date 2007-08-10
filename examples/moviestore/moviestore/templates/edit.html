@@ -1,0 +1,58 @@
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:py="http://genshi.edgewall.org/"
+      xmlns:xi="http://www.w3.org/2001/XInclude">
+  <xi:include href="layout.html" />
+  <head>
+    <title py:choose="movie is not None">
+      <py:when test="True">Movie: ${movie.title}</py:when>
+      <py:otherwise>New Movie</py:otherwise>
+    </title>
+  </head>
+  <body>
+    <h2 py:choose="movie is not None">
+      <py:when test="True">Movie: ${movie.title}</py:when>
+      <py:otherwise>New Movie</py:otherwise>
+    </h2>
+
+    <form name="movie" method="post" action="">
+      <dl>
+        <dt><label for="title">Title:</label></dt>
+        <dd>
+          <input type="text" id="title" name="title" />
+          <div py:if="'title' in errors" class="error">
+            ${errors.title}
+          </div>
+        </dd>
+        <dt><label for="year">Year:</label></dt>
+        <dd>
+          <input type="text" id="year" name="year" />
+          <div py:if="'year' in errors" class="error">
+            ${errors.year}
+          </div>
+        </dd>
+        <dt><label for="genre_id">Genre:</label></dt>
+        <dd>
+          <select id="genre_id" name="genre_id">
+            <option py:for="genre in genres" value="${genre.id}">${genre.name}</option>
+          </select>
+          <div py:if="'genre_id' in errors" class="error">
+            ${errors.genre_id}
+          </div>
+        </dd>
+        <dt><label for="description">Description:</label></dt>
+        <dd>
+          <textarea id="description" name="description" rows="10" cols="60"></textarea>
+          <div py:if="'description' in errors" class="error">
+            ${errors.description}
+          </div>
+        </dd>
+      </dl>
+
+      <p>
+        <input type="submit" value="${_('Save')}" />
+        <input type="submit" name="cancel" value="${_('Cancel')}" />
+      </p>
+    </form>
+
+  </body>
+</html>

@@ -1,0 +1,42 @@
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:xi="http://www.w3.org/2001/XInclude"
+      xmlns:py="http://genshi.edgewall.org/" py:strip="">
+
+  <head py:match="head" py:attrs="select('@*')">
+    <title py:with="title = list(select('title/text()'))">
+      <py:if test="title">${title} –</py:if> ${_("Moviestore")}
+    </title>
+    <link rel="stylesheet" type="text/css" href="${path_to.media('style.css')}" />
+    <script type="text/javascript" src="${path_to.media('scripts/jquery.js')}"></script>
+    ${select("*[local-name() != 'title']")}
+  </head>
+
+  <body py:match="body" py:attrs="select('@*')">
+    <div id="header">
+      <h1>
+        <a href="${path_to('index')}">Moviestore</a>
+      </h1>
+      <p class="loginstatus" py:choose="user.anonymous">
+        <py:when test="True">
+          You are not currently logged in.<br />
+          <a href="${path_to.login()}">Log in</a>
+        </py:when>
+        <py:otherwise>
+          ${_("You are currently logged in as %(name)s.", name=user.login)}<br />
+          <a href="${path_to.logout()}">Log out</a>
+        </py:otherwise>
+      </p>
+    </div>
+
+    <div id="content">
+      <xi:include href="ui/flash.html" />
+      ${select('*|text()')}
+    </div>
+
+    <div id="footer">
+      ${_("© 2007 Edgewall Software")} &nbsp;|&nbsp;
+      <a href="/imprint.html">Imprint</a>
+    </div>
+  </body>
+
+</html>

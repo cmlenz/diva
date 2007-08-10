@@ -1,0 +1,33 @@
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:py="http://genshi.edgewall.org/" py:strip=""
+      xmlns:xi="http://www.w3.org/2001/XInclude">
+  <?python
+    import pkg_resources, sys
+    from genshi.builder import tag
+    from webapp.ui import DataGrid, DataColumn
+
+    dependencies = []
+    def collect_dependencies(requirement):
+        dist = pkg_resources.get_distribution(requirement)
+        info = (dist.project_name, dist.version, dist.location)
+        if info not in dependencies:
+            dependencies.append(info)
+            for requirement in dist.requires():
+                collect_dependencies(requirement)
+    collect_dependencies(app.package)
+    dependencies.insert(0, ('Python', sys.version, sys.prefix))
+
+    class InfoGrid(DataGrid):
+        name = DataColumn(label=_('Name'), header=True)
+        version = DataColumn(label=_('Version'))
+
+        def render_name(self, item):
+            return item[0]
+
+        def render_version(self, item):
+            return tag(item[1], tag.br, tag.code(item[2]))
+
+    info = InfoGrid(dependencies, max_per_page=len(dependencies))
+  ?>
+  <xi:include href="../ui/datagrid.html" py:with="grid=info" />
+</html>

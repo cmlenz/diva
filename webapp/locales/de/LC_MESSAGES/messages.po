@@ -1,0 +1,174 @@
+# Built-in Webapp localizations.
+# Copyright (C) 2007 Edgewall Software
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2007.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Webapp 1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2007-05-21 10:33+0200\n"
+"PO-Revision-Date: 2007-07-16 19:59+0200\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: de <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1)\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 0.9dev-r227\n"
+
+#: webapp/errors.py:190
+#, python-format
+msgid "URL: %(url)s"
+msgstr "URL: %(url)s"
+
+#: webapp/errors.py:191
+msgid "Traceback:"
+msgstr "Traceback:"
+
+#: webapp/errors.py:196
+msgid "Environment:"
+msgstr "Umgebung:"
+
+#: webapp/errors.py:202
+#, python-format
+msgid "[ERROR] %(type)s: %(value)s"
+msgstr "[FEHLER] %(type)s: %(value)s"
+
+#: webapp/forms.py:171
+msgid "Missing or invalid form token. Are cookies enabled?"
+msgstr "Form Token fehlt oder ist ungültig. Sind Cookies aktiviert?"
+
+#: webapp/security.py:236
+msgid "The account does not exist or the password provided is incorrect."
+msgstr "Das eingegebene Passwort ist falsch, oder das Konto existiert nicht."
+
+#: webapp/security.py:240
+msgid "Login requires cookies to be enabled."
+msgstr "Zur Anmeldung müssen Cookies aktiviert sein."
+
+#: webapp/security.py:267
+msgid "You have successfully logged in."
+msgstr "Sie haben sich erfolgreich angemeldet."
+
+#: webapp/security.py:280
+msgid "You have successfully logged out."
+msgstr "Sie haben sich erfolgreich abgemeldet."
+
+#: webapp/validation.py:231
+#, python-format
+msgid "Please provide at least %(num)s item."
+msgid_plural "Please provide at least %(num)s items."
+msgstr[0] "Bitte geben Sie mindestens %(num)s Einträge ein."
+msgstr[1] "Bitte geben Sie mindestens %(num)s Einträge ein."
+
+#: webapp/validation.py:237
+#, python-format
+msgid "Please provide no more than %(num)s item."
+msgid_plural "Please provide no more than %(num)s items."
+msgstr[0] "Bitte geben Sie nicht mehr als %(num)s Einträge ein."
+msgstr[1] "Bitte geben Sie nicht mehr als %(num)s Einträge ein."
+
+#: webapp/validation.py:267 webapp/validation.py:298
+msgid "This field is required."
+msgstr "Dieses Feld ist zwingend."
+
+#: webapp/validation.py:272
+#, python-format
+msgid "Please enter at least %(num)s character."
+msgid_plural "Please enter at least %(num)s characters."
+msgstr[0] "Bitte geben Sie mindestens %(num)s Zeichen ein."
+msgstr[1] "Bitte geben Sie mindestens %(num)s Zeichen ein."
+
+#: webapp/validation.py:278
+#, python-format
+msgid "Please enter no more than %(num)s character."
+msgid_plural "Please enter no more than %(num)s characters."
+msgstr[0] "Bitte geben Sie nicht mehr als %(num)s Zeichen ein."
+msgstr[1] "Bitte geben Sie nicht mehr als %(num)s Zeichen ein."
+
+#: webapp/validation.py:283
+#, python-format
+msgid "Value does not match pattern \"%(pattern)s\"."
+msgstr "Der Wert entspricht nicht dem Muster \"%(pattern)s\"."
+
+#: webapp/validation.py:303
+msgid "Please enter a whole number."
+msgstr "Bitte geben Sie eine ganze Zahl ein."
+
+#: webapp/validation.py:308
+#, python-format
+msgid "Ensure this value is greater than or equal to %(value)s."
+msgstr "Stellen Sie sicher, dass der Wert größer als oder genau %(value)s ist."
+
+#: webapp/validation.py:313
+#, python-format
+msgid "Ensure this value is less than or equal to %(value)s."
+msgstr "Stellen Sie sicher, dass der Wert kleiner als oder genau %(value)s ist."
+
+#: webapp/templates/login.html:13 webapp/templates/login.html:19
+#: webapp/templates/login.html:44
+msgid "Log in"
+msgstr "Anmelden"
+
+#: webapp/templates/login.html:23
+msgid "Name:"
+msgstr "Name:"
+
+#: webapp/templates/login.html:33
+msgid "Password:"
+msgstr "Passwort:"
+
+#: webapp/templates/internals/debug.html:15
+#: webapp/templates/internals/debug.html:118
+msgid "Debugger"
+msgstr "Debugger"
+
+#: webapp/templates/internals/debug.html:122
+msgid "Python Traceback"
+msgstr "Python Traceback"
+
+#: webapp/templates/internals/debug.html:127
+msgid "Template"
+msgstr "Template"
+
+#: webapp/templates/internals/debug.html:140
+msgid "Template Context"
+msgstr "Template-Kontext"
+
+#: webapp/templates/internals/debug.html:145
+msgid "System Information"
+msgstr "Systeminformation"
+
+#: webapp/templates/internals/debug_node.html:33
+msgid "(no members)"
+msgstr "(keine Mitglieder)"
+
+#: webapp/templates/internals/debug_tb.html:16
+#, python-format
+msgid "File %(name)s, line %(line)s, in"
+msgstr "Datei %(name)s, Zeile %(line)s, in"
+
+#: webapp/templates/internals/debug_tb.html:25
+msgid "Source:"
+msgstr "Quellcode:"
+
+#: webapp/templates/internals/debug_tb.html:35
+msgid "Variables:"
+msgstr "Variablen:"
+
+#: webapp/templates/internals/sysinfo.html:11
+msgid "Name"
+msgstr ""
+
+#: webapp/templates/internals/sysinfo.html:11
+msgid "Version"
+msgstr ""
+
+#: webapp/templates/ui/paging.html:11
+msgid "Previous page"
+msgstr "Vorherige Seite"
+
+#: webapp/templates/ui/paging.html:19
+msgid "Next page"
+msgstr "Nächste Seite"
+

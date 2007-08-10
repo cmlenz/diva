@@ -1,0 +1,24 @@
+application/atom+xml		atom
+application/rdf+xml		rdf
+application/rss+xml		rss
+application/mathml+xml		mathml
+application/smil+xml		smi smil
+application/x-javascript	js
+application/x-shockwave-flash	swf
+application/xhtml+xml		xhtml xht
+application/xslt+xml		xslt
+application/xml			xml xsl
+application/xml-dtd		dtd
+image/gif			gif
+image/jpeg			jpeg jpg jpe
+image/png			png
+image/svg+xml			svg
+image/x-icon			ico
+text/calendar			ics ifb
+text/directory			vcf
+text/css			css
+text/csv			csv
+text/html			html htm
+text/plain			asc txt
+text/tab-separated-values	tsv
+text/xml

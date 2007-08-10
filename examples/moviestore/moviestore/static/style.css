@@ -1,0 +1,38 @@
+html { margin: 0; padding: 0; }
+body { font: normal 90% Helvetica,Arial,sans-serif; margin: 0; padding: 0; }
+
+:link, :visited { color: #966; text-decoration: none; }
+:link:hover, :visited:hover { text-decoration: underline; }
+
+dl dt { color: #633; margin-top: .5em; }
+dl dd { margin: 0; }
+
+table { border-collapse: collapse; width: 80%; }
+table th, table td { border: 1px solid #aaa; font-size: 90%; padding: .3em;
+  text-align: left; vertical-align: top;
+}
+table thead th { background: #eee; text-align: left; }
+table tr.odd { background: #fbfbfb; }
+
+#header, #content, #footer { padding: 5px 15px; }
+#header { background: #ecc; }
+#header h1 :link, #header h1 :visited { color: #966; font-style: italic;
+  text-decoration: none; text-transform: lowercase;
+}
+#header p.loginstatus { font-size: 85%; margin: 0; text-align: right;}
+#content h2 { color: #633; }
+#footer { border-top: 1px solid #eee; font-size: 85%; margin-top: 4em; }
+
+form div.error { color: #933; font-size: 90%; font-weight: bold;
+  margin: 3px 0 0;
+}
+
+ul.paging { list-style: none; margin: 0; padding: .5em 0; text-align: right;
+  width: 80%;
+}
+ul.paging li { color: #999; display: inline; margin: 0; }
+ul.paging li.current { color: #000; font-weight: bold; }
+
+div.flash { font-size: 90%; font-style: italic; margin: .5em 2em; }
+div.flash p.info { color: #666; }
+div.flash p.error { color: #933; }

@@ -1,0 +1,36 @@
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en"
+      xmlns:xi="http://www.w3.org/2001/XInclude"
+      xmlns:py="http://genshi.edgewall.org/" py:strip="">
+
+  <head py:match="head" py:attrs="select('@*')">
+    <title py:with="title = list(select('title/text()'))">
+      <py:if test="title">$${title} –</py:if> ${project}
+    </title>
+    <link rel="stylesheet" type="text/css" href="$${path_to('media', 'style.css')}" />
+    <script type="text/javascript" src="$${path_to('media', 'scripts/jquery.js')}" />
+    $${select("*[local-name() != 'title']")}
+  </head>
+
+  <body py:match="body" py:attrs="select('@*')">
+    <div id="header">
+      <p class="loginstatus" py:choose="user.anonymous">
+        <py:when>
+          You are not currently logged in.<br />
+          <a href="$${path_to('login')}">Log in</a>
+        </py:when>
+        <py:otherwise>
+          You are currently logged in as <strong>$${user.login}</strong>.<br />
+          <a href="$${path_to('logout')}">Log out</a>
+        </py:otherwise>
+      </p>
+    </div>
+
+    <div id="content">
+      $${select('*|text()')}
+    </div>
+
+    <div id="footer">
+    </div>
+  </body>
+
+</html>

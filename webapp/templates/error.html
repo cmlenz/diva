@@ -1,0 +1,13 @@
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:py="http://genshi.edgewall.org/"
+      xmlns:xi="http://www.w3.org/2001/XInclude">
+  <xi:include href="layout.html" />
+  <head>
+    <title>${error.title}</title>
+  </head>
+  <body>
+    <h2>${error.title}</h2>
+    <p><strong>${error.explanation}</strong></p>
+    <p py:if="error.comment">${error.comment}</p>
+  </body>
+</html>

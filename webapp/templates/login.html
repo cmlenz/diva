@@ -1,0 +1,41 @@
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:py="http://genshi.edgewall.org/"
+      xmlns:xi="http://www.w3.org/2001/XInclude">
+  <xi:include href="layout.html" />
+  <head>
+    <title>Log in</title>
+    <script type="text/javascript">
+      $(document).ready(function() { $("#login").get(0).focus() });
+    </script>
+  </head>
+  <body>
+    <h2>Log in</h2>
+    <form method="post" action="">
+      <table class="login"><tr>
+        <th scope="row">
+          <label for="login">Name:</label>
+        </th>
+        <td>
+          <input type="text" id="login" name="login" />
+          <div py:if="'login' in errors" class="error">
+            ${errors.login}
+          </div>
+        </td>
+      </tr><tr>
+        <th>
+          <label for="password">Password:</label>
+        </th>
+        <td>
+          <input type="password" id="password" name="password" />
+          <div py:if="'password' in errors" class="error">
+            ${errors.password}
+          </div>
+        </td>
+      </tr></table>
+      <p>
+        <input type="hidden" name="next" value="${next_url}" />
+        <input type="submit" name="__login__" value="${_('Log in')}" />
+      </p>
+    </form>
+  </body>
+</html>
