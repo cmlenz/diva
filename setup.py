@@ -84,5 +84,7 @@ setup(
                 'template_class': 'genshi.template:TextTemplate'
             }),
         ],
-    }
+    },
+
+    cmdclass = {'build_doc': build_doc, 'test_doc': test_doc}
 )
