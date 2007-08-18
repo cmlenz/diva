@@ -27,13 +27,12 @@ from paste.registry import StackedObjectProxy
 from sqlalchemy import Unicode, DateTime, Integer
 
 from webapp import config
-from webapp.forms import Form
+from webapp.forms import Form, TextValidator, ValidationError
 from webapp.http import abort, request, response
 from webapp.routing import path_to
 from webapp.templating import output, render
 from webapp.ui import flash
 from webapp.utils import decorator, match_ip
-from webapp.validation import TextValidator, ValidationError
 
 __all__ = ['user', 'User', 'Role', 'Permission', 'require']
 __docformat__ = 'restructuredtext en'
@@ -243,7 +242,6 @@ class LoginForm(Form.for_entity(User)):
     def validate_cookie(self, data):
         if 'auth_test' not in request.cookies:
             raise ValidationError(_('Login requires cookies to be enabled.'))
-        response.delete_cookie('auth_test')
 
 
 @output('login.html')
@@ -265,6 +263,7 @@ def login(request, response, next_url=None):
             ticket = AuthTicket(config['secret_key'], userid.encode('utf-8'),
                                 '0.0.0.0')
             response.set_cookie('auth_ticket', ticket.cookie_value())
+            response.delete_cookie('auth_test')
 
             redirect_url = request.POST.get('next')
             if not redirect_url:

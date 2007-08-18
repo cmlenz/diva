@@ -15,6 +15,9 @@
     </h2>
 
     <form name="movie" method="post" action="">
+      <p py:if="None in errors" class="error">
+        ${errors[None]}
+      </p>
       <dl>
         <dt><label for="title">Title:</label></dt>
         <dd>

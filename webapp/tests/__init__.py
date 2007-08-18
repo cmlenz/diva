@@ -14,16 +14,16 @@
 import unittest
 
 def suite():
-    from webapp.tests import core, http, routing, utils, validation
+    from webapp.tests import core, forms, http, routing, utils
     from webapp.ui import tests as ui
 
     suite = unittest.TestSuite()
     suite.addTest(core.suite())
+    suite.addTest(forms.suite())
     suite.addTest(http.suite())
     suite.addTest(routing.suite())
     suite.addTest(ui.suite())
     suite.addTest(utils.suite())
-    suite.addTest(validation.suite())
 
     return suite
 

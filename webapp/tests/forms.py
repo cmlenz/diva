@@ -14,11 +14,11 @@
 import doctest
 import unittest
 
-from webapp import validation
+from webapp import forms
 
 def suite():
     suite = unittest.TestSuite()
-    suite.addTest(doctest.DocTestSuite(validation))
+    suite.addTest(doctest.DocTestSuite(forms))
     return suite
 
 if __name__ == '__main__':

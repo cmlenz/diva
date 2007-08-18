@@ -11,6 +11,9 @@
   <body>
     <h2>Log in</h2>
     <form method="post" action="">
+      <p py:if="None in errors" class="error">
+        ${errors[None]}
+      </p>
       <table class="login"><tr>
         <th scope="row">
           <label for="login">Name:</label>

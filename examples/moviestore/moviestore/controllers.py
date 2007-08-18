@@ -18,7 +18,8 @@ class MovieForm(Form.for_entity(Movie)):
     """Form for adding and modifying movies."""
 
     def validate_year(self, data):
-        if data['year'] < 1910:
+        year = data['year']
+        if year and year < 1910:
             raise ValidationError('There were no movies back in %04d' %
                                   data['year'])
 

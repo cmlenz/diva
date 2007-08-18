@@ -4,9 +4,9 @@ from elixir import *
 
 
 class Movie(Entity):
-    has_field('title', String(30))
-    has_field('year', Integer)
-    has_field('description', String)
+    has_field('title', String(30), nullable=False)
+    has_field('year', Integer, nullable=False)
+    has_field('description', String, nullable=False, default='')
     belongs_to('genre', of_kind='Genre', lazy=False)
     using_options(order_by='title')
 

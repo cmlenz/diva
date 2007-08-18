@@ -19,10 +19,8 @@ from webapp.testing import Testbed
 
 
 class ApplicationTestCase(unittest.TestCase):
+    pass
 
-    def test_initialization(self):
-        testbed = Testbed()
-        testbed.get('/')
 
 
 def suite():
