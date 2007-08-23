@@ -191,7 +191,8 @@ def _send_error_mail(exc_info, environ):
     from_address = config.get('error_email_from')
     to_addresses = [a.strip() for a in config.get('email_to', '').split(',')]
     if not from_address or not to_addresses:
-        log.warn('Cannot send error email')
+        log.warn('"error_email_from" or "email_to" not configured, not sending '
+                 'error mail')
         return
 
     lines = []

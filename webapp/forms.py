@@ -40,7 +40,7 @@ performed. That is the responsibility of the validators:
 
 You can see that type conversions have been applied as requested.
 
-If invalid data is encountered, a `VelidationError` will be raised:
+If invalid data is encountered, a `ValidationError` will be raised:
 
 >>> validate(decode({'people[0][age]': 'forty-two'}))
 Traceback (most recent call last):
