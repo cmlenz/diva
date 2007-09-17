@@ -31,6 +31,7 @@ from paste.request import construct_url
 from webapp import app
 from webapp.http import abort
 from webapp.mail import send_mail
+from webapp.routing import path_to
 from webapp.templating import output, render, serialize
 from webapp.utils import get_source_lines, truncate
 

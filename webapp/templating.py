@@ -147,14 +147,11 @@ def serialize(stream):
     app.ctxt.response.headers['Content-Length'] = str(len(output))
     return output
 
-def serialization_filter(request, response, chain):
-    retval = chain.next()(request, response, chain)
-    if not hasattr(app.ctxt, 'serializer'):
-        return retval
-    return app.ctxt.serializer(retval)
-
 def template_filter(request, response, chain):
-    return chain.next()(request, response, chain)
+    retval = chain.next()(request, response, chain)
+    if not isinstance(retval, Stream):
+        return retval
+    return serialize(retval)
 
 @output()
 def view(request, response, path):

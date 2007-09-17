@@ -14,7 +14,7 @@
             dependencies.append(info)
             for requirement in dist.requires():
                 collect_dependencies(requirement)
-    collect_dependencies(app.package)
+    collect_dependencies(app.package and app.package or 'webapp')
     dependencies.insert(0, ('Python', sys.version, sys.prefix))
 
     class InfoGrid(DataGrid):

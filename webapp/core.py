@@ -34,7 +34,7 @@ from webapp.http import caching_filter
 from webapp.i18n import l10n_filter
 from webapp.forms import form_filter
 from webapp.routing import Routing
-from webapp.templating import serialization_filter, template_filter
+from webapp.templating import template_filter
 from webapp.ui.chrome import chrome_filter
 from webapp.utils import get_decorated_function
 
@@ -52,13 +52,14 @@ class Application(object):
     _instance = None
     ctxt = local() #: Thread-local context data
 
-    def __init__(self, config, package=None, routing=None, templates_dir=None,
-                 locales_dir=None, **kwargs):
+    def __init__(self, config, package=None, routing=None, static_dir=None,
+                 templates_dir=None, locales_dir=None, **kwargs):
         """Initialize the application.
         
         :param config: the global configuration dictionary
         :param package: the package name of the web application
         :param routing: the path to an extra routing configuration file
+        :param static_dir: the path to the static files for the application
         :param templates_dir: the path to the application templates directory
         :param locales_dir: the path to the application localizations
         
@@ -71,11 +72,14 @@ class Application(object):
         self.package = package
         self.routing_cfg = routing
         self.locales_dir = locales_dir
-        if not templates_dir:
+        if package and not static_dir:
+            static_dir = resource_filename(package, 'static')
+        self.static_dir = static_dir
+        if package and not templates_dir:
             templates_dir = resource_filename(package, 'templates')
         self.templates_dir = templates_dir
         self._engine = self._mime_types = self._routing = None
-        self._templates = None
+        self._static_dirs = self._templates = None
         log.debug('Started application %r', self)
 
     @property
@@ -104,6 +108,16 @@ class Application(object):
                 mount(resource_filename(self.package, 'routing.cfg'))
             mount(resource_filename(__name__, 'config/routing.cfg'))
         return self._routing
+
+    @property
+    def static_dirs(self):
+        """The list of static directories."""
+        if self._static_dirs is None:
+            self._static_dirs = filter(None, [
+                self.static_dir,
+                resource_filename(__name__, 'static')
+            ])
+        return self._static_dirs
 
     @property
     def templates(self):
@@ -144,12 +158,7 @@ class Application(object):
             response = self.ctxt.response
             response.content = filter_chain.next()(self.ctxt.request,
                                                    response, filter_chain)
-            status, headers, output = response.wsgi_response()
-
-            # Send the response
-            start_response(status, headers)
-            for chunk in output:
-                yield chunk
+            return response(environ, start_response)
 
             self.cleanup(environ)
 
@@ -165,9 +174,8 @@ class Application(object):
         self.ctxt.request = WSGIRequest(environ)
         self.ctxt.response = WSGIResponse(environ)
         self.ctxt.filters = [
-            template_filter, # Setup template loader and filters
             error_filter, # Catch exceptions and display error page
-            serialization_filter, # Serialize template output
+            template_filter, # Serialize template output
             chrome_filter, # Add style and script resources
             l10n_filter, # Perform localization
             caching_filter, # Apply cache-control headers

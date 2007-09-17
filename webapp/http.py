@@ -118,21 +118,22 @@ def match(etag=None, last_modified=None):
     :param last_modified: the last modification date (either as a ``datetime``
                           object or as a numeric timestamp)
     """
+    request = app.ctxt.request
     response = app.ctxt.response
     if response.status_code < 200 or response.status_code >= 300:
-        # Only fo the matching for success codes
+        # Only for the matching for success codes
         return
     if etag is not None:
         response.headers['ETag'] = etag
         if etag == request.headers.get('If-None-Match'):
-            abort(204)
+            abort(304)
     if last_modified is not None:
         if isinstance(last_modified, datetime):
             last_modified = timegm(last_modified.timetuple())
         string = formatdate(last_modified, False, True)
-        resonse.headers['Last-Modified'] = last_modified
+        response.headers['Last-Modified'] = string
         if string == request.headers.get('If-Modified-Since'):
-            abort(204)
+            abort(304)
 
 def caching_filter(request, response, chain):
     try:

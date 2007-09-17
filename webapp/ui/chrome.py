@@ -16,6 +16,7 @@ from genshi.core import END, TEXT
 from genshi.builder import tag
 
 from webapp import app
+from webapp.routing import path_to
 
 __all__ = ['add_link', 'add_script', 'add_stylesheet']
 __docformat__ = 'restructuredtext en'
@@ -29,8 +30,7 @@ def add_link(rel, href, mimetype=None, title=None):
     if linkid in linkset:
         return # Already added that link
     app.ctxt.chrome.setdefault('links', []).append(
-        tag.link(href=href, rel=rel, title=title, type=mimetype,
-                 class_=classname)
+        tag.link(href=href, rel=rel, title=title, type=mimetype)
     )
     linkset.add(linkid)
 
@@ -40,7 +40,7 @@ def add_stylesheet(filename_or_string, embed=False, mimetype='text/css',
     in the generated HTML page.
     """
     if embed:
-        styleset = app.ctxt.chrome.setdefault('scriptset', set())
+        styleset = app.ctxt.chrome.setdefault('styleset', set())
         if filename_or_string in styleset:
             return False # Already added that script
         app.ctxt.chrome.setdefault('styles', []).append(
@@ -49,8 +49,8 @@ def add_stylesheet(filename_or_string, embed=False, mimetype='text/css',
         styleset.add(filename_or_string)
     else:
         href = filename_or_string
-        if not href.startswith('http'):
-            href = url_for('/media/%s' % href)
+        if not href.startswith('http') and not href.startswith('/'):
+            href = path_to.media(href)
         add_link('stylesheet', href, mimetype=mimetype, title=title)
 
 def add_script(filename_or_string, embed=False, mimetype='text/javascript'):
@@ -65,8 +65,8 @@ def add_script(filename_or_string, embed=False, mimetype='text/javascript'):
         script = tag.script(type=mimetype)(filename_or_string)
     else:
         src = filename_or_string
-        if not src.startswith('http'):
-            href = url_for('/media/scripts/%s' % href)
+        if not src.startswith('http') and not src.startswith('/'):
+            src = path_to.media(src)
         script = tag.script(src=src, type=mimetype)
 
     app.ctxt.chrome.setdefault('scripts', []).append(script)
