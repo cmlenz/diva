@@ -139,6 +139,8 @@ def render(*args, **kwargs):
     return template.generate(ctxt)
 
 def serialize(stream):
+    if not isinstance(stream, Stream):
+        return stream
     charset = app.ctxt.response.determine_charset()
     serializer = app.ctxt.serializer
     log.debug('Serialize using %r with encoding %s', serializer, charset)
@@ -147,10 +149,7 @@ def serialize(stream):
     return output
 
 def template_filter(request, response, chain):
-    retval = chain.next()(request, response, chain)
-    if not isinstance(retval, Stream):
-        return retval
-    return serialize(retval)
+    return serialize(chain.next()(request, response, chain))
 
 @output()
 def view(request, response, path):

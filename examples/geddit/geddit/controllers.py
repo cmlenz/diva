@@ -52,7 +52,7 @@ def comment(request, response, id):
             db[link.id] = link
             if not request.is_xhr:
                 redirect_to(info, link.id)
-            return render('_comment.html', comment=comment,
+            return render('_comment.html', comment=link['comments'][-1],
                           num=len(link['comments']))
 
     if request.is_xhr:
