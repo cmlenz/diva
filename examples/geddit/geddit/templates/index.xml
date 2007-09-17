@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom"
+      xmlns:py="http://genshi.edgewall.org/">
+
+  <title>Geddit News</title>
+  <id href="${path_to.index()}"/>
+  <link rel="alternate" href="${path_to.index()}" type="text/html"/>
+  <link rel="self" href="${path_to.feed()}" type="application/atom+xml"/>
+  <updated>${links[0].time}</updated>
+
+  <entry py:for="link in reversed(links)">
+    <title>${link.url}</title>
+    <link rel="alternate" href="${link.url}" type="text/html"/>
+    <link rel="via" href="${path_to.info(link.id)}" type="text/html"/>
+    <id>${path_to.info(link.id)}</id>
+    <author>
+      <name>${link.username}</name>
+    </author>
+    <updated>${link.time}</updated>
+    <summary>${link.title}</summary>
+  </entry>
+
+</feed>
