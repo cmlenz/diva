@@ -21,6 +21,7 @@ from types import BuiltinFunctionType, FunctionType, GeneratorType, MethodType
 from UserDict import DictMixin
 
 from genshi.builder import tag
+from genshi.core import Stream
 from genshi.input import ParseError
 from genshi.template import TemplateNotFound, TemplateSyntaxError
 from paste.exceptions import collector, formatter
@@ -162,7 +163,7 @@ def error_filter(request, response, chain):
         try:
             retval = chain.next()(request, response, chain)
             if debug_enabled and 'debug' in request.GET:
-                return serialize(list(debug(request, response)))
+                return serialize(Stream(list(debug(request, response))))
             return retval
 
         except Exception, e:
