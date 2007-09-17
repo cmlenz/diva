@@ -33,7 +33,6 @@ from webapp.errors import error_filter
 from webapp.http import caching_filter
 from webapp.i18n import l10n_filter
 from webapp.forms import form_filter
-from webapp.plugins import ComponentManager
 from webapp.routing import Routing
 from webapp.templating import serialization_filter, template_filter
 from webapp.ui.chrome import chrome_filter
@@ -47,7 +46,7 @@ log = logging.getLogger('webapp.core')
 RESERVED_NAMES = keyword.kwlist + __builtins__.keys()
 
 
-class Application(ComponentManager):
+class Application(object):
     """WSGI application object that handles a specific project."""
 
     _instance = None
@@ -101,7 +100,8 @@ class Application(ComponentManager):
             def mount(path, prefix=''):
                 if os.path.isfile(path):
                     self._routing.mount(path, prefix=prefix)
-            mount(resource_filename(self.package, 'routing.cfg'))
+            if self.package:
+                mount(resource_filename(self.package, 'routing.cfg'))
             mount(resource_filename(__name__, 'config/routing.cfg'))
         return self._routing
 
@@ -137,9 +137,9 @@ class Application(ComponentManager):
                   environ['PATH_INFO'])
         self.prepare(environ)
         try:
-            # Set up the chain of request processors and invoke the first element
-            # in the chain; the actual controller function is always the last
-            # element on the chain
+            # Set up the chain of request processors and invoke the first
+            # element in the chain; the actual controller function is always
+            # the last element on the chain
             filter_chain = chain(self.ctxt.filters, [self._dispatch])
             response = self.ctxt.response
             response.content = filter_chain.next()(self.ctxt.request,
@@ -157,28 +157,22 @@ class Application(ComponentManager):
             self.cleanup(environ)
             raise
 
-    def _entry_points(self, group, name=None):
-        for entry_point in working_set.iter_entry_points('webapp.%s' % group,
-                                                         name=name):
-            yield entry_point
-
     def prepare(self, environ):
         WSGIRequest.defaults['charset'] = 'utf-8'
 
-        if 'REQUEST_METHOD' in environ:
-            # Register request-local proxy variables
-            self.ctxt.environ = environ
-            self.ctxt.request = WSGIRequest(environ)
-            self.ctxt.response = WSGIResponse(environ)
-            self.ctxt.filters = [
-                template_filter, # Setup template loader and filters
-                error_filter, # Catch exceptions and display error page
-                serialization_filter, # Serialize template output
-                chrome_filter, # Add style and script resources
-                l10n_filter, # Perform localization
-                caching_filter, # Apply cache-control headers
-                form_filter, # Automatic CSRF protection
-            ]
+        # Register request-local proxy variables
+        self.ctxt.environ = environ
+        self.ctxt.request = WSGIRequest(environ)
+        self.ctxt.response = WSGIResponse(environ)
+        self.ctxt.filters = [
+            template_filter, # Setup template loader and filters
+            error_filter, # Catch exceptions and display error page
+            serialization_filter, # Serialize template output
+            chrome_filter, # Add style and script resources
+            l10n_filter, # Perform localization
+            caching_filter, # Apply cache-control headers
+            form_filter, # Automatic CSRF protection
+        ]
 
     def cleanup(self, environ):
         pass
@@ -218,3 +212,8 @@ class Application(ComponentManager):
 
         # Invoke the controller function
         return function(request, response, **kwargs)
+
+    def _entry_points(self, group, name=None):
+        for entry_point in working_set.iter_entry_points('webapp.%s' % group,
+                                                         name=name):
+            yield entry_point

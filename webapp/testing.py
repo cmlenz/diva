@@ -17,13 +17,7 @@ from StringIO import StringIO
 import sys
 import unittest
 
-import elixir
-
 from webapp.core import Application
-from webapp.database import Version
-from webapp.security import User, Role, Permission
-from webapp.session import Session
-from webapp.templating import context, template
 from webapp.utils import decorator
 
 def make_environ(server_protocol='HTTP/1.0', server_name='127.0.0.1',
@@ -98,12 +92,10 @@ class Testbed(object):
         self.environ = environ
 
     def startup(self):
-        self.app._prepare(self.environ)
-        elixir.create_all()
+        self.app.prepare(self.environ)
 
     def shutdown(self):
-        elixir.drop_all()
-        self.app._cleanup(self.environ)
+        self.app.cleanup(self.environ)
 
     def handle(self, environ):
         results = self.Results()
