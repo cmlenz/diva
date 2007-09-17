@@ -84,10 +84,6 @@ class Testbed(object):
             return self.body.append
 
     def __init__(self, environ, global_config=None, **local_config):
-        if 'package' not in local_config:
-            module = sys._getframe(2).f_globals['__name__']
-            local_config['package'] = module.split('.', 1)[0]
-        local_config.setdefault('database', 'sqlite:///:memory:')
         self.app = Application(global_config or {}, **local_config)
         self.environ = environ
 
