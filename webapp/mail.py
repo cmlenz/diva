@@ -22,7 +22,7 @@ import smtplib
 import socket
 from time import time
 
-from webapp import config
+from webapp import app
 
 __all__ = ['send_mail']
 __docformat__ = 'restructuredtext en'

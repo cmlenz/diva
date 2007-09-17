@@ -20,21 +20,21 @@ import keyword
 import logging
 from mimetypes import MimeTypes
 import os
-from pkg_resources import get_distribution, resource_filename, working_set
+from pkg_resources import resource_filename, working_set
 import sys
+from threading import local
 
 from genshi.filters.i18n import Translator
 from genshi.template import TemplateLoader
 from paste.httpexceptions import HTTPFound, HTTPNotFound, HTTPSeeOther
-from paste.registry import Registry
 from paste.wsgiwrappers import WSGIRequest, WSGIResponse
 
-from webapp.database import bind_engine, db, get_engine, txn_filter
-from webapp.http import caching_filter, request, response, filters
-from webapp.i18n import l10n_filter, translations
+from webapp.errors import error_filter
+from webapp.http import caching_filter
+from webapp.i18n import l10n_filter
 from webapp.forms import form_filter
-from webapp.routing import Routing, routing
-from webapp.session import session_filter
+from webapp.plugins import ComponentManager
+from webapp.routing import Routing
 from webapp.templating import serialization_filter, template_filter
 from webapp.ui.chrome import chrome_filter
 from webapp.utils import get_decorated_function
@@ -47,45 +47,37 @@ log = logging.getLogger('webapp.core')
 RESERVED_NAMES = keyword.kwlist + __builtins__.keys()
 
 
-class Application(object):
+class Application(ComponentManager):
     """WSGI application object that handles a specific project."""
 
-    def __init__(self, config, package=None, database='sqlite:///:memory:',
-                 routing=None, templates_dir=None, locales_dir=None, parts='',
-                 **kwargs):
+    _instance = None
+    ctxt = local() #: Thread-local context data
+
+    def __init__(self, config, package=None, routing=None, templates_dir=None,
+                 locales_dir=None, **kwargs):
         """Initialize the application.
         
         :param config: the global configuration dictionary
         :param package: the package name of the web application
-        :param database: the database connection URI
         :param routing: the path to an extra routing configuration file
         :param templates_dir: the path to the application templates directory
         :param locales_dir: the path to the application localizations
-        :param parts: comma-separated list of part names that should be enabled
         
         Additional keyword arguments are merged into the configuration
         dictionary.
         """
+        Application._instance = self
         self.config = config
         self.config.update(kwargs)
         self.package = package
-        self.database = database
         self.routing_cfg = routing
         self.locales_dir = locales_dir
-        self.parts = [part.strip() for part in parts.split(',')]
         if not templates_dir:
             templates_dir = resource_filename(package, 'templates')
         self.templates_dir = templates_dir
-        self._engine = self._mime_types = self._parts = self._routing = None
+        self._engine = self._mime_types = self._routing = None
         self._templates = None
-        log.debug('Started application %r', self.distribution)
-
-    @property
-    def db_engine(self):
-        """The database engine."""
-        if self._engine is None and self.database:
-            self._engine = get_engine(self.database)
-        return self._engine
+        log.debug('Started application %r', self)
 
     @property
     def mime_types(self):
@@ -117,19 +109,19 @@ class Application(object):
     def templates(self):
         """The template loader."""
         if self._templates is None:
-            pth = [self.templates_dir, resource_filename(__name__, 'templates')]
-            for name in self.parts:
-                for entry_point in self._entry_points('templates', name):
-                    pth.append(resource_filename(entry_point.module_name,
-                                                 '.'.join(entry_point.attrs)))
-            pth = filter(None, pth)
+            path = [
+                self.templates_dir,
+                resource_filename(__name__, 'templates')
+            ]
+            path = filter(None, path)
 
             template_loaded = None
             if self.locales_dir:
                 def template_loaded(tmpl):
-                    tmpl.filters.insert(0, Translator(translations.ugettext))
+                    translator = Translator(self.ctxt.translations.ugettext)
+                    tmpl.filters.insert(0, translator)
 
-            self._templates = TemplateLoader(pth, auto_reload=True,
+            self._templates = TemplateLoader(path, auto_reload=True,
                                              variable_lookup='strict',
                                              callback=template_loaded)
         return self._templates
@@ -143,15 +135,15 @@ class Application(object):
         """
         log.debug('Handle %s request to %s', environ['REQUEST_METHOD'],
                   environ['PATH_INFO'])
-        self._prepare(environ)
+        self.prepare(environ)
         try:
             # Set up the chain of request processors and invoke the first element
             # in the chain; the actual controller function is always the last
             # element on the chain
-            filter_chain = chain(filters, [self._dispatch])
-            response.content = filter_chain.next()(request._current_obj(),
-                                                   response._current_obj(),
-                                                   filter_chain)
+            filter_chain = chain(self.ctxt.filters, [self._dispatch])
+            response = self.ctxt.response
+            response.content = filter_chain.next()(self.ctxt.request,
+                                                   response, filter_chain)
             status, headers, output = response.wsgi_response()
 
             # Send the response
@@ -159,10 +151,10 @@ class Application(object):
             for chunk in output:
                 yield chunk
 
-            self._cleanup(environ)
+            self.cleanup(environ)
 
         except:
-            self._cleanup(environ)
+            self.cleanup(environ)
             raise
 
     def _entry_points(self, group, name=None):
@@ -170,37 +162,26 @@ class Application(object):
                                                          name=name):
             yield entry_point
 
-    def _prepare(self, environ):
-        from webapp import app, config, log
-        from webapp.errors import error_filter
-        from webapp.security import authn_filter
-
-        registry = environ.setdefault('paste.registry', Registry())
-        registry.prepare()
-        registry.register(app, self)
-        registry.register(config, self.config)
-        registry.register(db, bind_engine(self.db_engine))
-        registry.register(log, logging.getLogger(self.package))
-
+    def prepare(self, environ):
         WSGIRequest.defaults['charset'] = 'utf-8'
 
         if 'REQUEST_METHOD' in environ:
             # Register request-local proxy variables
-            registry.register(request, WSGIRequest(environ))
-            registry.register(response, WSGIResponse(environ))
-            registry.register(routing, self.routing)
-            registry.register(filters, [
+            self.ctxt.environ = environ
+            self.ctxt.request = WSGIRequest(environ)
+            self.ctxt.response = WSGIResponse(environ)
+            self.ctxt.filters = [
                 template_filter, # Setup template loader and filters
                 error_filter, # Catch exceptions and display error page
                 serialization_filter, # Serialize template output
                 chrome_filter, # Add style and script resources
                 l10n_filter, # Perform localization
                 caching_filter, # Apply cache-control headers
-                txn_filter, # Commit/rollback transactions
-                session_filter, # Database-backed sessions
                 form_filter, # Automatic CSRF protection
-                authn_filter, # Handle form-based or external authentication
-            ])
+            ]
+
+    def cleanup(self, environ):
+        pass
 
     def _dispatch(self, request, response, chain):
         """Dispatch the request to the controller function match by the routing
@@ -213,7 +194,7 @@ class Application(object):
         """
         __traceback_hide__ = 'before_and_this'
 
-        # Try matching the request to a controller
+        #  the request to a controller
         function, params = self.routing.match(request.path_info)
         if not function:
             raise HTTPNotFound()
@@ -237,16 +218,3 @@ class Application(object):
 
         # Invoke the controller function
         return function(request, response, **kwargs)
-
-    def _cleanup(self, environ):
-        registry = environ.pop('paste.registry', None)
-        if registry:
-            registry.cleanup()
-
-    @property
-    def distribution(self):
-        try:
-            return get_distribution(self.package)
-        except:
-            log.error('Failed to get application distribution', exc_info=True)
-            return None

@@ -17,7 +17,7 @@ from datetime import datetime, timedelta
 import logging
 from UserDict import DictMixin
 
-from webapp.http import request, response
+from webapp import app
 from webapp.utils import http_date
 
 __all__ = ['flash']
@@ -37,7 +37,7 @@ class Notifications(DictMixin):
         
         :param name: the name of the notification
         """
-        value = request.cookies.get(self._cookie_name(name))
+        value = app.ctxt.request.cookies.get(self._cookie_name(name))
 
     def __delitem__(self, name):
         """Delete the notification with the specified name.
@@ -48,7 +48,7 @@ class Notifications(DictMixin):
         
         :param name: the name of the notification
         """
-        response.delete_cookie(self._cookie_name(name))
+        app.ctxt.response.delete_cookie(self._cookie_name(name))
 
     def __getitem__(self, name):
         """Return the notification with the given name.
@@ -57,14 +57,14 @@ class Notifications(DictMixin):
         :return: the notification string, or ``None`` if no such notification
                  can be found
         """
-        value = request.cookies.get(self._cookie_name(name))
+        value = app.ctxt.request.cookies.get(self._cookie_name(name))
         if value is not None:
-            response.delete_cookie(self._cookie_name(name))
+            app.ctxt.response.delete_cookie(self._cookie_name(name))
         return value
 
     def __iter__(self):
         """Iterate over the names of any current notifications."""
-        for cookie_name in request.cookies:
+        for cookie_name in app.ctxt.request.cookies:
             if cookie_name.startswith('flash_'):
                 yield cookie_name[6:]
 
@@ -105,8 +105,8 @@ class Notifications(DictMixin):
         """
         log.debug('Set message %r to %r', name, value)
         expires = datetime.now() + timeout
-        response.set_cookie(self._cookie_name(name), value,
-                            expires=http_date(expires))
+        app.ctxt.response.set_cookie(self._cookie_name(name), value,
+                                     expires=http_date(expires))
 
     def _cookie_name(self, name):
         return 'flash_%s' % name

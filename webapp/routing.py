@@ -21,20 +21,17 @@ import sys
 from types import FunctionType
 from urllib import urlencode
 
-from paste.registry import StackedObjectProxy
 from paste.reloader import watch_file
 from paste.request import resolve_relative_url
 
 from webapp import app
-from webapp.http import abort, request
+from webapp.http import abort
 from webapp.utils import partial, relpath
 
 __all__ = ['Routing', 'path_to', 'redirect_to']
 __docformat__ = 'restructuredtext en'
 
 log = logging.getLogger('webapp.routing')
-
-routing = StackedObjectProxy(None, name='routing')
 
 
 class Routing(object):
@@ -256,7 +253,7 @@ class PathBuilder(object):
             target = args.pop(0)
         else:
             target = self.base
-        return routing.generate(target, *args, **kwargs)
+        return app.routing.generate(target, *args, **kwargs)
 
     def __getattr__(self, name):
         return PathBuilder(name)
@@ -274,6 +271,6 @@ def redirect_to(target, *args, **kwargs):
     url = path_to(target, *args, **kwargs)
     if url is None:
         raise ValueError('No route for target %r' % target)
-    url = resolve_relative_url(url, request.environ)
+    url = resolve_relative_url(url, app.ctxt.environ)
     log.debug('Redirect to %s', url)
     abort(301, headers=[('Location', url)])

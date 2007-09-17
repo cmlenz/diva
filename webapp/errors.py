@@ -26,13 +26,12 @@ from genshi.input import ParseError
 from genshi.template import TemplateNotFound, TemplateSyntaxError
 from paste.exceptions import collector, formatter
 from paste.httpexceptions import HTTPException
-from paste.registry import StackedObjectProxy
 from paste.request import construct_url
 
-from webapp import app, config
+from webapp import app
 from webapp.http import abort
 from webapp.mail import send_mail
-from webapp.templating import context, output, render, serialize
+from webapp.templating import output, render, serialize
 from webapp.utils import get_source_lines, truncate
 
 __all__ = ['debug', 'error']
@@ -89,7 +88,8 @@ def debug(request, response, exc_info=None, path=None, token=None):
         'token': token
     }
 
-    if context:
+    if hasattr(app.ctxt, 'context'):
+        context = app.ctxt.context
         ctxt = ObjectTree(context, 'context')
         for node in ctxt:
             if node.name in context.frames[0]:
@@ -151,7 +151,7 @@ def error(request, response, exc_info):
         return render(error=exc_info[1])
 
 def error_filter(request, response, chain):
-    debug_enabled = config.get('debug', '').lower() == 'true'
+    debug_enabled = app.config.get('debug', '').lower() == 'true'
     try:
         try:
             retval = chain.next()(request, response, chain)
@@ -188,8 +188,8 @@ def _is_drillable(environ):
     return True
 
 def _send_error_mail(exc_info, environ):
-    from_address = config.get('error_email_from')
-    to_addresses = [a.strip() for a in config.get('email_to', '').split(',')]
+    from_address = app.config.get('error_email_from')
+    to_addresses = [a.strip() for a in app.config.get('email_to', '').split(',')]
     if not from_address or not to_addresses:
         log.warn('"error_email_from" or "email_to" not configured, not sending '
                  'error mail')
@@ -276,8 +276,6 @@ class ObjectNode(object):
     def __init__(self, root, name, value, path):
         self.root = root
         self.name = name
-        if isinstance(value, StackedObjectProxy):
-            value = value._current_obj()
         self.value = value
         self.path = path
         self.highlight = False

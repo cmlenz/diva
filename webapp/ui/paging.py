@@ -16,8 +16,6 @@
 import logging
 from math import ceil
 
-from sqlalchemy import Query
-
 __all__ = ['paginate', 'Paginator']
 __docformat__ = 'restructuredtext en'
 
@@ -70,9 +68,7 @@ def paginate(items, page=1, max_per_page=10):
     stop = start + max_per_page
 
     count = None
-    if isinstance(items, Query):
-        count = items.count()
-    elif hasattr(items, '__len__'):
+    if hasattr(items, '__len__'):
         count = len(items)
     else:
         log.warn('Could not determine size of %r', items)

@@ -23,7 +23,6 @@ import sys
 from elixir import Entity, has_field, has_and_belongs_to_many, using_options
 from paste.auth.auth_tkt import AuthTicket, BadTicket, parse_ticket
 from paste.httpexceptions import HTTPUnauthorized
-from paste.registry import StackedObjectProxy
 from sqlalchemy import Unicode, DateTime, Integer
 
 from webapp import config
@@ -60,9 +59,6 @@ class Anonymous(object):
 
 
 Anonymous = Anonymous()
-
-user = StackedObjectProxy(Anonymous, name='User')
-"""The current authenticated `User` when in the scope of an HTTP request."""
 
 _algos = {'md5': md5.new, 'sha1': sha.new}
 

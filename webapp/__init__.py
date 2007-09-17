@@ -13,17 +13,20 @@
 
 """A modern, light-weight Python web-application framework."""
 
-from paste.registry import StackedObjectProxy
-
-__all__ = ['app', 'config']
+__all__ = ['app']
 __docformat__ = 'restructuredtext en'
 __version__ = __import__('pkg_resources').get_distribution('Webapp').version
 
-app = StackedObjectProxy(None, name='Application')
-"""The current `Application` object."""
 
-config = StackedObjectProxy({}, name='Configuration')
-"""The current global configuration dictionary."""
+class ApplicationProxy(object):
+    __slots__ = []
 
-log = StackedObjectProxy(None, name='Logger')
-"""The global application-level logger."""
+    def __getattr__(self, name):
+        from webapp.core import Application
+        return getattr(Application._instance, name)
+
+
+app = ApplicationProxy()
+"""The global `Application` object."""
+
+del ApplicationProxy

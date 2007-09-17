@@ -19,23 +19,14 @@ from email.Utils import formatdate
 import logging
 
 from paste.httpexceptions import *
-from paste.registry import StackedObjectProxy
 
+from webapp import app
 from webapp.utils import decorator
 
 __all__ = ['caching', 'match', 'request', 'response', 'redirect_to']
 __docformat__ = 'restructuredtext en'
 
 log = logging.getLogger('webapp.http')
-
-request = StackedObjectProxy(None, name='Request')
-"""The current HTTP request."""
-
-response = StackedObjectProxy(None, name='Response')
-"""The current HTTP response."""
-
-filters = StackedObjectProxy([], name='Request filters')
-"""The current list of request filters."""
 
 def abort(status, message='', headers=None):
     """Aborts the request immediately by raising an HTTP exception corresponding
@@ -66,7 +57,7 @@ def abort(status, message='', headers=None):
     log.debug('Abort with status %d', status)
     raise get_exception(status)('', headers, message)
 
-def _add_caching_headers(max_age=None, vary_on=None, **options):
+def _add_caching_headers(response, max_age=None, vary_on=None, **options):
     status = response.status_code
     if status < 200 or status >= 300:
         # Caching headers only for success status codes
@@ -109,7 +100,8 @@ def caching(max_age=None, vary_on=None, **options):
         def wrapper(*args, **kwargs):
             __traceback_hide__ = True
             retval = func(*args, **kwargs)
-            _add_caching_headers(max_age=max_age, vary_on=vary_on, **options)
+            _add_caching_headers(app.ctxt.response, max_age=max_age,
+                                 vary_on=vary_on, **options)
             return retval
         return wrapper
     return decorate
@@ -126,6 +118,7 @@ def match(etag=None, last_modified=None):
     :param last_modified: the last modification date (either as a ``datetime``
                           object or as a numeric timestamp)
     """
+    response = app.ctxt.response
     if response.status_code < 200 or response.status_code >= 300:
         # Only fo the matching for success codes
         return
@@ -145,4 +138,4 @@ def caching_filter(request, response, chain):
     try:
         return chain.next()(request, response, chain)
     finally:
-        _add_caching_headers(max_age=0)
+        _add_caching_headers(response, max_age=0)

@@ -82,11 +82,10 @@ import re
 from types import FunctionType
 
 from genshi.builder import tag
-from genshi.core import START
+from genshi.core import Stream, START
 from genshi.filters import HTMLFormFiller, Transformer
-from paste.registry import StackedObjectProxy
-from sqlalchemy import types
 
+from webapp import app
 from webapp.http import abort
 from webapp.i18n import gettext, ngettext
 
@@ -95,8 +94,6 @@ __all__ = ['Form', 'BoolValidator', 'DictValidator', 'IntValidator',
 __docformat__ = 'restructuredtext en'
 
 log = logging.getLogger('webapp.forms')
-
-forms = StackedObjectProxy([], name='Forms')
 
 
 _decode = re.compile(r'\[(\w+)\]').findall
@@ -526,7 +523,7 @@ class Form(object):
         self.name = name
         self._data = defaults or {}
         self.errors = {}
-        forms.append(self)
+        app.ctxt.forms.append(self)
 
     def __contains__(self, name):
         return name in self._data
@@ -550,44 +547,6 @@ class Form(object):
             cls._validator.validators[name] = validator
         else:
             cls._validators.append(validator)
-
-    @classmethod
-    def for_entity(cls, entity):
-        """Dynamically create a `Form` subclass for a given entity class.
-    
-        :param entity_class: the `Entity` class to create a form for
-        """
-        d = {}
-        for column in entity.c:
-            if isinstance(column.type, types.Integer):
-                if column.primary_key and column.autoincrement:
-                    continue
-                required = not column.nullable and column.default is None
-                d[column.name] = IntValidator(required=required)
-            elif isinstance(column.type, types.Boolean):
-                d[column.name] = BoolValidator()
-            else:
-                required = not column.nullable and column.default is None
-                d[column.name] = TextValidator(required=required)
-
-        def __init__(self, *entity, **kwargs):
-            """Override the default `__init__` method so that the entity
-            instance can be passed in directly to fill the form.
-            """
-            cls.__init__(self, **kwargs)
-            if entity and entity[0] is not None:
-                for name in self._validator.validators:
-                    self._data.setdefault(name, getattr(entity[0], name))
-
-        def update(self, entity):
-            """Update the entity from the form data."""
-            for name, value in self._data.items():
-                if value != getattr(entity, name):
-                    setattr(entity, name, value)
-
-        d.update(__init__=__init__, update=update)
-
-        return type('%sForm' % entity.__name__, (cls,), d)
 
     def validate(self, request):
         data = self._data.copy()
@@ -623,19 +582,18 @@ def form_filter(request, response, chain):
                 abort(403, _('Missing or invalid form token. '
                              'Are cookies enabled?'))
 
-    registry = request.environ['paste.registry']
-    registry.register(forms, [])
+    app.ctxt.forms = []
 
     stream = chain.next()(request, response, chain)
-
-    mimetype = response.headers['Content-Type'].split(';')[0].strip()
-    if mimetype in ('application/xhtml+xml', 'text/html'):
-        for form in forms:
-            stream |= HTMLFormFiller(name=form.name, id=form.id,
-                                     data=encode(form._data))
-        stream |= Transformer('.//form[@method="post"]').prepend(tag.div(
-            tag.input(type='hidden', name='__token__', value=expected),
-            style='display: none'
-        ))
+    if isinstance(stream, Stream):
+        mimetype = response.headers['Content-Type'].split(';')[0].strip()
+        if mimetype in ('application/xhtml+xml', 'text/html'):
+            for form in app.ctxt.forms:
+                stream |= HTMLFormFiller(name=form.name, id=form.id,
+                                         data=encode(form._data))
+            stream |= Transformer('.//form[@method="post"]').prepend(tag.div(
+                tag.input(type='hidden', name='__token__', value=expected),
+                style='display: none'
+            ))
 
     return stream

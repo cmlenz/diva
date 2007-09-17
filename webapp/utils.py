@@ -26,7 +26,7 @@ except:
         def __init__(*args, **kw):
             self = args[0]
             self.fn, self.args, self.kw = (args[1], args[2:], kw)
-    
+
         def __call__(self, *args, **kw):
             if kw and self.kw:
                 d = self.kw.copy()
@@ -116,10 +116,10 @@ except ImportError:
 
 def truncate(text, maxlen=75):
     """Truncate the given text to the specified number of maximum characters.
-    
+
     >>> truncate('Lorem ipsum dolor sit amet.', 20)
     u'Lorem ipsum dolor \u2026'
-    
+
     >>> truncate('Lorem ipsum dolor sit amet.', 40)
     u'Lorem ipsum dolor sit amet.'
     """
