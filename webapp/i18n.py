@@ -28,22 +28,28 @@ log = logging.getLogger('webapp.i18n')
 
 def gettext(message, **kwargs):
     def _gettext():
-        trans = app.ctxt.translations.ugettext(message)
+        if hasattr(app, 'ctxt') and hasattr(app.ctxt, 'translations'):
+            trans = app.ctxt.translations.ugettext(message)
+        else:
+            trans = NullTranslations().ugettext(message)
         if kwargs:
             trans %= kwargs
         return trans
-    if hasattr(app.ctxt, 'locale'):
+    if hasattr(app, 'ctxt') and hasattr(app.ctxt, 'locale'):
         return _gettext()
     return LazyProxy(_gettext)
 _ = gettext
 
 def ngettext(singular, plural, num, kwargs):
     def _ngettext():
-        trans = app.ctxt.translations.ungettext(singular, plural, num)
+        if hasattr(app, 'ctxt') and hasattr(app.ctxt, 'translations'):
+            trans = app.ctxt.translations.ungettext(singular, plural, num)
+        else:
+            trans = NullTranslations.ungettext(singular, plural, num)
         if kwargs:
             trans %= kwargs
         return trans
-    if hasattr(app.ctxt, 'locale'):
+    if hasattr(app, 'ctxt') and hasattr(app.ctxt, 'locale'):
         return _ngettext()
     return LazyProxy(_ngettext)
 

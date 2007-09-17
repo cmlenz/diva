@@ -23,6 +23,8 @@ class ApplicationProxy(object):
 
     def __getattr__(self, name):
         from webapp.core import Application
+        if Application._instance is None:
+            raise Exception('No current application instance')
         return getattr(Application._instance, name)
 
 

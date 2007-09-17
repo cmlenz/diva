@@ -52,8 +52,9 @@ To get useful information out of such an exception, it needs to be "unpacked":
 >>> try:
 ...     validate(decode({'people[0][age]': 'forty-two'}))
 ... except ValidationError, e:
-...     print e.unpack()
-{'people': [{'age': ['Please enter a whole number.']}]}
+...     errors = e.unpack()         #doctest: +ELLIPSIS
+>>> print errors['people'][0]['age'][0]
+Please enter a whole number.
 
 The structure of the unpacked errors mirrors that of the decoded data and the
 validators, using nested dictionary and lists.
@@ -492,8 +493,10 @@ class Form(object):
     >>> form = PersonForm()
     >>> form.validate({'name': '', 'age': 'fourty-two'})
     False
-    >>> form.errors
-    {'age': ['Please enter a whole number.'], 'name': ['This field is required.']}
+    >>> print form.errors['age'][0]
+    Please enter a whole number.
+    >>> print form.errors['name'][0]
+    This field is required.
     
     You can also add custom validation routines independent of individual
     fields, by adding methods that start with the prefix ``validate_``, and
@@ -523,7 +526,8 @@ class Form(object):
         self.name = name
         self._data = defaults or {}
         self.errors = {}
-        app.ctxt.forms.append(self)
+        if hasattr(app, 'ctxt') and hasattr(app.ctxt, 'forms'):
+            app.ctxt.forms.append(self)
 
     def __contains__(self, name):
         return name in self._data
@@ -548,9 +552,9 @@ class Form(object):
         else:
             cls._validators.append(validator)
 
-    def validate(self, request):
-        data = self._data.copy()
-        data.update(decode(request.POST))
+    def validate(self, data):
+        d = self._data.copy()
+        d.update(decode(data))
         errors = {}
         try:
             data = self._validator(data)
