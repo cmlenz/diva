@@ -20,8 +20,7 @@ from itertools import groupby
 import logging
 from operator import attrgetter, itemgetter
 
-from genshi import Stream, HTML, XML
-from genshi.filters import HTMLSanitizer
+from genshi import Stream
 from genshi.output import encode, get_serializer
 from genshi.template import Context, TemplateNotFound
 

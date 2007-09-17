@@ -14,7 +14,6 @@
 """Mapping of incoming requests to controllers."""
 
 import logging
-import os
 from pkg_resources import resource_filename
 import re
 import sys
@@ -26,7 +25,7 @@ from paste.request import resolve_relative_url
 
 from webapp import app
 from webapp.http import abort
-from webapp.utils import partial, relpath
+from webapp.utils import relpath
 
 __all__ = ['Routing', 'path_to', 'redirect_to']
 __docformat__ = 'restructuredtext en'

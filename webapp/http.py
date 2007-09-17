@@ -18,7 +18,7 @@ from datetime import datetime, timedelta
 from email.Utils import formatdate
 import logging
 
-from paste.httpexceptions import *
+from paste.httpexceptions import get_exception
 
 from webapp import app
 from webapp.utils import decorator

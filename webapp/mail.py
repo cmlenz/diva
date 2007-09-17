@@ -87,12 +87,12 @@ def send_mail(subject, body, from_address, to_addresses):
     message['Date'] = formatdate()
     message['Message-ID'] = '<%d.%s@%s>' % (time(), str(getrandbits(64)), DNS_NAME)
 
-    hostname = config.get('smtp_server')
+    hostname = app.config.get('smtp_server')
     assert hostname, 'SMTP server name not configured'
     server = smtplib.SMTP(hostname)
 
-    username = config.get('smtp_username')
-    password = config.get('smtp_password')
+    username = app.config.get('smtp_username')
+    password = app.config.get('smtp_password')
     if username and password:
         server.login(username, password)
 

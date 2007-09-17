@@ -15,22 +15,21 @@
 environment and dispatches requests to individual controllers.
 """
 
+import __builtin__
 from itertools import chain
 import keyword
 import logging
 from mimetypes import MimeTypes
 import os
 from pkg_resources import resource_filename, working_set
-import sys
 from threading import local
 
 from genshi.filters.i18n import Translator
 from genshi.template import TemplateLoader
-from paste.httpexceptions import HTTPFound, HTTPNotFound, HTTPSeeOther
 from paste.wsgiwrappers import WSGIRequest, WSGIResponse
 
 from webapp.errors import error_filter
-from webapp.http import caching_filter
+from webapp.http import abort, caching_filter
 from webapp.i18n import l10n_filter
 from webapp.forms import form_filter
 from webapp.routing import Routing
@@ -43,7 +42,7 @@ __docformat__ = 'restructuredtext en'
 
 log = logging.getLogger('webapp.core')
 
-RESERVED_NAMES = keyword.kwlist + __builtins__.keys()
+RESERVED_NAMES = keyword.kwlist + dir(__builtin__)
 
 
 class Application(object):
@@ -199,7 +198,7 @@ class Application(object):
         #  the request to a controller
         function, params = self.routing.match(request.path_info)
         if not function:
-            raise HTTPNotFound()
+            abort(404)
 
         # Populate the controller function parameters from the dynamic parts of
         # the path and any provided query string parameters

@@ -20,7 +20,6 @@ from babel import Locale
 from babel.support import Format, LazyProxy, Translations
 
 from webapp import app
-from webapp.utils import partial, relpath
 
 __all__ = ['locale', '_', 'gettext', 'ngettext']
 
@@ -56,8 +55,6 @@ def ngettext(singular, plural, num, kwargs):
 BUILTIN_LOCALES_DIR = resource_filename(__name__, 'locales')
 
 def l10n_filter(request, response, chain):
-    import __builtin__
-
     if app.locales_dir:
         locale = Locale.negotiate(request.languages,
                                   os.listdir(app.locales_dir), '-')

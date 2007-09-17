@@ -83,7 +83,7 @@ import re
 from types import FunctionType
 
 from genshi.builder import tag
-from genshi.core import Stream, START
+from genshi.core import Stream
 from genshi.filters import HTMLFormFiller, Transformer
 
 from webapp import app

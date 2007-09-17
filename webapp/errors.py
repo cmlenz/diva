@@ -17,7 +17,6 @@ from collections import deque
 from datetime import datetime, timedelta
 import logging
 import sys
-from traceback import print_exception
 from types import BuiltinFunctionType, FunctionType, GeneratorType, MethodType
 from UserDict import DictMixin
 
@@ -30,8 +29,8 @@ from paste.request import construct_url
 
 from webapp import app
 from webapp.http import abort
+from webapp.i18n import _
 from webapp.mail import send_mail
-from webapp.routing import path_to
 from webapp.templating import output, render, serialize
 from webapp.utils import get_source_lines, truncate
 
