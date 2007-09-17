@@ -524,26 +524,26 @@ class Form(object):
     def __init__(self, id=None, name=None, defaults=None):
         self.id = id
         self.name = name
-        self._data = defaults or {}
+        self.data = defaults or {}
         self.errors = {}
         if hasattr(app, 'ctxt') and hasattr(app.ctxt, 'forms'):
             app.ctxt.forms.append(self)
 
     def __contains__(self, name):
-        return name in self._data
+        return name in self.data
 
     def __iter__(self):
-        return iter(self._data)
+        return iter(self.data)
 
     def __delitem__(self, name):
-        if name in self._data:
-            del self._data[name]
+        if name in self.data:
+            del self.data[name]
 
     def __getitem__(self, name):
-        return self._data.get(name)
+        return self.data.get(name)
 
     def __setitem__(self, name, value):
-        self._data[name] = value
+        self.data[name] = value
 
     @classmethod
     def add_validator(cls, validator, name=None):
@@ -553,7 +553,7 @@ class Form(object):
             cls._validators.append(validator)
 
     def validate(self, data):
-        d = self._data.copy()
+        d = self.data.copy()
         d.update(decode(data))
         errors = {}
         try:
@@ -563,7 +563,7 @@ class Form(object):
         except ValidationError, e:
             log.debug('Validation failed: %r', errors)
             errors = e.unpack()
-        self._data.update(data)
+        self.data.update(data)
         self.errors = errors
         return not errors
 
@@ -583,8 +583,8 @@ def form_filter(request, response, chain):
                         'multipart/form-data'):
             actual = request.POST.get('__token__')
             if actual != expected:
-                abort(403, _('Missing or invalid form token. '
-                             'Are cookies enabled?'))
+                abort(403, gettext('Missing or invalid form token. '
+                                   'Are cookies enabled?'))
 
     app.ctxt.forms = []
 
@@ -594,7 +594,7 @@ def form_filter(request, response, chain):
         if mimetype in ('application/xhtml+xml', 'text/html'):
             for form in app.ctxt.forms:
                 stream |= HTMLFormFiller(name=form.name, id=form.id,
-                                         data=encode(form._data))
+                                         data=encode(form.data))
             stream |= Transformer('.//form[@method="post"]').prepend(tag.div(
                 tag.input(type='hidden', name='__token__', value=expected),
                 style='display: none'
