@@ -151,19 +151,15 @@ class Application(object):
         self.prepare(environ)
         try:
             # Set up the chain of request processors and invoke the first
-            # element in the chain; the actual controller function is always
-            # the last element on the chain
+            # element in the chain; the actual controller function is
+            # always the last element on the chain
             filter_chain = chain(self.ctxt.filters, [self._dispatch])
             response = self.ctxt.response
             response.content = filter_chain.next()(self.ctxt.request,
                                                    response, filter_chain)
             return response(environ, start_response)
-
+        finally:
             self.cleanup(environ)
-
-        except:
-            self.cleanup(environ)
-            raise
 
     def prepare(self, environ):
         WSGIRequest.defaults['charset'] = 'utf-8'
@@ -182,7 +178,10 @@ class Application(object):
         ]
 
     def cleanup(self, environ):
-        pass
+        # Clear any thread-local context attributes
+        for attrname in dir(self.ctxt):
+            if not attrname.startswith('__'):
+                delattr(self.ctxt, attrname)
 
     def _dispatch(self, request, response, chain):
         """Dispatch the request to the controller function match by the routing

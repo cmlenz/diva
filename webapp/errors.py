@@ -71,14 +71,20 @@ def debug(request, response, exc_info=None, path=None, token=None):
         del _cache_bytime[time]
 
     if request.is_xhr:
-        assert path is not None, 'No object path!'
-        assert token is not None, 'No token!'
-        key = token + ':' + path.split(':', 1)[0]
-        data = _cache.get(key)
-        if not data:
-            abort(404)
-        node = data.lookup(path)
-        return render('internals/debug_node.html', node=node, drillable=True)
+        if path is not None and token is not None:
+            key = token + ':' + path.split(':', 1)[0]
+            data = _cache.get(key)
+            if not data:
+                abort(404)
+            node = data.lookup(path)
+            return render('internals/debug_node.html', node=node,
+                          drillable=True)
+
+        # This is a user XHR, so the best thing we can do here is render a
+        # plain-text traceback
+        assert exc_info
+        exc_data = collector.collect_exception(*exc_info)
+        return formatter.format_text(exc_data)
 
     token = str(id(request))
     tmpl_data = {
@@ -101,7 +107,6 @@ def debug(request, response, exc_info=None, path=None, token=None):
 
     if exc_info:
         response.status_code = 500
-        exc_info = sys.exc_info()
         exc = exc_info[1]
         exc_data = collector.collect_exception(*exc_info)
 

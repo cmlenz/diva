@@ -67,7 +67,7 @@
       }
       $(document).ready(function() {
         $("#dependencies div").hide();
-        $("#dependencies a").click(function() {
+        $("#dependencies h3 a").click(function() {
           $("#dependencies div").toggle();
         });
         $("div.vars").initTree("${path_to('debug')}");

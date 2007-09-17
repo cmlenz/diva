@@ -15,7 +15,7 @@ class Geddit(Application):
 
 
 if __name__ == '__main__':
-    logging.basicConfig(level=logging.DEBUG)
+    logging.basicConfig(level=logging.INFO)
 
     app = Geddit({
             'couchdb_uri': 'http://localhost:8888/geddit/',
