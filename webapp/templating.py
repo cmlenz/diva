@@ -141,6 +141,7 @@ def render(*args, **kwargs):
 def serialize(stream):
     if not isinstance(stream, Stream):
         return stream
+    stream = Stream(list(stream))
     charset = app.ctxt.response.determine_charset()
     serializer = app.ctxt.serializer
     log.debug('Serialize using %r with encoding %s', serializer, charset)

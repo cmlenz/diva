@@ -52,7 +52,7 @@
     <a href="${link.url}">${link.url}</a><br />
     posted by ${link.username} at ${link.time}<br />
 
-    <ul py:if="link.get('comments')" class="comments">
+    <ul py:if="link.comments" class="comments">
       <xi:include href="_comment.html"
           py:for="num, comment in enumerate(link.comments)" />
     </ul>

@@ -8,10 +8,11 @@ from webapp.core import Application
 
 class Geddit(Application):
 
-    def couchdb(self):
-        uri = self.config.get('couchdb_uri')
-        return Database(uri)
-    couchdb = property(couchdb)
+    def db(self):
+        if not hasattr(self.ctxt, 'db'):
+            self.ctxt.db = Database(self.config.get('couchdb_uri'))
+        return self.ctxt.db
+    db = property(db)
 
 
 if __name__ == '__main__':

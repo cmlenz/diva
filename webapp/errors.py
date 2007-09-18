@@ -175,8 +175,10 @@ def error_filter(request, response, chain):
             try:
                 if debug_enabled and 'webapp.debugging' not in request.environ:
                     try:
-                        return serialize(Stream(list(debug(request, response,
-                                                           exc_info))))
+                        output = debug(request, response, exc_info)
+                        if not isinstance(output, Stream):
+                            return output
+                        return serialize(Stream(list(output)))
                     except:
                         log.error('Error occurred when trying to generate '
                                   'debug page', exc_info=True)
