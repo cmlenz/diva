@@ -1,3 +1,5 @@
+#!/usr/bin/env python
+
 import logging
 import os
 from wsgiref.simple_server import make_server
@@ -18,13 +20,10 @@ class Geddit(Application):
 if __name__ == '__main__':
     logging.basicConfig(level=logging.INFO)
 
-    app = Geddit({
-            'couchdb_uri': 'http://localhost:8888/geddit/',
-            'debug': 'true'
-        },
-        package = 'geddit',
-        static_dir = os.path.join(os.path.dirname(__file__), 'static'),
-        templates_dir = os.path.join(os.path.dirname(__file__), 'templates')
+    app = Geddit(
+        couchdb_uri = 'http://localhost:8888/geddit/',
+        debug = 'true',
+        package = 'geddit'
     )
 
     server = make_server('', 8080, app)

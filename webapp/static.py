@@ -36,8 +36,7 @@ def file(request, response, path):
             encoding = 'charset=%s' % encoding
         response.headers['Content-Type'] = ';'.join(filter(None, [
             mimetype or 'application/octet-stream',
-            encoding or ''
+            encoding
         ]))
         return open(filepath)
-
     abort(404)

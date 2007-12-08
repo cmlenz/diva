@@ -51,24 +51,25 @@ class Application(object):
     _instance = None
     ctxt = local() #: Thread-local context data
 
-    def __init__(self, config, package=None, routing=None, static_dir=None,
+    def __init__(self, package=None, routing=None, static_dir=None,
                  templates_dir=None, locales_dir=None, **kwargs):
         """Initialize the application.
-        
+
         :param config: the global configuration dictionary
         :param package: the package name of the web application
         :param routing: the path to an extra routing configuration file
         :param static_dir: the path to the static files for the application
         :param templates_dir: the path to the application templates directory
         :param locales_dir: the path to the application localizations
-        
+
         Additional keyword arguments are merged into the configuration
         dictionary.
         """
         Application._instance = self
-        self.config = config
-        self.config.update(kwargs)
+        self.config = kwargs
         self.package = package
+        if package and not routing:
+            routing = resource_filename(package, 'routing.cfg')
         self.routing_cfg = routing
         self.locales_dir = locales_dir
         if package and not static_dir:
@@ -77,13 +78,16 @@ class Application(object):
         if package and not templates_dir:
             templates_dir = resource_filename(package, 'templates')
         self.templates_dir = templates_dir
-        self._engine = self._mime_types = self._routing = None
+        self._mime_types = self._routing = None
         self._static_dirs = self._templates = None
         log.debug('Started application %r', self)
 
     @property
     def mime_types(self):
-        """The MIME types database."""
+        """The MIME types database.
+        
+        :type: MimeTypes
+        """
         if self._mime_types is None:
             filenames = filter(None, [
                 resource_filename(__name__, 'config/mime.types'),
@@ -94,23 +98,26 @@ class Application(object):
 
     @property
     def routing(self):
-        """The URL routing."""
+        """The URL routing.
+
+        :type: Routing
+        """
         if self._routing is None:
             if self.routing_cfg:
                 self._routing = Routing.load(self.routing_cfg)
             else:
                 self._routing = Routing()
-            def mount(path, prefix=''):
-                if os.path.isfile(path):
-                    self._routing.mount(path, prefix=prefix)
-            if self.package:
-                mount(resource_filename(self.package, 'routing.cfg'))
-            mount(resource_filename(__name__, 'config/routing.cfg'))
+            self._routing.mount(resource_filename(__name__,
+                                                  'config/routing.cfg'),
+                                prefix='')
         return self._routing
 
     @property
     def static_dirs(self):
-        """The list of static directories."""
+        """The list of static directories.
+
+        :type: list
+        """
         if self._static_dirs is None:
             self._static_dirs = filter(None, [
                 self.static_dir,
@@ -120,7 +127,10 @@ class Application(object):
 
     @property
     def templates(self):
-        """The template loader."""
+        """The template loader.
+
+        :type: TemplateLoader
+        """
         if self._templates is None:
             path = [
                 self.templates_dir,
@@ -161,7 +171,13 @@ class Application(object):
         finally:
             self.cleanup(environ)
 
+    # Overridable methods
+
     def prepare(self, environ):
+        """Called before processing a request.
+
+        :param environ: the WSGI environment dictionary
+        """
         WSGIRequest.defaults['charset'] = 'utf-8'
 
         # Register request-local proxy variables
@@ -178,15 +194,21 @@ class Application(object):
         ]
 
     def cleanup(self, environ):
+        """Called after a request has been processed (successfully or not).
+
+        :param environ: the WSGI environment dictionary
+        """
         # Clear any thread-local context attributes
         for attrname in dir(self.ctxt):
             if not attrname.startswith('__'):
                 delattr(self.ctxt, attrname)
 
+    # Internal methods
+
     def _dispatch(self, request, response, chain):
         """Dispatch the request to the controller function match by the routing
         configuration.
-        
+
         :param request: the request object
         :param response: the response object
         :param chain: the iterator over the request processing chain

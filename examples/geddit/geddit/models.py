@@ -1,15 +1,16 @@
 from datetime import datetime
-from couchdb.schema import Schema, TextField, DateTimeField, ListField
+from couchdb.schema import Document, Schema, \
+                           TextField, DateTimeField, ListField, DictField
 
 
-class Link(Schema):
+class Link(Document):
     username = TextField()
     url = TextField()
     title = TextField()
     time = DateTimeField(default=datetime.now)
 
-    comments = ListField(Schema.with_fields(
+    comments = ListField(DictField(Schema.build(
         username = TextField(),
         content = TextField(),
         time = DateTimeField(default=datetime.now)
-    ))
+    )))

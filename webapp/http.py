@@ -121,7 +121,7 @@ def match(etag=None, last_modified=None):
     request = app.ctxt.request
     response = app.ctxt.response
     if response.status_code < 200 or response.status_code >= 300:
-        # Only for the matching for success codes
+        # Only do the matching for responses with a HTTP success codes
         return
     if etag is not None:
         response.headers['ETag'] = etag

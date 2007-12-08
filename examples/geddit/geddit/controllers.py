@@ -25,8 +25,8 @@ def submit(request, response):
         if 'cancel' in request.POST:
             redirect_to(index)
         if form.validate(request.POST):
-            doc_id = Link(**form.data).store(app.db)
-            redirect_to(info, doc_id)
+            doc = Link(**form.data).store(app.db)
+            redirect_to(info, doc.id)
     return render(errors=form.errors)
 
 @output('info.html')
@@ -58,11 +58,11 @@ def comment(request, response, id):
 @output('index.xml', method='xml')
 def feed(request, response, id=None):
     if id:
-        link = app.db.get(id) or abort(404)
+        link = Link.load(app.db, id) or abort(404)
         return render('info.xml', link=link)
     else:
-        docs = []
+        links = []
         for doc_id in app.db:
-            docs.append(app.db[doc_id])
+            links.append(Link.load(app.db, doc_id))
         links = sorted(self.data.values(), key=operator.attrgetter('time'))
         return render(links=links)
