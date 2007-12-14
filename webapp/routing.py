@@ -153,7 +153,7 @@ class Routing(object):
         result = re.sub(r'\(([^)]+)\)', replace, regex.pattern)
         if arglist:
             raise ValueError('Not all positional arguments used for %r' % info['name'])
-        result = result.replace('^', '').replace('$', '').replace('\/', '/')
+        result = result.replace('^', '').replace('$', '').replace('\/', '/').replace('\.', '.')
 
         if kwargs:
             return result + '?' + urlencode(kwargs)

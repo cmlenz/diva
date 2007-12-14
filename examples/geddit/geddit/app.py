@@ -9,6 +9,7 @@ from webapp.core import Application
 
 
 class Geddit(Application):
+    package = 'geddit'
 
     def db(self):
         if not hasattr(self.ctxt, 'db'):
@@ -22,8 +23,7 @@ if __name__ == '__main__':
 
     app = Geddit(
         couchdb_uri = 'http://localhost:8888/geddit/',
-        debug = 'true',
-        package = 'geddit'
+        debug = 'true'
     )
 
     server = make_server('', 8080, app)

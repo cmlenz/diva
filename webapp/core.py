@@ -51,12 +51,10 @@ class Application(object):
     _instance = None
     ctxt = local() #: Thread-local context data
 
-    def __init__(self, package=None, routing=None, static_dir=None,
-                 templates_dir=None, locales_dir=None, **kwargs):
+    def __init__(self, routing=None, static_dir=None, templates_dir=None,
+                 locales_dir=None, **kwargs):
         """Initialize the application.
 
-        :param config: the global configuration dictionary
-        :param package: the package name of the web application
         :param routing: the path to an extra routing configuration file
         :param static_dir: the path to the static files for the application
         :param templates_dir: the path to the application templates directory
@@ -67,16 +65,9 @@ class Application(object):
         """
         Application._instance = self
         self.config = kwargs
-        self.package = package
-        if package and not routing:
-            routing = resource_filename(package, 'routing.cfg')
         self.routing_cfg = routing
         self.locales_dir = locales_dir
-        if package and not static_dir:
-            static_dir = resource_filename(package, 'static')
         self.static_dir = static_dir
-        if package and not templates_dir:
-            templates_dir = resource_filename(package, 'templates')
         self.templates_dir = templates_dir
         self._mime_types = self._routing = None
         self._static_dirs = self._templates = None
@@ -103,6 +94,9 @@ class Application(object):
         :type: Routing
         """
         if self._routing is None:
+            if self.package and not self.routing_cfg:
+                self.routing_cfg = resource_filename(self.package,
+                                                     'routing.cfg')
             if self.routing_cfg:
                 self._routing = Routing.load(self.routing_cfg)
             else:
@@ -119,6 +113,8 @@ class Application(object):
         :type: list
         """
         if self._static_dirs is None:
+            if self.package and not self.static_dir:
+                self.static_dir = resource_filename(self.package, 'static')
             self._static_dirs = filter(None, [
                 self.static_dir,
                 resource_filename(__name__, 'static')
@@ -132,6 +128,9 @@ class Application(object):
         :type: TemplateLoader
         """
         if self._templates is None:
+            if self.package and not self.templates_dir:
+                self.templates_dir = resource_filename(self.package,
+                                                       'templates')
             path = [
                 self.templates_dir,
                 resource_filename(__name__, 'templates')
