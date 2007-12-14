@@ -80,6 +80,9 @@ def output(templatename=None, method=None, mimetype=None, encoding=None,
 
             app.ctxt.response.headers['Content-Type'] = \
                 '%s;charset=%s' % (mimetype_, encoding_)
+            if method_ in ('html', 'xml'):
+                options.setdefault('doctype',
+                                   app.config.get('doctype', 'html'))
             app.ctxt.serializer = get_serializer(method_, **options)
             return stream
 

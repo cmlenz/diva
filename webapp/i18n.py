@@ -17,7 +17,7 @@ import os
 from pkg_resources import resource_filename
 
 from babel import Locale, UnknownLocaleError
-from babel.support import Format, LazyProxy, Translations
+from babel.support import Format, LazyProxy, Translations, UTC
 
 from webapp import app
 
@@ -81,4 +81,12 @@ def l10n_filter(request, response, chain):
         return chain.next()(request, response, chain)
     finally:
         if hasattr(app.ctxt, 'context'):
-            app.ctxt.context.frames[-1].update({'format': Format(locale)})
+            zonename = app.config.get('timezone', 'UTC')
+            try:
+                from pytz import timezone
+                tzinfo = timezone(zonename)
+            except ImportError:
+                tzinfo = UTC
+            app.ctxt.context.frames[-1].update({
+                'format': Format(locale, tzinfo=tzinfo)
+            })
