@@ -16,7 +16,7 @@ import logging
 import os
 from pkg_resources import resource_filename
 
-from babel import Locale
+from babel import Locale, UnknownLocaleError
 from babel.support import Format, LazyProxy, Translations
 
 from webapp import app
@@ -53,6 +53,7 @@ def ngettext(singular, plural, num, kwargs):
     return LazyProxy(_ngettext)
 
 BUILTIN_LOCALES_DIR = resource_filename(__name__, 'locales')
+NULL_TRANSLATIONS = NullTranslations()
 
 def l10n_filter(request, response, chain):
     if app.locales_dir:
@@ -68,8 +69,11 @@ def l10n_filter(request, response, chain):
                 Translations.load(app.locales_dir, locale, 'messages')
             )
     else:
-        locale = Locale.default('LC_ALL')
-        app.ctxt.translations = NullTranslations()
+        try:
+            locale = Locale.default('LC_MESSAGES')
+        except UnknownLocaleError:
+            locale = Locale('en')
+        app.ctxt.translations = NULL_TRANSLATIONS
 
     app.ctxt.locale = locale
 
