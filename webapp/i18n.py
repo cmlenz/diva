@@ -87,6 +87,7 @@ def l10n_filter(request, response, chain):
                 tzinfo = timezone(zonename)
             except ImportError:
                 tzinfo = UTC
+            log.debug('Using timezone %r', tzinfo)
             app.ctxt.context.frames[-1].update({
                 'format': Format(locale, tzinfo=tzinfo)
             })
