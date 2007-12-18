@@ -20,7 +20,6 @@ import sys
 from types import FunctionType
 from urllib import urlencode
 
-from paste.reloader import watch_file
 from paste.request import resolve_relative_url
 
 from webapp import app
@@ -200,7 +199,11 @@ class Routing(object):
         else:
             routing = cls(filename=getattr(file, 'name', None))._parse(file)
         if routing.filename:
-            watch_file(routing.filename)
+            try:
+                from paste.reloader import watch_file
+                watch_file(routing.filename)
+            except ImportError:
+                pass
         return routing
 
     def mount(self, routing, prefix=''):
