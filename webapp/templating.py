@@ -131,7 +131,7 @@ def render(*args, **kwargs):
         assert len(args) == 1, 'Expected one arg, but got %r' % (args,)
         app.ctxt.template = app.templates.load(args[0])
 
-    log.debug('Render data %r', kwargs)
+    log.debug('Render with variables %r', kwargs.keys())
     ctxt = Context(**defaults)
     ctxt.push(kwargs)
     app.ctxt.context = ctxt

@@ -73,6 +73,17 @@ class Application(object):
         self._static_dirs = self._templates = None
         log.debug('Started application %r', self)
 
+    @classmethod
+    def create(cls, global_config, **local_config):
+        app_class = local_config.get('class', cls)
+        if isinstance(app_class, basestring):
+            modname, clsname = app_class.split(':', 1)
+            module = __import__(modname, {}, {}, [clsname])
+            app_class = getattr(module, clsname)
+        kwargs = global_config.copy()
+        kwargs.update(local_config)
+        return app_class(**kwargs)
+
     @property
     def mime_types(self):
         """The MIME types database.

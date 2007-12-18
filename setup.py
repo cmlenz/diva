@@ -46,7 +46,7 @@ setup(
 
     entry_points = """
     [paste.app_factory]
-    main = webapp.core:app_factory
+    main = webapp.core:Application.create
     """,
 
     message_extractors = {
