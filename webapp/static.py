@@ -38,9 +38,9 @@ def file(request, response, path):
             mimetype or 'application/octet-stream',
             encoding
         ]))
-        fileobj = open(filepath, 'b')
+        fileobj = open(filepath, 'rb')
         if 'wsgi.file_wrapper' in request.environ:
             return request.environ['wsgi.file_wrapper'](fileobj, 4096)
         else:
-            return iter(lambda: fileobj.read(4096))
+            return iter(lambda: fileobj.read(4096), '')
     abort(404)
