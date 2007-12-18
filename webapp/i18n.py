@@ -39,7 +39,7 @@ def gettext(message, **kwargs):
     return LazyProxy(_gettext)
 _ = gettext
 
-def ngettext(singular, plural, num, kwargs):
+def ngettext(singular, plural, num, **kwargs):
     def _ngettext():
         if hasattr(app, 'ctxt') and hasattr(app.ctxt, 'translations'):
             trans = app.ctxt.translations.ungettext(singular, plural, num)
@@ -48,6 +48,7 @@ def ngettext(singular, plural, num, kwargs):
         if kwargs:
             trans %= kwargs
         return trans
+    kwargs.setdefault('num', num)
     if hasattr(app, 'ctxt') and hasattr(app.ctxt, 'locale'):
         return _ngettext()
     return LazyProxy(_ngettext)
