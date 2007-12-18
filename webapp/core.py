@@ -189,6 +189,7 @@ class Application(object):
         :param environ: the WSGI environment dictionary
         """
         WSGIRequest.defaults['charset'] = 'utf-8'
+        WSGIResponse.defaults['headers'] = {}
 
         # Register request-local proxy variables
         self.ctxt.environ = environ

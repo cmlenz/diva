@@ -58,10 +58,9 @@ def output(templatename=None, method=None, mimetype=None, encoding=None,
                 app.ctxt.template = app.templates.load(templatename)
 
             stream = func(*args, **kwargs)
-            if not isinstance(stream, Stream):
-                return stream
+            is_stream = isinstance(stream, Stream)
 
-            if mimetype_ is None:
+            if is_stream and mimetype_ is None:
                 mimetype_, encoding_ = app.mime_types.guess_type(
                     app.ctxt.template.filename
                 )
@@ -71,7 +70,7 @@ def output(templatename=None, method=None, mimetype=None, encoding=None,
                 mimetype_ = 'text/plain'
             if encoding_ is None:
                 encoding_ = 'utf-8'
-            if method_ is None:
+            if is_stream and method_ is None:
                 method_ = {
                     'text/html': 'html',
                     'application/xhtml+xml': 'xhtml',
@@ -80,6 +79,9 @@ def output(templatename=None, method=None, mimetype=None, encoding=None,
 
             app.ctxt.response.headers['Content-Type'] = \
                 '%s;charset=%s' % (mimetype_, encoding_)
+            if not is_stream:
+                return stream
+
             if method_ in ('html', 'xml') and not app.ctxt.request.is_xhr:
                 options.setdefault('doctype',
                                    app.config.get('doctype', 'html'))
