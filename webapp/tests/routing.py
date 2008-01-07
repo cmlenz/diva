@@ -15,9 +15,33 @@ import doctest
 import unittest
 
 from webapp import routing
+from webapp.routing import Routing
+
+
+class RoutingTestCase(unittest.TestCase):
+
+    def test_multi_arg_match(self):
+        def view_post():
+            pass
+        map = Routing()
+        map.add('/blog/{year:\d+}/{month:\d+}/{slug}', view_post,
+                name='view_post')
+        func, params = map.match('/blog/2007/04/routing-test')
+        self.assertEqual(func, view_post)
+        self.assertEqual({'year': 2007, 'month': 4, 'slug': 'routing-test'}, params)
+
+    def test_multi_arg_generate(self):
+        def view_post():
+            pass
+        map = Routing()
+        map.add('/blog/{year:\d+}/{month:\d+}/{slug}', view_post,
+                name='view_post')
+        path = map.generate(view_post, 2007, 4, 'routing-test')
+
 
 def suite():
     suite = unittest.TestSuite()
+    suite.addTest(unittest.makeSuite(RoutingTestCase, 'test'))
     suite.addTest(doctest.DocTestSuite(routing))
     return suite
 

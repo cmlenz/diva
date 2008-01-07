@@ -55,6 +55,7 @@ def get_source_lines(filename, lineno, context=3):
     if not filename or not lineno:
         return (), None, ()
 
+    # FIXME: intelligently handle encodings, somehow
     if os.path.isfile(filename):
         fileobj = open(filename, 'U')
         try:
@@ -64,9 +65,9 @@ def get_source_lines(filename, lineno, context=3):
             lbound = max(0, lineno - 1 - context)
             ubound = lineno + context
 
-            before = [l.rstrip('\n') for l in lines[lbound:lineno - 1]]
-            line = lines[lineno - 1].rstrip('\n')
-            after = [l.rstrip('\n') for l in lines[lineno:ubound]]
+            before = [l.decode('utf-8').rstrip('\n') for l in lines[lbound:lineno - 1]]
+            line = lines[lineno - 1].decode('utf-8').rstrip('\n')
+            after = [l.decode('utf-8').rstrip('\n') for l in lines[lineno:ubound]]
 
             return before, line, after
         finally:

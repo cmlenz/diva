@@ -21,6 +21,7 @@ import logging
 from operator import attrgetter, itemgetter
 
 from genshi import Stream
+from genshi.input import HTML, XML
 from genshi.output import encode, get_serializer
 from genshi.template import Context, TemplateNotFound
 
@@ -116,7 +117,10 @@ defaults = {
     'date': date,
     'datetime': datetime,
     'time': time,
-    'timedelta': timedelta
+    'timedelta': timedelta,
+
+    'HTML': HTML,
+    'XML': XML
 }
 
 def render(*args, **kwargs):
@@ -160,6 +164,8 @@ def template_filter(request, response, chain):
 @output()
 def view(request, response, path):
     try:
+        if path.endswith('/'):
+            path += 'index.html'
         return render(path)
     except TemplateNotFound:
         abort(404)

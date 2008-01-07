@@ -23,14 +23,14 @@ from webapp.utils import decorator
 def make_environ(server_protocol='HTTP/1.0', server_name='127.0.0.1',
                  server_port=None, method='GET', script_name='',
                  path_info='/', query_string='', remote_user=None,
-                 url_scheme='http'):
+                 url_scheme='http', body='', content_type=None):
     environ = {
         'wsgi.version': (1, 0),
         'wsgi.run_once': 0,
         'wsgi.multithread': 0,
         'wsgi.multiprocess': 0,
         'wsgi.url_scheme': url_scheme,
-        'wsgi.input': StringIO(''),
+        'wsgi.input': StringIO(body),
         'wsgi.errors': StringIO(),
         'SERVER_NAME': server_name,
         'SERVER_PROTOCOL': server_protocol,
@@ -39,9 +39,12 @@ def make_environ(server_protocol='HTTP/1.0', server_name='127.0.0.1',
         'SCRIPT_NAME': script_name,
         'PATH_INFO': path_info,
         'QUERY_STRING': query_string,
+        'CONTENT_LENGTH': len(body)
     }
     if remote_user is not None:
         environ['REMOTE_USER'] = remote_user
+    if content_type is not None:
+        environ['CONTENT_TYPE'] = content_type
     return environ
 
 def update_environ(environ, server_protocol=None, server_name=None,

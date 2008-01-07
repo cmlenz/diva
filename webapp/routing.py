@@ -86,26 +86,32 @@ class Routing(object):
         return '<%s %r>' % (self.__class__.__name__, self.filename)
 
     def add(self, path, target=None, name=None):
-        info = dict(path=path, target=target, name=name, vars={})
+        info = dict(path=path, target=target, name=name, names=[], vars={})
+        template = []
         pattern = ['^']
         for idx, part in enumerate([p.split('}') for p in path.split('{')]):
-            if idx % 2:
+            if len(part) > 1:
                 spec = part.pop(0).split(':', 1)
                 if len(spec) == 1:
                     varname, req = spec[0], '[^/]+'
                 else:
                     varname, req = spec
+                info['names'].append(varname)
                 if req in ('\d', '\d+'):
                     info['vars'][varname] = int
                 else:
                     info['vars'][varname] = unicode
                 pattern.append('(?P<%s>%s)' % (varname, req))
-            pattern.append(re.escape(part[0]))
+                template.append('%%(%s)s' % varname)
+            if part[0]:
+                pattern.append(re.escape(part[0]))
+                template.append(part[0].replace('%', '%%'))
         pattern.append('$')
-        pattern = ''.join(pattern)
+        pattern = u''.join(pattern)
+        template = u''.join(template)
 
         idx = len(self.routes)
-        self.routes.append((re.compile(pattern), info))
+        self.routes.append((re.compile(pattern), template, info))
         if target is not None:
             if not isinstance(target, basestring):
                 if not isinstance(target, FunctionType):
@@ -131,28 +137,20 @@ class Routing(object):
                 if result is not None:
                     return prefix + result
             return None
-        regex, info = self.routes[idx]
+        regex, template, info = self.routes[idx]
 
-        argpos = [0]
-        def replace(match):
-            group = match.group(1)
-            m = re.search(r'^\?P<(\w+)>(.*?)$', group)
-            try:
-                value = kwargs.pop(m.group(1))
-            except KeyError:
-                # It was a named group, but the arg was passed in as a
-                # positional arg, or not at all
-                try:
-                    value = arglist.pop(argpos[0])
-                    argpos[0] += 1
-                except IndexError:
-                    value = ''
-            return unicode(value)
-
-        result = re.sub(r'\(([^)]+)\)', replace, regex.pattern)
-        if arglist:
-            raise ValueError('Not all positional arguments used for %r' % info['name'])
-        result = result.replace('^', '').replace('$', '').replace('\/', '/').replace('\.', '.')
+        arglist = list(args)
+        argdict = {}
+        for name in info['names']:
+            if arglist:
+                value = arglist.pop(0)
+            else:
+                value = kwargs.pop(name, None)
+            if value is None:
+                value = ''
+            argdict[name] = value
+        result = template % argdict
+        # FIXME: better error handling/reporting
 
         if kwargs:
             return result + '?' + urlencode(kwargs)
@@ -160,7 +158,7 @@ class Routing(object):
         return result
 
     def match(self, path, **kwargs):
-        for regex, info in self.routes:
+        for regex, template, info in self.routes:
             match = regex.match(path)
             if match:
                 target = info['target']
