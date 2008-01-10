@@ -221,6 +221,7 @@ class Routing(object):
                     raise ValueError('Malformed route: %r' % line)
                 name, path, target = match.group(1, 2, 3)
                 if target and ':' not in target:
+                    # FIXME: you should be able to mount plain files, too
                     for ep in app._entry_points('routes', name):
                         filename = '.'.join(ep.attrs)
                         self.mount(resource_filename(ep.module_name, filename),

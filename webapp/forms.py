@@ -573,7 +573,6 @@ def form_filter(request, response, chain):
         expected = request.cookies['form_token']
     else:
         expected = md5(str(random())).hexdigest()[:24]
-        response.set_cookie('form_token', expected)
 
     if request.method == 'POST':
         mimetype = request.headers.get('Content-Type')
@@ -590,8 +589,11 @@ def form_filter(request, response, chain):
 
     stream = chain.next()(request, response, chain)
     if isinstance(stream, Stream):
-        mimetype = response.headers['Content-Type'].split(';')[0].strip()
+        mimetype = response.headers['Content-Type']
+        if mimetype:
+            mimetype, _ = parse_header(mimetype)
         if mimetype in ('application/xhtml+xml', 'text/html'):
+            response.set_cookie('form_token', expected)
             for form in app.ctxt.forms:
                 stream |= HTMLFormFiller(name=form.name, id=form.id,
                                          data=encode(form.data))
