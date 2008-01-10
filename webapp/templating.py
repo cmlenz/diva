@@ -83,7 +83,8 @@ def output(templatename=None, method=None, mimetype=None, encoding=None,
             if not is_stream:
                 return stream
 
-            if method_ in ('html', 'xml') and not app.ctxt.request.is_xhr:
+            if mimetype_ in ('text/html', 'application/xhtml+xml') \
+                    and not app.ctxt.request.is_xhr:
                 options.setdefault('doctype',
                                    app.config.get('doctype', 'html'))
             app.ctxt.serializer = get_serializer(method_, **options)
