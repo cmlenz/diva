@@ -28,7 +28,7 @@ from genshi.template import Context, TemplateNotFound
 from webapp import app
 from webapp.http import abort
 from webapp.i18n import gettext, ngettext
-from webapp.routing import path_to
+from webapp.routing import abs_url, path_to
 from webapp.utils import decorator, relpath
 from webapp.ui.notification import flash
 from webapp.ui.helpers import classes, group, separated, truncate
@@ -97,6 +97,7 @@ defaults = {
     'app': app,
 
     # helper functions
+    'abs_url': abs_url,
     'classes': classes,
     'flash': flash,
     'path_to': path_to,

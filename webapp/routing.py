@@ -26,7 +26,7 @@ from webapp import app
 from webapp.http import abort
 from webapp.utils import relpath
 
-__all__ = ['Routing', 'path_to', 'redirect_to']
+__all__ = ['Routing', 'path_to', 'abs_url', 'redirect_to']
 __docformat__ = 'restructuredtext en'
 
 log = logging.getLogger('webapp.routing')
@@ -254,7 +254,10 @@ class PathBuilder(object):
             target = args.pop(0)
         else:
             target = self.base
-        return app.routing.generate(target, *args, **kwargs)
+        retval = app.routing.generate(target, *args, **kwargs)
+        if retval is None:
+            raise ValueError('No route for target %r' % target)
+        return retval
 
     def __getattr__(self, name):
         return PathBuilder(name)
@@ -268,10 +271,10 @@ class PathBuilder(object):
 
 path_to = PathBuilder()
 
+def abs_url(path):
+    return resolve_relative_url(path, app.ctxt.environ)
+
 def redirect_to(target, *args, **kwargs):
-    url = path_to(target, *args, **kwargs)
-    if url is None:
-        raise ValueError('No route for target %r' % target)
-    url = resolve_relative_url(url, app.ctxt.environ)
+    url = abs_url(path_to(target, *args, **kwargs))
     log.debug('Redirect to %s', url)
     abort(301, headers=[('Location', url)])
