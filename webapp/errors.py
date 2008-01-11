@@ -93,6 +93,9 @@ def _send_error_mail(exc_info, environ):
                  'error mail')
         return
 
+    request = app.ctxt.request
+    host = request.headers.get('Host') or request.environ.get('SERVER_NAME')
+
     lines = []
     lines += [_('URL: %(url)s', url=construct_url(environ)), '', '']
     lines += [_('Traceback:'), '']
@@ -104,8 +107,10 @@ def _send_error_mail(exc_info, environ):
     for key in sorted(environ.keys()):
         lines += ['%s = %r' % (key, environ[key])]
     text = '\n'.join(lines)
+
     try:
-        send_mail(_('[ERROR] %(type)s: %(value)s', type=exc_info[0].__name__,
+        send_mail(_('[%(host)s] %(type)s: %(value)s',
+                    host=host, type=exc_info[0].__name__,
                     value=exc_info[1]), text, from_address, to_addresses)
     except Exception, e:
         log.exception(e)
