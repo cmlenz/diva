@@ -18,7 +18,7 @@ from pkg_resources import resource_filename
 import re
 import sys
 from types import FunctionType
-from urllib import urlencode
+from urllib import urlencode, quote
 
 from paste.request import resolve_relative_url
 
@@ -148,7 +148,7 @@ class Routing(object):
                 value = kwargs.pop(name, None)
             if value is None:
                 value = ''
-            argdict[name] = value
+            argdict[name] = quote(value)
         result = template % argdict
         # FIXME: better error handling/reporting
 
