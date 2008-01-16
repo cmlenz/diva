@@ -85,8 +85,9 @@ class Routing(object):
     def __repr__(self):
         return '<%s %r>' % (self.__class__.__name__, self.filename)
 
-    def add(self, path, target=None, name=None):
-        info = dict(path=path, target=target, name=name, names=[], vars={})
+    def add(self, path, target=None, name=None, defaults=None):
+        info = dict(path=path, target=target, name=name, names=[], vars={},
+                    defaults=defaults or {})
         template = []
         pattern = ['^']
         for idx, part in enumerate([p.split('}') for p in path.split('{')]):
@@ -148,7 +149,7 @@ class Routing(object):
                 value = kwargs.pop(name, None)
             if value is None:
                 value = ''
-            argdict[name] = quote(value)
+            argdict[name] = quote(unicode(value).encode('utf-8'))
         result = template % argdict
         # FIXME: better error handling/reporting
 
@@ -168,7 +169,8 @@ class Routing(object):
                 log.debug('Route %r matched request to %r',
                           ': '.join(filter(None, [info['name'], info['path']])),
                           path)
-                params = kwargs.copy()
+                params = info['defaults'].copy()
+                params.update(kwargs)
                 for name, value in match.groupdict().items():
                     params[name] = info['vars'][name](value)
 
@@ -210,25 +212,30 @@ class Routing(object):
         self.mounts.append((prefix, routing))
         return self
 
-    _LINE_RE = re.compile(r'(?:(?P<name>\w+):)?\s+(?P<path>/\S*)?'
-                          r'(?:\s*->\s*(?P<target>[\w.:]+)$)?')
-    def _parse(self, fileobj, re_match=_LINE_RE.match):
+    _ROUTE_RE = re.compile(r'(?:(?P<name>\w+):)?\s+(?P<path>/\S*)?'
+                           r'(?:\s*->\s*(?P<target>[\w.:]+)$)?')
+    _DEFAULT_RE = re.compile(r'\s+(?P<name>\w+)?\s+=\s*(?P<value>.*)\s*$')
+    def _parse(self, fileobj, match_route=_ROUTE_RE.match,
+               match_default=_DEFAULT_RE.match):
+        route = None
         for line in fileobj:
             line = line.rstrip('\n')
             if line and not line.lstrip().startswith('#'):
-                match = re_match(line)
+                if route:
+                    match = match_default(line)
+                    if match:
+                        name, value = match.group(1, 2)
+                        route[3][name] = eval(value)
+                        continue
+                    else:
+                        self.add(*route)
+                match = match_route(line)
                 if not match:
-                    raise ValueError('Malformed route: %r' % line)
+                    raise ValueError('Malformed routing: %r' % line)
                 name, path, target = match.group(1, 2, 3)
-                if target and ':' not in target:
-                    # FIXME: you should be able to mount plain files, too
-                    for ep in app._entry_points('routes', name):
-                        filename = '.'.join(ep.attrs)
-                        self.mount(resource_filename(ep.module_name, filename),
-                                   prefix=path or '')
-                        break
-                else:
-                    self.add(path or '', target=target, name=name)
+                route = (path or '', target, name, {})
+        if route:
+            self.add(*route)
         return self
 
     def _resolve(self, target):

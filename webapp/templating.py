@@ -167,10 +167,8 @@ def template_filter(request, response, chain):
     return serialize(chain.next()(request, response, chain))
 
 @output()
-def view(request, response, path):
+def view(request, response, template):
     try:
-        if path.endswith('/'):
-            path += 'index.html'
-        return render(path)
+        return render(template)
     except TemplateNotFound:
         abort(404)
