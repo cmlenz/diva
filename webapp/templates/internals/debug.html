@@ -107,9 +107,9 @@
     </style>
 
   </head>
-  <body>
-    <h2 py:choose="">
-      <py:when test="exception">${exc_type}: ${exc_value}</py:when>
+  <body class="webapp.debug">
+    <h2 py:choose="exception">
+      <py:when>${exc_type}: ${exc_value}</py:when>
       <py:otherwise>Debugger</py:otherwise>
     </h2>
 

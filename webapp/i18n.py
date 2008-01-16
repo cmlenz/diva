@@ -71,7 +71,11 @@ def l10n_filter(request, response, chain):
             )
     else:
         try:
-            locale = Locale.default('LC_MESSAGES')
+            locale = app.config.get('locale')
+            if locale:
+                locale = Locale.parse(locale)
+            else:
+                locale = Locale.default('LC_MESSAGES')
         except UnknownLocaleError:
             locale = Locale('en')
         app.ctxt.translations = NULL_TRANSLATIONS
