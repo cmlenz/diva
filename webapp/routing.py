@@ -154,7 +154,11 @@ class Routing(object):
         # FIXME: better error handling/reporting
 
         if kwargs:
-            return result + '?' + urlencode(kwargs)
+            for name, value in kwargs.items():
+                if value is None:
+                    del kwargs[name]
+            if kwargs:
+                return result + '?' + urlencode(kwargs)
 
         return result
 
