@@ -53,7 +53,6 @@
               var detail = $(this).parents("dt:first").next().toggle();
               if (detail.children().length == 0) {
                 var fullUrl = url + $(this).parents("dt:first").get(0).id;
-                console.log(fullUrl);
                 $.get(fullUrl, {token: "$token"}, function(response) {
                   detail.html(response).initTree(url, callback);
                   if (callback) callback(detail);

@@ -75,6 +75,9 @@ class Application(object):
 
     @classmethod
     def create(cls, global_config, **local_config):
+        """Factory function that is compatible with the PasteDeploy
+        specification for WSGI applications.
+        """
         app_class = local_config.get('class', cls)
         if isinstance(app_class, basestring):
             modname, clsname = app_class.split(':', 1)
@@ -251,8 +254,3 @@ class Application(object):
 
         # Invoke the controller function
         return function(request, response, **kwargs)
-
-    def _entry_points(self, group, name=None):
-        for entry_point in working_set.iter_entry_points('webapp.%s' % group,
-                                                         name=name):
-            yield entry_point

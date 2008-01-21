@@ -176,7 +176,7 @@ class Routing(object):
                 params = info['defaults'].copy()
                 params.update(kwargs)
                 for name, value in match.groupdict().items():
-                    params[name] = info['vars'][name](value)
+                    params[str(name)] = info['vars'][name](value)
 
                 log.debug('Dispatch to %s with parameters %r', target, params)
                 return self._resolve(target), params
@@ -216,7 +216,7 @@ class Routing(object):
         self.mounts.append((prefix, routing))
         return self
 
-    _ROUTE_RE = re.compile(r'(?:(?P<name>\w+):)?\s+(?P<path>/\S*)?'
+    _ROUTE_RE = re.compile(r'(?:(?P<name>\w+):\s+)?(?P<path>/\S*)?'
                            r'(?:\s*->\s*(?P<target>[\w.:]+)$)?')
     _DEFAULT_RE = re.compile(r'\s+(?P<name>\w+)?\s+=\s*(?P<value>.*)\s*$')
     def _parse(self, fileobj, match_route=_ROUTE_RE.match,
