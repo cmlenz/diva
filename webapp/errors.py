@@ -25,7 +25,7 @@ from paste.request import construct_url
 from webapp import app
 from webapp.http import abort
 from webapp.i18n import _
-from webapp.mail import send_mail
+from webapp.mail import get_host_prefix, send_mail, smtp_available
 from webapp.templating import output, render, serialize
 
 __all__ = ['error']
@@ -87,14 +87,12 @@ def error_filter(request, response, chain):
 
 def _send_error_mail(exc_info, environ):
     from_address = app.config.get('error_email_from')
-    to_addresses = [a.strip() for a in app.config.get('email_to', '').split(',')]
-    if not from_address or not to_addresses:
+    if not from_address or not smtp_available():
         log.warn('"error_email_from" or "email_to" not configured, not sending '
                  'error mail')
         return
 
     request = app.ctxt.request
-    host = request.headers.get('Host') or request.environ.get('SERVER_NAME')
 
     lines = []
     lines += [_('URL: %(url)s', url=construct_url(environ)), '', '']
@@ -109,8 +107,8 @@ def _send_error_mail(exc_info, environ):
     text = '\n'.join(lines)
 
     try:
-        send_mail(_('[%(host)s] %(type)s: %(value)s',
-                    host=host, type=exc_info[0].__name__,
+        send_mail(_('%s%(type)s: %(value)s',
+                    host=get_host_prefix(), type=exc_info[0].__name__,
                     value=exc_info[1]), text, from_address, to_addresses)
     except Exception, e:
         log.exception(e)
