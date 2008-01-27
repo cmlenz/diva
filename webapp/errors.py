@@ -88,7 +88,7 @@ def error_filter(request, response, chain):
 def _send_error_mail(exc_info, environ):
     from_address = app.config.get('error_email_from')
     if not from_address or not smtp_available():
-        log.warn('"error_email_from" or "email_to" not configured, not sending '
+        log.warn('"error_email_from" or SMTP not configured, not sending '
                  'error mail')
         return
 
@@ -109,6 +109,6 @@ def _send_error_mail(exc_info, environ):
     try:
         send_mail(_('%s%(type)s: %(value)s',
                     host=get_host_prefix(), type=exc_info[0].__name__,
-                    value=exc_info[1]), text, from_address, to_addresses)
+                    value=exc_info[1]), text, from_address)
     except Exception, e:
         log.exception(e)
