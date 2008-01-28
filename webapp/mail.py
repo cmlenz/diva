@@ -24,7 +24,7 @@ from time import time
 
 from webapp import app
 
-__all__ = ['get_host_prefix', 'send_mail', 'smtp_available']
+__all__ = ['send_mail', 'smtp_available']
 __docformat__ = 'restructuredtext en'
 
 log = logging.getLogger('webapp.mail')
@@ -41,11 +41,6 @@ class CachedDnsName(object):
 
 
 DNS_NAME = CachedDnsName()
-
-def get_host_prefix():
-    request = app.ctxt.request
-    host = request.headers.get('Host') or request.environ.get('SERVER_NAME')
-    return '[%s] ' % host
 
 def send_mail(subject, body, from_address, to_addresses=None):
     """Send an email with the specified `subject` and `body` to a set of

@@ -25,7 +25,7 @@ from paste.request import construct_url
 from webapp import app
 from webapp.http import abort
 from webapp.i18n import _
-from webapp.mail import get_host_prefix, send_mail, smtp_available
+from webapp.mail import send_mail, smtp_available
 from webapp.templating import output, render, serialize
 
 __all__ = ['error']
@@ -107,8 +107,8 @@ def _send_error_mail(exc_info, environ):
     text = '\n'.join(lines)
 
     try:
-        send_mail(_('%s%(type)s: %(value)s',
-                    host=get_host_prefix(), type=exc_info[0].__name__,
+        send_mail(_('[%(host)s] %(type)s: %(value)s',
+                    host=request.host, type=exc_info[0].__name__,
                     value=exc_info[1]), text, from_address)
     except Exception, e:
         log.exception(e)
