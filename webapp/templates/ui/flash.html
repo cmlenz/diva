@@ -1,6 +1,6 @@
 <div xmlns="http://www.w3.org/1999/xhtml" class="flash"
    xmlns:py="http://genshi.edgewall.org/"
-   py:with ="which=value_of('which', 'info'); message=flash.pop(which)"
+   py:with ="which=value_of('which', 'info'); message=flash[which]"
    py:strip="not message">
-  <p class="${which}">$message</p>
+  <p py:if="message" class="${which}">$message</p>
 </div>
