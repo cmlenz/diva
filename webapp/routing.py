@@ -299,6 +299,6 @@ def redirect_to(target, *args, **kwargs):
             if value is None:
                 del kwargs[name]
         if kwargs:
-            target += '?' + urlencode(kwargs)
+            target += ['?', '&'][int('?' in target)] + urlencode(kwargs)
     log.debug('Redirect to %s', target)
     abort(301, headers=[('Location', target)])
