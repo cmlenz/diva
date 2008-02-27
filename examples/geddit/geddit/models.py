@@ -7,10 +7,10 @@ class Link(Document):
     username = TextField()
     url = TextField()
     title = TextField()
-    time = DateTimeField(default=datetime.now)
+    time = DateTimeField()
 
     comments = ListField(DictField(Schema.build(
         username = TextField(),
         content = TextField(),
-        time = DateTimeField(default=datetime.now)
+        time = DateTimeField()
     )))

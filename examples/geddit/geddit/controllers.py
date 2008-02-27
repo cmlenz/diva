@@ -1,3 +1,4 @@
+from datetime import datetime
 import operator
 
 from genshi.input import HTML
@@ -25,7 +26,8 @@ def submit(request, response):
         if 'cancel' in request.POST:
             redirect_to(index)
         if form.validate(request.POST):
-            doc = Link(**form.data).store(app.db)
+            link = Link(time=datetime.now(), **form.data)
+            link.store(app.db)
             redirect_to(info, doc.id)
     return render(errors=form.errors)
 
@@ -43,7 +45,7 @@ def comment(request, response, id):
         if form.validate(request.POST):
             markup = HTML(form['content']) | HTMLSanitizer()
             form['content'] = markup.render('xhtml')
-            link.comments.append(**form.data)
+            link.comments.append(time=datetime.now(), **form.data)
             link.store(app.db)
             if not request.is_xhr:
                 redirect_to(info, link.id)
