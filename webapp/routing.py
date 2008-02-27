@@ -290,14 +290,16 @@ def redirect_to(target, *args, **kwargs):
             and not target.startswith('http://') \
             and not target.startswith('https://'):
         if not target.startswith('/'):
-            target = abs_url(path_to(target, *args, **kwargs))
+            target = path_to(target, *args, **kwargs)
         target = abs_url(target)
     else:
+        target = abs_url(path_to(target, *args, **kwargs))
+
+    if kwargs:
+        for name, value in kwargs.items():
+            if value is None:
+                del kwargs[name]
         if kwargs:
-            for name, value in kwargs.items():
-                if value is None:
-                    del kwargs[name]
-            if kwargs:
-                target += '?' + urlencode(kwargs)
+            target += '?' + urlencode(kwargs)
     log.debug('Redirect to %s', target)
     abort(301, headers=[('Location', target)])
