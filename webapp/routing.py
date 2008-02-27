@@ -286,6 +286,18 @@ def abs_url(path):
     return resolve_relative_url(path, app.ctxt.environ)
 
 def redirect_to(target, *args, **kwargs):
-    url = abs_url(path_to(target, *args, **kwargs))
-    log.debug('Redirect to %s', url)
-    abort(301, headers=[('Location', url)])
+    if isinstance(target, basestring) \
+            and not target.startswith('http://') \
+            and not target.startswith('https://'):
+        if not target.startswith('/'):
+            target = abs_url(path_to(target, *args, **kwargs))
+        target = abs_url(target)
+    else:
+        if kwargs:
+            for name, value in kwargs.items():
+                if value is None:
+                    del kwargs[name]
+            if kwargs:
+                target += '?' + urlencode(kwargs)
+    log.debug('Redirect to %s', target)
+    abort(301, headers=[('Location', target)])
