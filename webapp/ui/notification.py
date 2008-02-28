@@ -104,7 +104,7 @@ class Notifications(DictMixin):
         :param timeout: the expiration time for the notification cookie
         """
         log.debug('Set message %r to %r', name, value)
-        expires = datetime.now() + timeout
+        expires = datetime.utcnow() + timeout
         app.ctxt.response.set_cookie(self._cookie_name(name), value,
                                      expires=http_date(expires))
 
