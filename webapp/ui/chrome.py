@@ -1,15 +1,10 @@
 # -*- coding: utf-8 -*-
 #
-# Copyright (C) 2007 Edgewall Software
+# Copyright (C) 2007-2008 Christopher Lenz
 # All rights reserved.
 #
 # This software is licensed as described in the file COPYING, which
-# you should have received as part of this distribution. The terms
-# are also available at http://webapp.edgewall.org/wiki/License.
-#
-# This software consists of voluntary contributions made by many
-# individuals. For the exact contribution history, see the revision
-# history and logs, available at http://webapp.edgewall.org/log/.
+# you should have received as part of this distribution.
 
 from genshi import Stream
 from genshi.core import END, TEXT
@@ -79,17 +74,18 @@ def chrome_filter(request, response, chain):
         return stream
 
     def _add_chrome(stream):
+        chrome = app.ctxt.chrome
         for kind, data, pos in stream:
             if kind is END:
                 if data.localname == 'head':
                     for name in ['links', 'scripts', 'styles']:
-                        for item in app.ctxt.chrome.pop(name, []):
+                        for item in chrome.pop(name, []):
                             for event in item.generate():
                                 yield event
                     yield TEXT, '\n', None
                 elif data.localname == 'body':
                     for name in ['scripts', 'styles']:
-                        for item in app.ctxt.chrome.get(name, []):
+                        for item in chrome.get(name, []):
                             for event in item.generate():
                                 yield event
             yield kind, data, pos

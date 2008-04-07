@@ -1,15 +1,10 @@
 # -*- coding: utf-8 -*-
 #
-# Copyright (C) 2007 Edgewall Software
+# Copyright (C) 2007-2008 Christopher Lenz
 # All rights reserved.
 #
 # This software is licensed as described in the file COPYING, which
-# you should have received as part of this distribution. The terms
-# are also available at http://webapp.edgewall.org/wiki/License.
-#
-# This software consists of voluntary contributions made by many
-# individuals. For the exact contribution history, see the revision
-# history and logs, available at http://webapp.edgewall.org/log/.
+# you should have received as part of this distribution.
 
 import calendar
 from datetime import datetime
@@ -79,28 +74,6 @@ def http_date(date=None):
         date = datetime.now()
     timestamp = calendar.timegm(date.timetuple())
     return formatdate(timestamp, usegmt=True)
-
-def match_ip(cidr, ip=None):
-    if ip is None:
-        from webapp.http import request
-        ips = request.headers.get('X-Forwarded-For')
-        if ips:
-            ip = ips.split(',')[-1].strip()
-        else:
-            ip = request.environ.get('REMOTE_HOST',
-                                     request.environ['REMOTE_ADDR'])
-    if not '/' in cidr:
-        return cidr == ip
-    else:
-        try:
-            b,m = cidr.split('/')
-            shift = 32 - int(m)
-            a1 = struct.unpack('!L', socket.inet_aton(b))[0] >> shift
-            a2 = struct.unpack('!L', socket.inet_aton(ip))[0] >> shift
-            return a1 == a2
-        except:
-            return False
-
 
 try:
     from os.path import relpath
