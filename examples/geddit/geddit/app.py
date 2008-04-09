@@ -1,9 +1,5 @@
 #!/usr/bin/env python
 
-import logging
-import os
-from wsgiref.simple_server import make_server
-
 from couchdb import Database
 from webapp.core import Application
 
@@ -19,15 +15,8 @@ class Geddit(Application):
 
 
 if __name__ == '__main__':
-    logging.basicConfig(level=logging.INFO)
-
-    app = Geddit(
-        couchdb_uri = 'http://localhost:8888/geddit/',
+    from webapp.server import serve
+    serve(Geddit(
+        couchdb_uri = 'http://localhost:5984/geddit/',
         debug = 'true'
-    )
-
-    server = make_server('', 8080, app)
-    try:
-        server.serve_forever()
-    except KeyboardInterrupt:
-        pass
+    ))

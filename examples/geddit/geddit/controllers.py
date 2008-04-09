@@ -28,7 +28,7 @@ def submit(request, response):
         if form.validate(request.POST):
             link = Link(time=datetime.now(), **form.data)
             link.store(app.db)
-            redirect_to(info, doc.id)
+            redirect_to(info, link.id)
     return render(errors=form.errors)
 
 @output('info.html')
