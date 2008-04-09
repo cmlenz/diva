@@ -13,7 +13,7 @@ from datetime import datetime, timedelta
 from email.Utils import formatdate
 import logging
 
-from paste.httpexceptions import get_exception
+from webob.exc import status_map
 
 from webapp import app
 from webapp.utils import decorator
@@ -31,7 +31,8 @@ def abort(status, message='', headers=None):
     Traceback (most recent call last):
       ...
     HTTPNotFound: 404 Not Found
-    The resource could not be found.
+    content-type: text/html; charset=utf8
+    Content-Length: 0
     <BLANKLINE>
     <BLANKLINE>
     
@@ -39,8 +40,10 @@ def abort(status, message='', headers=None):
     Traceback (most recent call last):
       ...
     HTTPMovedPermanently: 301 Moved Permanently
-    The resource has been moved to
-    /login
+    content-type: text/html; charset=utf8
+    Content-Length: 0
+    Location: /login
+    <BLANKLINE>
     <BLANKLINE>
     
     :param status: the HTTP status code
@@ -49,11 +52,11 @@ def abort(status, message='', headers=None):
     :param headers: a list of ``(name, value)`` tuples that define any headers
                     that should be included with the response
     """
-    log.debug('Abort with status %d', status)
-    raise get_exception(status)('', headers, message)
+    log.debug('Abort with status %d (%r)', status, message)
+    raise status_map[status]('', headers, message)
 
 def _add_caching_headers(response, max_age=None, vary_on=None, **options):
-    status = response.status_code
+    status = response.status_int
     if status < 200 or status >= 300:
         # Caching headers only for success status codes
         return
@@ -115,11 +118,11 @@ def match(etag=None, last_modified=None):
     """
     request = app.ctxt.request
     response = app.ctxt.response
-    if response.status_code < 200 or response.status_code >= 300:
+    if response.status_int < 200 or response.status_int >= 300:
         # Only do the matching for responses with a HTTP success codes
         return
     if etag is not None:
-        response.headers['ETag'] = etag
+        response.headers['ETag'] = str(etag) # FIXME: WebOb #251
         if etag == request.headers.get('If-None-Match'):
             abort(304)
     if last_modified is not None:

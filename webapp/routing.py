@@ -15,10 +15,9 @@ import sys
 from types import FunctionType
 from urllib import urlencode, quote
 
-from paste.request import resolve_relative_url
-
 from webapp import app
 from webapp.http import abort
+from webapp.server import watch_file
 from webapp.utils import relpath
 
 __all__ = ['Routing', 'path_to', 'abs_url', 'redirect_to']
@@ -198,11 +197,7 @@ class Routing(object):
         else:
             routing = cls(filename=getattr(file, 'name', None))._parse(file)
         if routing.filename:
-            try:
-                from paste.reloader import watch_file
-                watch_file(routing.filename)
-            except ImportError:
-                pass
+            watch_file(routing.filename)
         return routing
 
     def mount(self, routing, prefix=''):
@@ -278,7 +273,7 @@ class PathBuilder(object):
 path_to = PathBuilder()
 
 def abs_url(path):
-    return resolve_relative_url(path, app.ctxt.environ)
+    return app.ctxt.request.relative_url(path, app.ctxt.environ)
 
 def redirect_to(target, *args, **kwargs):
     if isinstance(target, basestring):
@@ -295,5 +290,5 @@ def redirect_to(target, *args, **kwargs):
                 del kwargs[name]
         if kwargs:
             target += ['?', '&'][int('?' in target)] + urlencode(kwargs)
-    log.debug('Redirect to %s', target)
-    abort(301, headers=[('Location', target)])
+    log.debug('Redirect to %r', target)
+    abort(301, headers=[('Location', str(target))]) # FIXME: WebOb #251

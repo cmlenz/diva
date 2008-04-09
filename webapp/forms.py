@@ -570,11 +570,11 @@ def form_filter(request, response, chain):
         expected = md5(str(random())).hexdigest()[:24]
 
     if request.method == 'POST':
-        mimetype = request.headers.get('Content-Type')
-        if mimetype:
-            mimetype, _ = parse_header(mimetype)
-        if mimetype in ('application/x-www-form-urlencoded',
-                        'multipart/form-data'):
+        content_type = request.content_type
+        if content_type:
+            content_type = content_type.split(';', 1)[0]
+        if content_type in ('application/x-www-form-urlencoded',
+                            'multipart/form-data'):
             actual = request.POST.get('__token__')
             if actual != expected:
                 abort(403, gettext('Missing or invalid form token. '
@@ -584,10 +584,7 @@ def form_filter(request, response, chain):
 
     stream = chain.next()(request, response, chain)
     if isinstance(stream, Stream):
-        mimetype = response.headers['Content-Type']
-        if mimetype:
-            mimetype, _ = parse_header(mimetype)
-        if mimetype in ('application/xhtml+xml', 'text/html'):
+        if response.content_type in ('application/xhtml+xml', 'text/html'):
             response.set_cookie('form_token', expected)
             for form in app.ctxt.forms:
                 stream |= HTMLFormFiller(name=form.name, id=form.id,

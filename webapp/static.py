@@ -29,7 +29,7 @@ def file(request, response, path):
         mimetype, encoding = app.mime_types.guess_type(filepath)
         if encoding:
             encoding = 'charset=%s' % encoding
-        response.headers['Content-Type'] = ';'.join(filter(None, [
+        response.content_type = ';'.join(filter(None, [
             mimetype or 'application/octet-stream',
             encoding
         ]))

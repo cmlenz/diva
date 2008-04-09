@@ -15,6 +15,7 @@ from babel import Locale, UnknownLocaleError
 from babel.support import Format, LazyProxy, Translations, UTC
 
 from webapp import app
+from webapp.server import watch_file
 
 __all__ = ['locale', '_', 'gettext', 'ngettext']
 
@@ -53,7 +54,7 @@ NULL_TRANSLATIONS = NullTranslations()
 
 def l10n_filter(request, response, chain):
     if app.locales_dir:
-        locale = Locale.negotiate(request.languages,
+        locale = Locale.negotiate(request.accept_language,
                                   os.listdir(app.locales_dir), '-')
         if not locale:
             locale = Locale.default('LC_ALL')
@@ -64,6 +65,7 @@ def l10n_filter(request, response, chain):
             Translations.load(BUILTIN_LOCALES_DIR, locale, 'messages').merge(
                 Translations.load(app.locales_dir, locale, 'messages')
             )
+        map(app.ctxt.translations.files, watch_file)
     else:
         try:
             locale = app.config.get('locale')

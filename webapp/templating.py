@@ -73,8 +73,9 @@ def output(templatename=None, method=None, mimetype=None, encoding=None,
                     'text/plain': 'plain'
                 }.get(mimetype_, 'xml')
 
-            app.ctxt.response.headers['Content-Type'] = \
-                '%s;charset=%s' % (mimetype_, encoding_)
+            app.ctxt.response.content_type = '%s;charset=%s' % (
+                mimetype_, encoding_
+            )
             if not is_stream:
                 return stream
 
@@ -151,11 +152,11 @@ def serialize(stream):
     if not isinstance(stream, Stream):
         return stream
     stream = Stream(list(stream))
-    charset = app.ctxt.response.determine_charset()
+    charset = app.ctxt.response.charset
     serializer = app.ctxt.serializer
     log.debug('Serialize using %r with encoding %s', serializer, charset)
     output = encode(serializer(stream), method=serializer, encoding=charset)
-    app.ctxt.response.headers['Content-Length'] = str(len(output))
+    app.ctxt.content_length = len(output)
     return output
 
 def template_filter(request, response, chain):

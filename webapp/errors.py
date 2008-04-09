@@ -14,8 +14,7 @@ import sys
 from genshi.core import Stream
 from genshi.template import TemplateNotFound
 from paste.exceptions import collector, formatter
-from paste.httpexceptions import HTTPException
-from paste.request import construct_url
+from webob.exc import HTTPException
 
 from webapp import app
 from webapp.http import abort
@@ -37,7 +36,7 @@ def error(request, response, exc_info):
     :param exc_info: the exception type, value, and traceback as a tuple
     """
     try:
-        return render('error/%s.html' % response.status_code, error=exc_info[1])
+        return render('error/%s.html' % response.status_int, error=exc_info[1])
     except TemplateNotFound, e:
         return render(error=exc_info[1])
 
@@ -73,8 +72,8 @@ def error_filter(request, response, chain):
             abort(500)
 
     except HTTPException, e:
-        response.status_code = e.code
-        response.headers = response.headers.fromlist(e.headers)
+        response.status_int = e.code
+        response.headers = e.headers
         if e.code >= 400:
             return serialize(error(request, response, sys.exc_info()))
         else:
@@ -90,7 +89,7 @@ def _send_error_mail(exc_info, environ):
     request = app.ctxt.request
 
     lines = []
-    lines += [_('URL: %(url)s', url=construct_url(environ)), '', '']
+    lines += [_('URL: %(url)s', url=request.url), '', '']
     lines += [_('Traceback:'), '']
     exc_data = collector.collect_exception(*exc_info)
     traceback = formatter.format_text(exc_data)

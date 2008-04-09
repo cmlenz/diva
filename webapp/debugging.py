@@ -74,7 +74,7 @@ def debug(request, response, exc_info=None, path=None, token=None):
         # plain-text traceback
         assert exc_info
         exc_data = collector.collect_exception(*exc_info)
-        response.status_code = 500
+        response.status_int = 500
         return formatter.format_text(exc_data)
 
     token = str(id(request))
@@ -97,7 +97,7 @@ def debug(request, response, exc_info=None, path=None, token=None):
         tmpl_data['context'] = ctxt
 
     if exc_info:
-        response.status_code = 500
+        response.status_int = 500
         exc = exc_info[1]
         exc_data = collector.collect_exception(*exc_info)
 

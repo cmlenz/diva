@@ -21,13 +21,14 @@ from threading import local
 
 from genshi.filters.i18n import Translator
 from genshi.template import TemplateLoader
-from paste.wsgiwrappers import WSGIRequest, WSGIResponse
+from webob import Request, Response
 
 from webapp.errors import error_filter
 from webapp.http import abort, caching_filter
 from webapp.i18n import l10n_filter
 from webapp.forms import form_filter
 from webapp.routing import Routing
+from webapp.server import watch_file
 from webapp.templating import template_filter
 from webapp.ui.chrome import chrome_filter
 from webapp.utils import get_decorated_function
@@ -93,6 +94,7 @@ class Application(object):
                 resource_filename(__name__, 'config/mime.types'),
                 self.config.get('mime_types')
             ])
+            map(watch_file, filenames)
             self._mime_types = MimeTypes(filenames)
         return self._mime_types
 
@@ -173,8 +175,12 @@ class Application(object):
             # always the last element on the chain
             filter_chain = chain(self.ctxt.filters, [self._dispatch])
             response = self.ctxt.response
-            response.content = filter_chain.next()(self.ctxt.request,
-                                                   response, filter_chain)
+            output = filter_chain.next()(self.ctxt.request, response,
+                                         filter_chain)
+            if isinstance(output, basestring):
+                response.body = output
+            else:
+                response.app_iter = output
             return response(environ, start_response)
         finally:
             self.cleanup(environ)
@@ -186,13 +192,10 @@ class Application(object):
 
         :param environ: the WSGI environment dictionary
         """
-        WSGIRequest.defaults['charset'] = 'utf-8'
-        WSGIResponse.defaults['headers'] = {}
-
         # Register request-local proxy variables
         self.ctxt.environ = environ
-        self.ctxt.request = WSGIRequest(environ)
-        self.ctxt.response = WSGIResponse(environ)
+        self.ctxt.request = Request(environ, charset='utf-8')
+        self.ctxt.response = Response()
         self.ctxt.filters = [
             error_filter, # Catch exceptions and display error page
             template_filter, # Serialize template output
