@@ -18,7 +18,10 @@ try:
 except ImportError:
     import dummy_thread as thread
 import time
-from wsgiref.simple_server import make_server, WSGIServer
+try:
+    from wsgiref.simple_server import make_server, WSGIServer
+except ImportError:
+    WSGIServer = None
 
 __all__ = ['serve', 'watch_file']
 __docformat__ = 'restructuredtext en'
@@ -28,8 +31,10 @@ log = logging.getLogger('webapp.server')
 RELOAD_INTERVAL = 1
 
 
-class ThreadedWSGIServer(ThreadingMixIn, WSGIServer):
-    pass
+if WSGIServer:
+
+    class ThreadedWSGIServer(ThreadingMixIn, WSGIServer):
+        pass
 
 
 def serve(app, host='127.0.0.1', port=8080, auto_reload=True,
