@@ -39,8 +39,8 @@
       #dependencies thead th { background: #eee; color: #666; padding: .1em .5em; }
       #dependencies tbody th, #dependencies tbody td { border-bottom: 1px solid #eee; padding: .1em .5em; }
       #dependencies th { text-align: left; }
-      #dependencies td { color: #666; }
-      #dependencies td code { color: #666; }
+      #dependencies td { color: #666; padding: .1em; }
+      #dependencies td code { color: #999; font-size: 85%; line-height: 1em; }
     </style>
 
     <script type="text/javascript" src="${path_to.debug_media('jquery.js')}"></script>
@@ -68,6 +68,7 @@
         $("#dependencies div").hide();
         $("#dependencies h3 a").click(function() {
           $("#dependencies div").toggle();
+          return false;
         });
         $("div.vars").initTree("${path_to('debug')}");
       });

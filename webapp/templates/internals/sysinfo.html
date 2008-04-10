@@ -3,18 +3,6 @@
       xmlns:xi="http://www.w3.org/2001/XInclude">
   <?python
     import pkg_resources, sys
-    from genshi.builder import tag
-    from webapp.ui import DataGrid, DataColumn
-
-    class InfoGrid(DataGrid):
-        name = DataColumn(label=_('Name'), header=True)
-        version = DataColumn(label=_('Version'))
-
-        def render_name(self, item):
-            return item[0]
-
-        def render_version(self, item):
-            return tag(item[1], tag.br, tag.code(item[2]))
 
     dependencies = []
     try:
@@ -29,8 +17,20 @@
         dependencies.insert(0, ('Python', sys.version, sys.prefix))
     except:
         pass
-    else:
-        info = InfoGrid(dependencies, max_per_page=len(dependencies))
   ?>
-  <xi:include href="../ui/datagrid.html" py:if="dependencies" py:with="grid=info" />
+  <table xmlns="http://www.w3.org/1999/xhtml"
+         xmlns:py="http://genshi.edgewall.org/">
+    <thead><tr>
+      <th>Package</th>
+      <th>Version</th>
+    </tr></thead>
+    <tbody><py:for each="idx, (name, version, path) in enumerate(dependencies)">
+      <tr class="${idx % 2 and 'odd' or None}">
+        <th rowspan="2" scope="row">$name</th>
+        <td>$version</td>
+      </tr><tr>
+        <td><code>$path</code></td>
+      </tr>
+    </py:for></tbody>
+  </table>
 </html>
