@@ -53,7 +53,7 @@ def abort(status, message='', headers=None):
                     that should be included with the response
     """
     log.debug('Abort with status %d (%r)', status, message)
-    raise status_map[status]('', headers, message)
+    raise status_map[status]('', headers, message).exception
 
 def _add_caching_headers(response, max_age=None, vary_on=None, **options):
     status = response.status_int
