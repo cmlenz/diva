@@ -101,7 +101,7 @@ class Application(object):
     def routing(self):
         """The URL routing.
 
-        :type: Routing
+        :type: `Routing`
         """
         if self._routing is None:
             if self.package and not self.routing_cfg:
@@ -120,7 +120,7 @@ class Application(object):
     def templates(self):
         """The template loader.
 
-        :type: TemplateLoader
+        :type: `TemplateLoader`
         """
         if self._templates is None:
             if self.package and not self.templates_dir:

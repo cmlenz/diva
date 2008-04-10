@@ -81,6 +81,15 @@ class Routing(object):
         return '<%s %r>' % (self.__class__.__name__, self.filename)
 
     def add(self, path, target=None, name=None, defaults=None):
+        """Add a path to the routing.
+        
+        :param path: the path pattern to match
+        :param target: the target function, either a string of the form
+                       ``package.module:func``, or a function object
+        :param name: the name of the route
+        :param defaults: a dictionary of default parameters to provide when
+                         calling the function
+        """
         info = dict(path=path, target=target, name=name, names=[], vars={},
                     defaults=defaults or {})
         template = []
@@ -119,6 +128,12 @@ class Routing(object):
             self.lookup.setdefault(name, idx)
 
     def generate(self, target, *args, **kwargs):
+        """Generate a URL for the given route.
+        
+        :param target: the name or target function of the route
+        :param args: any positional arguments
+        :param kwargs: any keyword arguments
+        """
         if not isinstance(target, basestring):
             if not isinstance(target, FunctionType):
                 raise TypeError('target must be either a string or a function')
@@ -158,6 +173,13 @@ class Routing(object):
         return result
 
     def match(self, path, **kwargs):
+        """Find the route matching the given path.
+        
+        :param path: the requested path
+        :param kwargs: any keyword arguments that should be passed to the
+                       target function
+        :return: a tuple of the form ``(function, params)``
+        """
         for regex, template, info in self.routes:
             match = regex.match(path)
             if match:
@@ -189,6 +211,11 @@ class Routing(object):
 
     @classmethod
     def load(cls, file):
+        """Load routes from the given file.
+        
+        :param file: the file to load from, either a path or a file-like
+                     object
+        """
         if isinstance(file, basestring):
             fileobj = open(file, 'U')
             try:
@@ -295,3 +322,6 @@ def redirect_to(target, *args, **kwargs):
             target += ['?', '&'][int('?' in target)] + urlencode(kwargs)
     log.debug('Redirect to %r', target)
     abort(301, headers=[('Location', str(target))]) # FIXME: WebOb #251
+
+def redirect(request, response, target):
+    redirect_to(target)

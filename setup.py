@@ -11,6 +11,12 @@ import os
 from setuptools import setup, find_packages
 import sys
 
+sys.path.append(os.path.join('docs', 'common'))
+try:
+    from doctools import build_doc, test_doc
+except ImportError:
+    build_doc = test_doc = None
+
 setup(
     name = 'Webapp',
     version = '0.1',
@@ -47,5 +53,7 @@ setup(
                 'template_class': 'genshi.template:TextTemplate'
             }),
         ],
-    }
+    },
+
+    cmdclass = {'build_doc': build_doc, 'test_doc': test_doc}
 )

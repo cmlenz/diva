@@ -128,8 +128,8 @@ def render(*args, **kwargs):
     by passing the name of the template file as first argument to this function.
     
     Any keyword arguments are passed on into the template context. They will be
-    available for use in templates, in addition to the various default data
-    (such as the ``request`` and ``user`` objects).
+    available for use in templates, in addition to the various default
+    variables (such as the ``request`` and ``response`` objects).
     """
     if args:
         assert len(args) == 1, 'Expected one arg, but got %r' % (args,)
