@@ -13,7 +13,6 @@ import logging
 from UserDict import DictMixin
 
 from webapp import app
-from webapp.utils import http_date
 
 __all__ = ['flash']
 __docstring__ = 'restructredtext en'
@@ -99,9 +98,11 @@ class Notifications(DictMixin):
         :param timeout: the expiration time for the notification cookie
         """
         log.debug('Set message %r to %r', name, value)
-        expires = datetime.utcnow() + timeout
+        seconds = timeout
+        if isinstance(timeout, timedelta):
+            seconds = timeout.days * 86400 + timeout.seconds
         app.ctxt.response.set_cookie(self._cookie_name(name), value,
-                                     expires=http_date(expires))
+                                     max_age=seconds, httponly=True)
 
     def _cookie_name(self, name):
         return 'flash_%s' % name

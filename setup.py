@@ -11,23 +11,17 @@ import os
 from setuptools import setup, find_packages
 import sys
 
-sys.path.append(os.path.join('doc', 'common'))
-try:
-    from doctools import build_doc, test_doc
-except ImportError:
-    build_doc = test_doc = None
-
 setup(
     name = 'Webapp',
     version = '0.1',
     packages = find_packages(exclude=['*.tests']),
     include_package_data = True,
     test_suite = 'webapp.tests.suite',
-    author = 'Edgewall Software',
-    author_email = 'info@edgewall.org',
+    author = 'Christopher Lenz',
+    author_email = 'cmlenz@gmx.de',
     license = 'BSD',
-    url = 'http://webapp.edgewall.org/',
-    download_url = 'http://webapp.edgewall.org/wiki/Download',
+    url = 'http://dev.cmlenz.net/webapp/',
+    download_url = 'http://dev.cmlenz.net/webapp/wiki/Download',
     zip_safe = False,
 
     install_requires = [
@@ -53,7 +47,5 @@ setup(
                 'template_class': 'genshi.template:TextTemplate'
             }),
         ],
-    },
-
-    cmdclass = {'build_doc': build_doc, 'test_doc': test_doc}
+    }
 )

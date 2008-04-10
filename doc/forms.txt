@@ -1,9 +1,0 @@
-.. -*- mode: rst; encoding: utf-8 -*-
-
-===============
-Form Processing
-===============
-
-.. contents:: Contents
-   :depth: 2
-.. sectnum::

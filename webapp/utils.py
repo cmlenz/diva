@@ -8,7 +8,7 @@
 
 import calendar
 from datetime import datetime
-from email.Utils import formatdate
+import linecache
 import os
 import socket
 import struct
@@ -50,30 +50,22 @@ def get_source_lines(filename, lineno, context=3):
     if not filename or not lineno:
         return (), None, ()
 
-    # FIXME: intelligently handle encodings, somehow
-    if os.path.isfile(filename):
-        fileobj = open(filename, 'U')
-        try:
-            lines = fileobj.readlines()
-            if not lines:
-                return (), None, ()
-            lbound = max(0, lineno - 1 - context)
-            ubound = lineno + context
+    if not os.path.isfile(filename):
+        return (), None, ()
 
-            before = [l.decode('utf-8').rstrip('\n') for l in lines[lbound:lineno - 1]]
-            line = lines[lineno - 1].decode('utf-8').rstrip('\n')
-            after = [l.decode('utf-8').rstrip('\n') for l in lines[lineno:ubound]]
-
-            return before, line, after
-        finally:
-            fileobj.close()
-    return (), None, ()
-
-def http_date(date=None):
-    if not date:
-        date = datetime.now()
-    timestamp = calendar.timegm(date.timetuple())
-    return formatdate(timestamp, usegmt=True)
+    before, line, after = [], None, []
+    for curno in range(lineno - context, lineno + context + 1):
+        string = linecache.getline(filename, curno)
+        if not len(string):
+            continue
+        string = string.rstrip('\n')
+        if curno < lineno:
+            before.append(string)
+        elif curno > lineno:
+            after.append(string)
+        else:
+            line = string
+    return before, line, after
 
 try:
     from os.path import relpath

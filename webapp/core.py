@@ -46,6 +46,7 @@ class Application(object):
 
     _instance = None
     ctxt = local() #: Thread-local context data
+    package = None
 
     def __init__(self, routing=None, static_dir=None, templates_dir=None,
                  locales_dir=None, **kwargs):
