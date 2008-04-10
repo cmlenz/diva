@@ -273,7 +273,7 @@ class PathBuilder(object):
 path_to = PathBuilder()
 
 def abs_url(path):
-    return app.ctxt.request.relative_url(path, app.ctxt.environ)
+    return app.ctxt.request.relative_url(path)
 
 def redirect_to(target, *args, **kwargs):
     if isinstance(target, basestring):

@@ -27,7 +27,7 @@ from webapp.errors import error_filter
 from webapp.http import abort, caching_filter
 from webapp.i18n import l10n_filter
 from webapp.forms import form_filter
-from webapp.routing import Routing
+from webapp.routing import Routing, redirect_to
 from webapp.server import watch_file
 from webapp.templating import template_filter
 from webapp.ui.chrome import chrome_filter
@@ -218,7 +218,7 @@ class Application(object):
 
     # Internal methods
 
-    def _dispatch(self, request, response, chain):
+    def _dispatch(self, request, response, chain=None):
         """Dispatch the request to the controller function match by the routing
         configuration.
 
@@ -232,6 +232,11 @@ class Application(object):
         #  the request to a controller
         function, params = self.routing.match(request.path_info)
         if not function:
+            # Check if trailing slash is missing from the URL, and if so,
+            # redirect
+            if not request.path_info.endswith('/') and \
+                    self.routing.match(request.path_info + '/'):
+                redirect_to(request.path_info + '/')
             abort(404)
 
         # Populate the controller function parameters from the dynamic parts of

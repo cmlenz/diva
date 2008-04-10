@@ -18,7 +18,7 @@ from webapp.utils import decorator
 def make_environ(server_protocol='HTTP/1.0', server_name='127.0.0.1',
                  server_port=None, method='GET', script_name='',
                  path_info='/', query_string='', remote_user=None,
-                 url_scheme='http', body='', content_type=None):
+                 url_scheme='http', host=None, body='', content_type=None):
     environ = {
         'wsgi.version': (1, 0),
         'wsgi.run_once': 0,
@@ -40,26 +40,35 @@ def make_environ(server_protocol='HTTP/1.0', server_name='127.0.0.1',
         environ['REMOTE_USER'] = remote_user
     if content_type is not None:
         environ['CONTENT_TYPE'] = content_type
+    if host is not None:
+        environ['HTTP_HOST'] = host
     return environ
 
-def update_environ(environ, server_protocol=None, server_name=None,
-                   server_port=None, method=None, script_name=None,
-                   path_info=None, query_string=None, remote_user=None,
-                   url_scheme=None):
-    environ = environ.copy()
-    if method is not None:
-        environ['REQUEST_METHOD'] = method.upper()
-    if path_info is not None:
-        environ['PATH_INFO'] = path_info
-    return environ
-
-def with_environ(**kwargs):
-    testbed = Testbed(make_environ(**kwargs))
+def with_app(cls, **config):
+    app = cls(**config)
     def decorate(func):
         @decorator(func)
         def wrapper(*args, **kwargs):
+            return func(app, *args, **kwargs)
+        return wrapper
+    return decorate
+
+def with_environ(**kwargs):
+    environ_kwargs = kwargs
+    def decorate(func):
+        @decorator(func)
+        def wrapper(*args, **kwargs):
+            args = list(args)
+            for arg in args:
+                if isinstance(arg, Application):
+                    app = arg
+                    args.remove(arg)
+                    break
+            else:
+                app = Application()
+            testbed = Testbed(app, **environ_kwargs)
             testbed.startup()
-            return func(testbed, *args, **kwargs)
+            return func(*args, **kwargs)
             testbed.shutdown()
         return wrapper
     return decorate
@@ -67,50 +76,15 @@ def with_environ(**kwargs):
 
 class Testbed(object):
 
-    class Results(object):
-
-        def __init__(self):
-            self.status = None
-            self.headers = None
-            self.body = []
-
-        def __call__(self, status, headers):
-            self.status = status
-            self.headers = headers
-            self.context = context._current_obj()
-            self.template = template._current_obj()
-            return self.body.append
-
-    def __init__(self, environ, global_config=None, **local_config):
-        self.app = Application(global_config or {}, **local_config)
-        self.environ = environ
+    def __init__(self, app, **kwargs):
+        self.app = app
+        self.environ = make_environ(**kwargs)
 
     def startup(self):
         self.app.prepare(self.environ)
 
     def shutdown(self):
         self.app.cleanup(self.environ)
-
-    def handle(self, environ):
-        results = self.Results()
-        environ['webapp.testing'] = True
-        try:
-            for output in self.app(environ, results):
-                results.body.append(output)
-        finally:
-            results.body = ''.join(results.body)
-            del environ['webapp.testing']
-        return results
-
-    def get(self, path, **params):
-        return self.handle(
-            update_environ(self.environ, method='GET', path_info=path)
-        )
-
-    def post(self, path, **params):
-        return self.handle(
-            update_environ(self.environ, method='POST', path_info=path)
-        )
 
 
 def Mock(bases=(), *args, **kwargs):

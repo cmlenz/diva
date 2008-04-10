@@ -9,12 +9,22 @@
 import doctest
 import unittest
 
+from webob.exc import HTTPMovedPermanently
+
+from webapp import app
 from webapp.core import Application
-from webapp.testing import Testbed
+from webapp.testing import with_environ
 
 
 class ApplicationTestCase(unittest.TestCase):
-    pass
+
+    @with_environ(path_info='/blog/2007')
+    def test_redirect_trailing_slash(self):
+        def view_year_archive(): pass
+        app.routing.add('/blog/{year:\d+}/', view_year_archive,
+                        name='view_year_archive')
+        self.assertRaises(HTTPMovedPermanently, app._dispatch,
+                          app.ctxt.request, app.ctxt.response)
 
 
 def suite():
