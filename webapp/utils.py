@@ -59,6 +59,11 @@ def get_source_lines(filename, lineno, context=3):
         if not len(string):
             continue
         string = string.rstrip('\n')
+        if isinstance(string, str):
+            try:
+                string = string.decode('utf-8')
+            except UnicodeDecodeError:
+                string = string.decode('iso-8859-1')
         if curno < lineno:
             before.append(string)
         elif curno > lineno:
