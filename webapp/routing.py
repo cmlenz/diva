@@ -9,6 +9,7 @@
 """Mapping of incoming requests to controllers."""
 
 import logging
+import os
 from pkg_resources import resource_filename
 import re
 import sys
@@ -219,6 +220,8 @@ class Routing(object):
                     match = match_default(line)
                     if match:
                         name, value = match.group(1, 2)
+                        if hasattr(fileobj, 'name'):
+                            value %= {'here': os.path.dirname(fileobj.name)}
                         route[3][name] = eval(value)
                         continue
                     else:

@@ -12,10 +12,13 @@ def index(request, response):
 
 if __name__ == '__main__':
     from webapp.server import serve
+
+    basedir = os.path.dirname(__file__)
     app = Application(
-        static_dir=os.path.join(os.path.dirname(__file__), 'static'),
-        templates_dir=os.path.join(os.path.dirname(__file__), 'templates'),
+        templates_dir = os.path.join(basedir, 'templates'),
         debug = 'true'
     )
     app.routing.add('/', index)
+    app.routing.add('/media/{filename:.+}', 'webapp.static:directory',
+                    defaults={'path': os.path.join(basedir, 'static')})
     serve(app)

@@ -48,12 +48,11 @@ class Application(object):
     ctxt = local() #: Thread-local context data
     package = None
 
-    def __init__(self, routing=None, static_dir=None, templates_dir=None,
-                 locales_dir=None, **kwargs):
+    def __init__(self, routing=None, templates_dir=None, locales_dir=None,
+                 **kwargs):
         """Initialize the application.
 
         :param routing: the path to an extra routing configuration file
-        :param static_dir: the path to the static files for the application
         :param templates_dir: the path to the application templates directory
         :param locales_dir: the path to the application localizations
 
@@ -64,10 +63,9 @@ class Application(object):
         self.config = kwargs
         self.routing_cfg = routing
         self.locales_dir = locales_dir
-        self.static_dir = static_dir
         self.templates_dir = templates_dir
         self._mime_types = self._routing = None
-        self._static_dirs = self._templates = None
+        self._templates = None
         log.debug('Started application %r', self)
 
     @classmethod
@@ -117,21 +115,6 @@ class Application(object):
                                                   'config/routing.cfg'),
                                 prefix='')
         return self._routing
-
-    @property
-    def static_dirs(self):
-        """The list of static directories.
-
-        :type: list
-        """
-        if self._static_dirs is None:
-            if self.package and not self.static_dir:
-                self.static_dir = resource_filename(self.package, 'static')
-            self._static_dirs = filter(None, [
-                self.static_dir,
-                resource_filename(__name__, 'static')
-            ])
-        return self._static_dirs
 
     @property
     def templates(self):
