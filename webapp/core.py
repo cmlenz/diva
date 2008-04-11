@@ -178,6 +178,10 @@ class Application(object):
 
         :param environ: the WSGI environment dictionary
         """
+        if not environ['wsgi.multithread']:
+            from dummy_threading import local
+            self.ctxt = local()
+
         # Register request-local proxy variables
         self.ctxt.environ = environ
         self.ctxt.request = Request(environ, charset='utf-8')
@@ -197,9 +201,10 @@ class Application(object):
         :param environ: the WSGI environment dictionary
         """
         # Clear any thread-local context attributes
-        for attrname in dir(self.ctxt):
-            if not attrname.startswith('__'):
-                delattr(self.ctxt, attrname)
+        if environ['wsgi.multithread']:
+            for attrname in dir(self.ctxt):
+                if not attrname.startswith('__'):
+                    delattr(self.ctxt, attrname)
 
     # Internal methods
 

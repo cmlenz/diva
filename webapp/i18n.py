@@ -90,6 +90,4 @@ def l10n_filter(request, response, chain):
             except ImportError:
                 tzinfo = UTC
             log.debug('Using timezone %r', tzinfo)
-            app.ctxt.context.frames[-1].update({
-                'format': Format(locale, tzinfo=tzinfo)
-            })
+            app.ctxt.context['format'] = Format(locale, tzinfo=tzinfo)
