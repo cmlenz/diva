@@ -9,13 +9,11 @@
 import unittest
 
 def suite():
-    from webapp.ui.tests import datagrid, helpers, notification, paging
+    from webapp.ui.tests import helpers, notification
 
     suite = unittest.TestSuite()
-    suite.addTest(datagrid.suite())
     suite.addTest(helpers.suite())
     suite.addTest(notification.suite())
-    suite.addTest(paging.suite())
 
     return suite
 
