@@ -33,8 +33,6 @@ setup(
     install_requires = [
         'Babel>=0.9.1',
         'Genshi>=0.4.4',
-        'Paste>=1.4',
-        'setuptools>=0.6c1',
         'WebOb>=0.9'
     ],
     setup_requires = ['Babel'],

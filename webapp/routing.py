@@ -279,6 +279,7 @@ class PathBuilder(object):
         self.base = base
 
     def __call__(self, *args, **kwargs):
+        __traceback_hide__ = 'this'
         args = list(args)
         if self.base is None:
             target = args.pop(0)

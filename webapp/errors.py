@@ -10,10 +10,10 @@
 
 import logging
 import sys
+import traceback
 
 from genshi.core import Stream
 from genshi.template import TemplateNotFound
-from paste.exceptions import collector, formatter
 from webob.exc import HTTPException
 
 from webapp import app
@@ -91,8 +91,7 @@ def _send_error_mail(exc_info, environ):
     lines = []
     lines += [_('URL: %(url)s', url=request.url), '', '']
     lines += [_('Traceback:'), '']
-    exc_data = collector.collect_exception(*exc_info)
-    traceback = formatter.format_text(exc_data)
+    traceback = traceback.format_tb(exc_info[2])
     lines += traceback.splitlines()
     lines += ['', '']
     lines += [_('Environment:'), '']

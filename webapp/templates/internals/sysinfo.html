@@ -2,10 +2,9 @@
       xmlns:py="http://genshi.edgewall.org/" py:strip=""
       xmlns:xi="http://www.w3.org/2001/XInclude">
   <?python
-    import pkg_resources, sys
-
     dependencies = []
     try:
+        import pkg_resources, sys
         def collect_dependencies(requirement):
             dist = pkg_resources.get_distribution(requirement)
             info = (dist.project_name, dist.version, dist.location)

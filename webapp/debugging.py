@@ -10,19 +10,21 @@
 
 from collections import deque
 from datetime import datetime, timedelta
+import linecache
 import logging
+import os
+import traceback
 from types import BuiltinFunctionType, FunctionType, GeneratorType, MethodType
 from UserDict import DictMixin
 
 from genshi.builder import tag
 from genshi.input import ParseError
 from genshi.template import TemplateSyntaxError
-from paste.exceptions import collector, formatter
 
 from webapp import app
 from webapp.http import abort
 from webapp.templating import output, render
-from webapp.utils import get_source_lines, truncate
+from webapp.utils import truncate
 
 __all__ = ['debug']
 __docformat__ = 'restructuredtext en'
@@ -73,9 +75,10 @@ def debug(request, response, exc_info=None, path=None, token=None):
         # This is a user XHR, so the best thing we can do here is render a
         # plain-text traceback
         assert exc_info
-        exc_data = collector.collect_exception(*exc_info)
         response.status_int = 500
-        return formatter.format_text(exc_data)
+        response.content_type = 'text/plain'
+        response.charset = 'utf-8'
+        return traceback.format_tb(exc_info[2])
 
     token = str(id(request))
     tmpl_data = {
@@ -88,9 +91,6 @@ def debug(request, response, exc_info=None, path=None, token=None):
     if hasattr(app.ctxt, 'context'):
         context = app.ctxt.context
         ctxt = ObjectTree(context, 'context')
-        for node in ctxt:
-            if node.name in context.frames[0]:
-                node.highlight = True
         cache_key = token + ':context'
         _cache[cache_key] = ctxt
         _cache_bytime[datetime.now()] = cache_key
@@ -99,11 +99,10 @@ def debug(request, response, exc_info=None, path=None, token=None):
     if exc_info:
         response.status_int = 500
         exc = exc_info[1]
-        exc_data = collector.collect_exception(*exc_info)
 
         tmpl_data['exception'] = True
-        tmpl_data['exc_type'] = exc_data.exception_type.__name__
-        tmpl_data['get_source_lines'] = get_source_lines
+        tmpl_data['exc_type'] = type(exc).__name__
+        tmpl_data['get_source_lines'] = _get_source_lines
 
         frames = []
         if isinstance(exc, (ParseError, TemplateSyntaxError)):
@@ -114,24 +113,62 @@ def debug(request, response, exc_info=None, path=None, token=None):
             }
 
         else:
-            tmpl_data['exc_value'] = exc_data.exception_value
+            tmpl_data['exc_value'] = exc_info[1]
             tmpl_data['template'] = None
 
             tb = exc_info[2]
-            for frame in exc_data.frames:
-                frame_locals = ObjectTree(tb.tb_frame.f_locals, str(frame.tbid))
-                cache_key = token + ':' + str(frame.tbid)
-                _cache[cache_key] = frame_locals
+            tbid = str(id(tb))
+            frames = []
+            for frame in _extract_traceback(exc_info[2]):
+                flocals = ObjectTree(frame['locals'], tbid)
+                cache_key = token + ':' + tbid
+                _cache[cache_key] = flocals
                 _cache_bytime[datetime.now()] = cache_key
-                if frame.traceback_hide == 'before_and_this':
-                    del frames[:]
-                elif not frame.traceback_hide:
-                    frames.append((frame, frame_locals))
+                frames.append((frame, flocals))
                 tb = tb.tb_next
 
         tmpl_data['frames'] = frames
 
     return render(**tmpl_data)
+
+def _extract_traceback(tb):
+    frames = []
+    while tb:
+        tb_hide = tb.tb_frame.f_locals.get('__traceback_hide__')
+        if tb_hide in ('before', 'before_and_this'):
+            del frames[:]
+            tb_hide = tb_hide[6:]
+        if not tb_hide:
+            frames.append({
+                'filename': tb.tb_frame.f_code.co_filename,
+                'lineno': tb.tb_lineno,
+                'locals': tb.tb_frame.f_locals,
+                'name': tb.tb_frame.f_code.co_name,
+            })
+        tb = tb.tb_next
+    return frames
+
+def _get_source_lines(filename, lineno, context=3):
+    if not filename or not lineno or not os.path.isfile(filename):
+        return (), None, ()
+    before, line, after = [], None, []
+    for curno in range(lineno - context, lineno + context + 1):
+        string = linecache.getline(filename, curno)
+        if not len(string):
+            continue
+        string = string.rstrip('\n')
+        if isinstance(string, str):
+            try:
+                string = string.decode('utf-8')
+            except UnicodeDecodeError:
+                string = string.decode('iso-8859-1')
+        if curno < lineno:
+            before.append(string)
+        elif curno > lineno:
+            after.append(string)
+        else:
+            line = string
+    return before, line, after
 
 def _is_drillable(environ):
     if environ['wsgi.multiprocess'] or environ['wsgi.run_once']:

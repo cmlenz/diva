@@ -6,12 +6,7 @@
 # This software is licensed as described in the file COPYING, which
 # you should have received as part of this distribution.
 
-import calendar
-from datetime import datetime
-import linecache
 import os
-import socket
-import struct
 
 try:
     from functools import partial
@@ -52,32 +47,6 @@ def get_decorated_function(func):
     while hasattr(func, '_wrapped'):
         func = func._wrapped
     return getattr(func, '_wrapped', func)
-
-def get_source_lines(filename, lineno, context=3):
-    if not filename or not lineno:
-        return (), None, ()
-
-    if not os.path.isfile(filename):
-        return (), None, ()
-
-    before, line, after = [], None, []
-    for curno in range(lineno - context, lineno + context + 1):
-        string = linecache.getline(filename, curno)
-        if not len(string):
-            continue
-        string = string.rstrip('\n')
-        if isinstance(string, str):
-            try:
-                string = string.decode('utf-8')
-            except UnicodeDecodeError:
-                string = string.decode('iso-8859-1')
-        if curno < lineno:
-            before.append(string)
-        elif curno > lineno:
-            after.append(string)
-        else:
-            line = string
-    return before, line, after
 
 try:
     from os.path import relpath
