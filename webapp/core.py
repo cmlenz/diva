@@ -16,7 +16,10 @@ import keyword
 import logging
 from mimetypes import MimeTypes
 import os
-from pkg_resources import resource_filename, working_set
+try:
+    from pkg_resources import resource_filename
+except ImportError:
+    resource_filename = None
 from threading import local
 
 from genshi.filters.i18n import Translator
@@ -31,7 +34,7 @@ from webapp.routing import Routing, redirect_to
 from webapp.server import watch_file
 from webapp.templating import template_filter
 from webapp.ui.chrome import chrome_filter
-from webapp.utils import get_decorated_function
+from webapp.utils import builtin_resource, get_decorated_function
 
 __all__ = ['Application']
 __docformat__ = 'restructuredtext en'
@@ -90,7 +93,7 @@ class Application(object):
         """
         if self._mime_types is None:
             filenames = filter(None, [
-                resource_filename(__name__, 'config/mime.types'),
+                builtin_resource('config/mime.types'),
                 self.config.get('mime_types')
             ])
             map(watch_file, filenames)
@@ -111,8 +114,7 @@ class Application(object):
                 self._routing = Routing.load(self.routing_cfg)
             else:
                 self._routing = Routing()
-            self._routing.mount(resource_filename(__name__,
-                                                  'config/routing.cfg'),
+            self._routing.mount(builtin_resource('config/routing.cfg'),
                                 prefix='')
         return self._routing
 
@@ -128,7 +130,7 @@ class Application(object):
                                                        'templates')
             path = [
                 self.templates_dir,
-                resource_filename(__name__, 'templates')
+                builtin_resource('templates')
             ]
             path = filter(None, path)
 

@@ -10,7 +10,6 @@
 
 import logging
 import os
-from pkg_resources import resource_filename
 import re
 import sys
 from types import FunctionType

@@ -30,6 +30,13 @@ except:
                 d = kw or self.kw
             return self.fn(*(self.args + args), **d)
 
+def builtin_resource(path):
+    try:
+        from pkg_resources import resource_filename
+        return resource_filename(__name__, path)
+    except ImportError:
+        return os.path.join(os.path.dirname(__file__), path)
+
 def decorate(wrapper, wrapped):
     for attr in ('__module__', '__name__', '__doc__'):
         setattr(wrapper, attr, getattr(wrapped, attr))

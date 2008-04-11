@@ -9,13 +9,13 @@
 from gettext import NullTranslations
 import logging
 import os
-from pkg_resources import resource_filename
 
 from babel import Locale, UnknownLocaleError
 from babel.support import Format, LazyProxy, Translations, UTC
 
 from webapp import app
 from webapp.server import watch_file
+from webapp.utils import builtin_resource
 
 __all__ = ['locale', '_', 'gettext', 'ngettext']
 
@@ -49,7 +49,7 @@ def ngettext(singular, plural, num, **kwargs):
         return _ngettext()
     return LazyProxy(_ngettext)
 
-BUILTIN_LOCALES_DIR = resource_filename(__name__, 'locales')
+BUILTIN_LOCALES_DIR = builtin_resource('locales')
 NULL_TRANSLATIONS = NullTranslations()
 
 def l10n_filter(request, response, chain):

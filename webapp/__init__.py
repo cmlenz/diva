@@ -10,7 +10,10 @@
 
 __all__ = ['app']
 __docformat__ = 'restructuredtext en'
-__version__ = __import__('pkg_resources').get_distribution('Webapp').version
+try:
+    __version__ = __import__('pkg_resources').get_distribution('Webapp').version
+except ImportError:
+    __version__ = None
 
 
 class ApplicationProxy(object):
