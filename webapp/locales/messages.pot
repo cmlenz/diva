@@ -1,175 +1,138 @@
 # Translations template for Webapp.
-# Copyright (C) 2007 ORGANIZATION
+# Copyright (C) 2008 ORGANIZATION
 # This file is distributed under the same license as the Webapp project.
-# FIRST AUTHOR <EMAIL@ADDRESS>, 2007.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2008.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Webapp 1.0\n"
+"Project-Id-Version: Webapp 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2007-07-16 19:59+0200\n"
+"POT-Creation-Date: 2008-05-03 13:51-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 0.9dev-r227\n"
+"Generated-By: Babel 1.0dev-r325\n"
 
-#: webapp/errors.py:190
+#: webapp/errors.py:92
 #, python-format
 msgid "URL: %(url)s"
 msgstr ""
 
-#: webapp/errors.py:191
+#: webapp/errors.py:93
 msgid "Traceback:"
 msgstr ""
 
-#: webapp/errors.py:196
+#: webapp/errors.py:97
 msgid "Environment:"
 msgstr ""
 
-#: webapp/errors.py:202
+#: webapp/errors.py:103
 #, python-format
-msgid "[ERROR] %(type)s: %(value)s"
+msgid "[%(host)s] %(type)s: %(value)s"
 msgstr ""
 
-#: webapp/forms.py:171
-msgid "Missing or invalid form token. Are cookies enabled?"
-msgstr ""
-
-#: webapp/security.py:236
-msgid "The account does not exist or the password provided is incorrect."
-msgstr ""
-
-#: webapp/security.py:240
-msgid "Login requires cookies to be enabled."
-msgstr ""
-
-#: webapp/security.py:267
-msgid "You have successfully logged in."
-msgstr ""
-
-#: webapp/security.py:280
-msgid "You have successfully logged out."
-msgstr ""
-
-#: webapp/validation.py:231
+#: webapp/forms.py:275
 #, python-format
 msgid "Please provide at least %(num)s item."
 msgid_plural "Please provide at least %(num)s items."
 msgstr[0] ""
 msgstr[1] ""
 
-#: webapp/validation.py:237
+#: webapp/forms.py:281
 #, python-format
 msgid "Please provide no more than %(num)s item."
 msgid_plural "Please provide no more than %(num)s items."
 msgstr[0] ""
 msgstr[1] ""
 
-#: webapp/validation.py:267 webapp/validation.py:298
+#: webapp/forms.py:340
+#, python-format
+msgid "The value does not match pattern \"%(pattern)s\"."
+msgstr ""
+
+#: webapp/forms.py:347 webapp/forms.py:391
 msgid "This field is required."
 msgstr ""
 
-#: webapp/validation.py:272
+#: webapp/forms.py:350
 #, python-format
-msgid "Please enter at least %(num)s character."
-msgid_plural "Please enter at least %(num)s characters."
+msgid "Please enter at least %(num)d character."
+msgid_plural "Please enter at least %(num)d characters."
 msgstr[0] ""
 msgstr[1] ""
 
-#: webapp/validation.py:278
+#: webapp/forms.py:356
 #, python-format
-msgid "Please enter no more than %(num)s character."
-msgid_plural "Please enter no more than %(num)s characters."
+msgid "Please enter no more than %(num)d character."
+msgid_plural "Please enter no more than %(num)d characters."
 msgstr[0] ""
 msgstr[1] ""
 
-#: webapp/validation.py:283
-#, python-format
-msgid "Value does not match pattern \"%(pattern)s\"."
-msgstr ""
-
-#: webapp/validation.py:303
+#: webapp/forms.py:396
 msgid "Please enter a whole number."
 msgstr ""
 
-#: webapp/validation.py:308
+#: webapp/forms.py:400
 #, python-format
 msgid "Ensure this value is greater than or equal to %(value)s."
 msgstr ""
 
-#: webapp/validation.py:313
+#: webapp/forms.py:405
 #, python-format
 msgid "Ensure this value is less than or equal to %(value)s."
 msgstr ""
 
-#: webapp/templates/login.html:13 webapp/templates/login.html:19
-#: webapp/templates/login.html:44
-msgid "Log in"
+#: webapp/forms.py:580
+msgid "Missing or invalid form token. Are cookies enabled?"
 msgstr ""
 
-#: webapp/templates/login.html:23
-msgid "Name:"
-msgstr ""
-
-#: webapp/templates/login.html:33
-msgid "Password:"
-msgstr ""
-
-#: webapp/templates/internals/debug.html:15
-#: webapp/templates/internals/debug.html:118
+#: webapp/templates/internals/debug.html:8
+#: webapp/templates/internals/debug.html:113
 msgid "Debugger"
 msgstr ""
 
-#: webapp/templates/internals/debug.html:122
+#: webapp/templates/internals/debug.html:117
 msgid "Python Traceback"
 msgstr ""
 
-#: webapp/templates/internals/debug.html:127
+#: webapp/templates/internals/debug.html:122
 msgid "Template"
 msgstr ""
 
-#: webapp/templates/internals/debug.html:140
+#: webapp/templates/internals/debug.html:135
 msgid "Template Context"
 msgstr ""
 
-#: webapp/templates/internals/debug.html:145
+#: webapp/templates/internals/debug.html:140
 msgid "System Information"
 msgstr ""
 
-#: webapp/templates/internals/debug_node.html:33
+#: webapp/templates/internals/debug_node.html:26
 msgid "(no members)"
 msgstr ""
 
-#: webapp/templates/internals/debug_tb.html:16
+#: webapp/templates/internals/debug_tb.html:9
 #, python-format
 msgid "File %(name)s, line %(line)s, in"
 msgstr ""
 
-#: webapp/templates/internals/debug_tb.html:25
+#: webapp/templates/internals/debug_tb.html:18
 msgid "Source:"
 msgstr ""
 
-#: webapp/templates/internals/debug_tb.html:35
+#: webapp/templates/internals/debug_tb.html:28
 msgid "Variables:"
 msgstr ""
 
-#: webapp/templates/internals/sysinfo.html:11
-msgid "Name"
+#: webapp/templates/internals/sysinfo.html:23
+msgid "Package"
 msgstr ""
 
-#: webapp/templates/internals/sysinfo.html:11
+#: webapp/templates/internals/sysinfo.html:24
 msgid "Version"
-msgstr ""
-
-#: webapp/templates/ui/paging.html:11
-msgid "Previous page"
-msgstr ""
-
-#: webapp/templates/ui/paging.html:19
-msgid "Next page"
 msgstr ""
 

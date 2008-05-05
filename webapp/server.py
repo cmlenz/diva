@@ -28,7 +28,7 @@ __docformat__ = 'restructuredtext en'
 
 log = logging.getLogger('webapp.server')
 
-RELOAD_INTERVAL = 1
+RELOAD_INTERVAL = 2
 
 
 if WSGIServer:

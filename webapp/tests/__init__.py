@@ -9,7 +9,7 @@
 import unittest
 
 def suite():
-    from webapp.tests import core, forms, http, routing, utils
+    from webapp.tests import core, forms, http, routing, templating, utils
     from webapp.ui import tests as ui
 
     suite = unittest.TestSuite()
@@ -17,6 +17,7 @@ def suite():
     suite.addTest(forms.suite())
     suite.addTest(http.suite())
     suite.addTest(routing.suite())
+    suite.addTest(templating.suite())
     suite.addTest(ui.suite())
     suite.addTest(utils.suite())
 

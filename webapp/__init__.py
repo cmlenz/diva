@@ -28,5 +28,3 @@ class ApplicationProxy(object):
 
 app = ApplicationProxy()
 """The global `Application` object."""
-
-del ApplicationProxy

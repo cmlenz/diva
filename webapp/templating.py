@@ -48,10 +48,13 @@ def output(templatename=None, method=None, mimetype=None, encoding=None,
         @decorator(func)
         def wrapper(*args, **kwargs):
             __traceback_hide__ = True
+            new_options = options.copy()
             method_, mimetype_, encoding_ = method, mimetype, encoding
 
             if templatename:
                 app.ctxt.template = app.templates.load(templatename)
+            else:
+                app.ctxt.template = None
 
             stream = func(*args, **kwargs)
             is_stream = isinstance(stream, Stream)
@@ -79,11 +82,10 @@ def output(templatename=None, method=None, mimetype=None, encoding=None,
             if not is_stream:
                 return stream
 
-            if mimetype_ in ('text/html', 'application/xhtml+xml') \
-                    and not app.ctxt.request.is_xhr:
-                options.setdefault('doctype',
-                                   app.config.get('doctype', 'html'))
-            app.ctxt.serializer = get_serializer(method_, **options)
+            if 'doctype' not in options and not app.ctxt.request.is_xhr \
+                    and mimetype_ in ('text/html', 'application/xhtml+xml'):
+                new_options['doctype'] = app.config.get('doctype', 'html')
+            app.ctxt.serializer = get_serializer(method_, **new_options)
             return stream
 
         return wrapper
@@ -136,10 +138,9 @@ def render(*args, **kwargs):
         app.ctxt.template = app.templates.load(args[0])
     log.debug('Render with variables %r', kwargs.keys())
 
-    kwargs.setdefault('request', app.ctxt.request)
-    kwargs.setdefault('response', app.ctxt.response)
-    ctxt = Context(**defaults)
-    ctxt.push(kwargs)
+    data = defaults.copy()
+    data.update(request=app.ctxt.request, response=app.ctxt.response, **kwargs)
+    ctxt = Context(**data)
     app.ctxt.context = ctxt
 
     template = app.ctxt.template

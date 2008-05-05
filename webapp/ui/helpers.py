@@ -53,8 +53,8 @@ def group(iterable, num, predicate=None):
     (1, 2)
     (3, 4)
     
-    The last tuple is padded with ``None`` values if its' length is smaller than
-    `num`.
+    The last tuple is padded with ``None`` values if its' length is smaller
+    than `num`.
     
     >>> items = [1, 2, 3, 4, 5]
     >>> for item in group(items, 2):
@@ -74,12 +74,12 @@ def group(iterable, num, predicate=None):
     (1, 2)
     (3,)
     (4, None)
-
+    
     :param iterable: the iterable to group
     :param num: the number of items to pack into each tuple
-    :param predicate: an optional function called with the current item on every
-                      iteration; if the function returns ``False`` that item is
-                      emitted as a singleton tuple
+    :param predicate: an optional function called with the current item on
+                      every iteration; if the function returns ``False`` that
+                      item is emitted as a singleton tuple
     """
     buf = []
     for item in iterable:
@@ -110,7 +110,7 @@ def separated(items, separator=', '):
     """
     items = iter(items)
     last = items.next()
-    for i in items:
+    for item in items:
         yield last, separator
-        last = i
+        last = item
     yield last, None

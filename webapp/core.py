@@ -137,7 +137,9 @@ class Application(object):
             template_loaded = None
             if self.locales_dir:
                 def template_loaded(tmpl):
-                    translator = Translator(self.ctxt.translations.ugettext)
+                    translator = Translator(lambda *args, **kwargs:
+                        self.ctxt.translations.ugettext(*args, **kwargs)
+                    )
                     tmpl.filters.insert(0, translator)
 
             self._templates = TemplateLoader(path, auto_reload=True,
@@ -179,6 +181,8 @@ class Application(object):
         :param environ: the WSGI environment dictionary
         """
         if not environ['wsgi.multithread']:
+            # Work around an issue with `threading.local` in some environments
+            # that are not actually multithreaded (such as App Engine)
             from dummy_threading import local
             self.ctxt = local()
 
@@ -186,13 +190,22 @@ class Application(object):
         self.ctxt.environ = environ
         self.ctxt.request = Request(environ, charset='utf-8')
         self.ctxt.response = Response()
-        self.ctxt.filters = [
-            error_filter, # Catch exceptions and display error page
-            template_filter, # Serialize template output
-            chrome_filter, # Add style and script resources
-            l10n_filter, # Perform localization
-            caching_filter, # Apply cache-control headers
-            form_filter, # Automatic CSRF protection
+        self.ctxt.filters = self.get_filters(environ)
+
+    def get_filters(self, environ):
+        """Return the list of request filters for the given request.
+        
+        :param environ: the WSGI environment dictionary
+        :return: list of filters to apply
+        :rtype: `list`
+        """
+        return [
+            error_filter,       # Catch exceptions and display error page
+            template_filter,    # Serialize template output
+            chrome_filter,      # Add style and script resources
+            l10n_filter,        # Perform localization
+            caching_filter,     # Apply cache-control headers
+            form_filter,        # Automatic CSRF protection
         ]
 
     def cleanup(self, environ):
@@ -200,8 +213,8 @@ class Application(object):
 
         :param environ: the WSGI environment dictionary
         """
-        # Clear any thread-local context attributes
         if environ['wsgi.multithread']:
+            # Clear any thread-local context attributes
             for attrname in dir(self.ctxt):
                 if not attrname.startswith('__'):
                     delattr(self.ctxt, attrname)
@@ -219,7 +232,7 @@ class Application(object):
         """
         __traceback_hide__ = 'before_and_this'
 
-        #  the request to a controller
+        # Map the request to a controller
         function, params = self.routing.match(request.path_info)
         if not function:
             # Check if trailing slash is missing from the URL, and if so,
