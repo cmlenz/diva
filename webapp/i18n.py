@@ -21,12 +21,15 @@ __all__ = ['locale', '_', 'gettext', 'ngettext']
 
 log = logging.getLogger('webapp.i18n')
 
+BUILTIN_LOCALES_DIR = builtin_resource('locales')
+NULL_TRANSLATIONS = NullTranslations()
+
 def gettext(message, **kwargs):
     def _gettext():
         if hasattr(app, 'ctxt') and hasattr(app.ctxt, 'translations'):
             trans = app.ctxt.translations.ugettext(message)
         else:
-            trans = NullTranslations().ugettext(message)
+            trans = NULL_TRANSLATIONS.ugettext(message)
         if kwargs:
             trans %= kwargs
         return trans
@@ -40,7 +43,7 @@ def ngettext(singular, plural, num, **kwargs):
         if hasattr(app, 'ctxt') and hasattr(app.ctxt, 'translations'):
             trans = app.ctxt.translations.ungettext(singular, plural, num)
         else:
-            trans = NullTranslations.ungettext(singular, plural, num)
+            trans = NULL_TRANSLATIONS.ungettext(singular, plural, num)
         if kwargs:
             trans %= kwargs
         return trans
@@ -48,9 +51,6 @@ def ngettext(singular, plural, num, **kwargs):
     if hasattr(app, 'ctxt') and hasattr(app.ctxt, 'locale'):
         return _ngettext()
     return LazyProxy(_ngettext)
-
-BUILTIN_LOCALES_DIR = builtin_resource('locales')
-NULL_TRANSLATIONS = NullTranslations()
 
 def l10n_filter(request, response, chain):
     if app.locales_dir:
@@ -72,7 +72,7 @@ def l10n_filter(request, response, chain):
             if locale:
                 locale = Locale.parse(locale)
             else:
-                locale = Locale.default('LC_MESSAGES')
+                locale = Locale.default('LC_ALL')
         except UnknownLocaleError:
             locale = Locale('en')
         app.ctxt.translations = NULL_TRANSLATIONS
