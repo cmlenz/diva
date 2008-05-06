@@ -29,7 +29,7 @@ log = logging.getLogger('webapp.errors')
 
 @output('error.html')
 def error(request, response, exc_info):
-    """Controller for displaying friendly error pages.
+    """Display friendly error pages.
     
     :param request: the HTTP request
     :param response: the HTTP response

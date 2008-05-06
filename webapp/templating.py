@@ -35,7 +35,7 @@ log = logging.getLogger('webapp.templating')
 
 def output(templatename=None, method=None, mimetype=None, encoding=None,
            **options):
-    """Controller decorator to specify template and output serialization.
+    """Decorator to specify template and output serialization.
     
     :param templatename: the name of the template file
     :param method: the serialization method (one of "xml", "xhtml", "html", or
@@ -48,8 +48,8 @@ def output(templatename=None, method=None, mimetype=None, encoding=None,
         @decorator(func)
         def wrapper(*args, **kwargs):
             __traceback_hide__ = True
-            new_options = options.copy()
             method_, mimetype_, encoding_ = method, mimetype, encoding
+            options_ = options.copy()
 
             if templatename:
                 app.ctxt.template = app.templates.load(templatename)
@@ -82,10 +82,10 @@ def output(templatename=None, method=None, mimetype=None, encoding=None,
             if not is_stream:
                 return stream
 
-            if 'doctype' not in options and not app.ctxt.request.is_xhr \
+            if 'doctype' not in options_ and not app.ctxt.request.is_xhr \
                     and mimetype_ in ('text/html', 'application/xhtml+xml'):
-                new_options['doctype'] = app.config.get('doctype', 'html')
-            app.ctxt.serializer = get_serializer(method_, **new_options)
+                options_['doctype'] = app.config.get('doctype', 'html')
+            app.ctxt.serializer = get_serializer(method_, **options_)
             return stream
 
         return wrapper

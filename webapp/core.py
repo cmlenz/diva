@@ -7,7 +7,7 @@
 # you should have received as part of this distribution.
 
 """Implementation of the main application object that sets up the application
-environment and dispatches requests to individual controllers.
+environment and dispatches requests to individual handlers.
 """
 
 import __builtin__
@@ -159,7 +159,7 @@ class Application(object):
         self.prepare(environ)
         try:
             # Set up the chain of request processors and invoke the first
-            # element in the chain; the actual controller function is
+            # element in the chain; the actual handler function is
             # always the last element on the chain
             filter_chain = chain(self.ctxt.filters, [self._dispatch])
             response = self.ctxt.response
@@ -222,7 +222,7 @@ class Application(object):
     # Internal methods
 
     def _dispatch(self, request, response, chain=None):
-        """Dispatch the request to the controller function match by the routing
+        """Dispatch the request to the handler function matched by the routing
         configuration.
 
         :param request: the request object
@@ -232,7 +232,7 @@ class Application(object):
         """
         __traceback_hide__ = 'before_and_this'
 
-        # Map the request to a controller
+        # Map the request to a handler function
         function, params = self.routing.match(request.path_info)
         if not function:
             # Check if trailing slash is missing from the URL, and if so,
@@ -242,7 +242,7 @@ class Application(object):
                 redirect_to(request.path_info + '/')
             abort(404)
 
-        # Populate the controller function parameters from the dynamic parts of
+        # Populate the handler function parameters from the dynamic parts of
         # the path and any provided query string parameters
         kwargs = {}
         handler = get_decorated_function(function)
@@ -259,5 +259,5 @@ class Application(object):
             elif param in request.GET:
                 kwargs[varname] = request.GET.getone(param)
 
-        # Invoke the controller function
+        # Invoke the handler
         return function(request, response, **kwargs)

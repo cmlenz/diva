@@ -20,7 +20,7 @@ __docformat__ = 'restructuredtext en'
 
 log = logging.getLogger('webapp.static')
 
-def directory(request, response, path, filename=None):
+def directory(request, response, path, filename):
     filepath = os.path.join(path, filename)
     if not os.path.normpath(filepath).startswith(os.path.normpath(path)):
         abort(403)
@@ -48,7 +48,7 @@ def file(request, response, path):
 
 class FileIter(object):
 
-    def __init__(self, fileobj, chunk_size=4096):
+    def __init__(self, fileobj, chunk_size):
         self.fileobj = fileobj
         self.chunk_size = chunk_size
 

@@ -24,8 +24,8 @@ __docformat__ = 'restructuredtext en'
 log = logging.getLogger('webapp.http')
 
 def abort(status, message='', headers=None):
-    """Aborts the request immediately by raising an HTTP exception corresponding
-    to the specified status code.
+    """Aborts the request processing immediately by raising an HTTP exception
+    corresponding to the specified status code.
     
     >>> abort(404)
     Traceback (most recent call last):
@@ -36,13 +36,13 @@ def abort(status, message='', headers=None):
     <BLANKLINE>
     <BLANKLINE>
     
-    >>> abort(301, headers=[('Location', '/login')])
+    >>> abort(301, headers=[('Location', 'http://example.org/')])
     Traceback (most recent call last):
       ...
     HTTPMovedPermanently: 301 Moved Permanently
     content-type: text/html; charset=utf8
     Content-Length: 0
-    Location: /login
+    Location: http://example.org/
     <BLANKLINE>
     <BLANKLINE>
     
@@ -82,8 +82,7 @@ def _add_caching_headers(response, max_age=None, vary_on=None, **options):
         headers['Vary'] = ','.join(vary_on)
 
 def caching(max_age=None, vary_on=None, **options):
-    """Controller decorator that allows controlling HTTP headers related to
-    caching.
+    """Decorator that allows controlling HTTP headers related to caching.
     
     :param max_age: the maximum number of seconds the output should be cached
     :param vary_on: a list of HTTP header names that should be taken into
@@ -121,16 +120,24 @@ def match(etag=None, last_modified=None):
     if response.status_int < 200 or response.status_int >= 300:
         # Only do the matching for responses with a HTTP success codes
         return
+
     if etag is not None:
-        response.headers['ETag'] = str(etag) # FIXME: WebOb #251
-        if etag == request.headers.get('If-None-Match'):
+        response.etag = str(etag) # FIXME: WebOb #251
+        if request.method in ('PUT', 'DELETE') and request.if_match \
+                and etag in request.if_match:
             abort(304)
+        elif request.method in ('GET', 'HEAD') and request.if_none_match \
+                and etag in request.if_none_match:
+            abort(304)
+
     if last_modified is not None:
-        if isinstance(last_modified, datetime):
-            last_modified = timegm(last_modified.timetuple())
-        string = formatdate(last_modified, False, True)
-        response.headers['Last-Modified'] = string
-        if string == request.headers.get('If-Modified-Since'):
+        response.last_modified = last_modified
+        if request.method in ('PUT', 'DELETE') \
+                and request.if_unmodified_since \
+                and response.last_modified == request.if_unmodified_since:
+            abort(304)
+        elif request.method in ('GET', 'HEAD') and request.if_modified_since \
+                and response.last_modified == request.if_modified_since:
             abort(304)
 
 def caching_filter(request, response, chain):

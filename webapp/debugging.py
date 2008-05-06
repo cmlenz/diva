@@ -36,14 +36,14 @@ _cache_bytime = {}
 
 @output('internals/debug.html')
 def debug(request, response, exc_info=None, path=None, token=None):
-    """Debugging controller function.
+    """Debugging request handler.
     
     Can take an exception and present a friendly, browsable traceback. If there
     is no exception, it displays the template context data, also in a browsable
     manner.
     
     The variable scope browsing is done via AJAX calls that are also handled by
-    this function. For that to work, this controller must not be disabled in
+    this function. For that to work, this handler must not be disabled in
     the routing configuration of the application.
     
     :param request: the HTTP request

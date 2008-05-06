@@ -6,7 +6,7 @@
 # This software is licensed as described in the file COPYING, which
 # you should have received as part of this distribution.
 
-"""Mapping of incoming requests to controllers."""
+"""Mapping of incoming requests to request handler functions."""
 
 import logging
 import os
