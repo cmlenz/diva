@@ -165,7 +165,9 @@ class Application(object):
             response = self.ctxt.response
             output = filter_chain.next()(self.ctxt.request, response,
                                          filter_chain)
-            if isinstance(output, basestring):
+            if isinstance(output, unicode):
+                response.unicode_body = output
+            elif isinstance(output, str):
                 response.body = output
             else:
                 response.app_iter = output
