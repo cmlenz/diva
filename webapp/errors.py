@@ -91,8 +91,8 @@ def _send_error_mail(exc_info, environ):
     lines = []
     lines += [_('URL: %(url)s', url=request.url), '', '']
     lines += [_('Traceback:'), '']
-    traceback = traceback.format_tb(exc_info[2])
-    lines += traceback.splitlines()
+    tb = traceback.format_tb(exc_info[2])
+    lines += tb.splitlines()
     lines += ['', '']
     lines += [_('Environment:'), '']
     for key in sorted(environ.keys()):
