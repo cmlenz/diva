@@ -7,15 +7,7 @@
 # This software is licensed as described in the file COPYING, which
 # you should have received as part of this distribution.
 
-import os
 from setuptools import setup, find_packages
-import sys
-
-sys.path.append(os.path.join('docs', 'common'))
-try:
-    from doctools import build_doc, test_doc
-except ImportError:
-    build_doc = test_doc = None
 
 setup(
     name = 'Webapp',
@@ -33,7 +25,7 @@ setup(
     install_requires = [
         'Babel>=0.9.1',
         'Genshi>=0.4.4',
-        'WebOb>=0.9'
+        'WebOb>=0.9.1'
     ],
     setup_requires = ['Babel'],
 
@@ -51,7 +43,5 @@ setup(
                 'template_class': 'genshi.template:TextTemplate'
             }),
         ],
-    },
-
-    cmdclass = {'build_doc': build_doc, 'test_doc': test_doc}
+    }
 )
