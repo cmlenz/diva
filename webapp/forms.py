@@ -564,34 +564,37 @@ class Form(object):
 
 
 def form_filter(request, response, chain):
-    if 'form_token' in request.cookies:
-        expected = request.cookies['form_token']
-    else:
-        expected = md5(str(random())).hexdigest()[:24]
+    protect = app.config.get('csrf_protect', True)
+    if protect:
+        if 'form_token' in request.cookies:
+            expected = request.cookies['form_token']
+        else:
+            expected = md5(str(random())).hexdigest()[:24]
 
-    if request.method == 'POST':
-        content_type = request.content_type
-        if content_type:
-            content_type = content_type.split(';', 1)[0]
-        if content_type in ('application/x-www-form-urlencoded',
-                            'multipart/form-data'):
-            actual = request.POST.get('__token__')
-            if actual != expected:
-                abort(403, gettext('Missing or invalid form token. '
-                                   'Are cookies enabled?'))
+        if request.method == 'POST':
+            content_type = request.content_type
+            if content_type:
+                content_type = content_type.split(';', 1)[0]
+            if content_type in ('application/x-www-form-urlencoded',
+                                'multipart/form-data'):
+                actual = request.POST.get('__token__')
+                if actual != expected:
+                    abort(403, gettext('Missing or invalid form token. '
+                                       'Are cookies enabled?'))
 
     app.ctxt.forms = []
 
     stream = chain.next()(request, response, chain)
     if isinstance(stream, Stream):
         if response.content_type in ('application/xhtml+xml', 'text/html'):
-            response.set_cookie('form_token', expected)
+            if protect:
+                response.set_cookie('form_token', expected)
+                stream |= Transformer('.//form[@method="post"]').prepend(
+                    tag.div(tag.input(type='hidden', name='__token__',
+                                      value=expected),
+                            style='display: none'))
             for form in app.ctxt.forms:
                 stream |= HTMLFormFiller(name=form.name, id=form.id,
                                          data=encode(form.data))
-            stream |= Transformer('.//form[@method="post"]').prepend(tag.div(
-                tag.input(type='hidden', name='__token__', value=expected),
-                style='display: none'
-            ))
 
     return stream

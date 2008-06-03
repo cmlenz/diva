@@ -18,7 +18,7 @@ from webob.exc import HTTPException
 
 from webapp import app
 from webapp.http import abort
-from webapp.i18n import _
+from webapp.i18n import gettext
 from webapp.mail import send_mail, smtp_available
 from webapp.templating import output, render, serialize
 
@@ -89,18 +89,18 @@ def _send_error_mail(exc_info, environ):
     request = app.ctxt.request
 
     lines = []
-    lines += [_('URL: %(url)s', url=request.url), '', '']
-    lines += [_('Traceback:'), '']
+    lines += [gettext('URL: %(url)s', url=request.url), '', '']
+    lines += [gettext('Traceback:'), '']
     lines += traceback.format_tb(exc_info[2])
     lines += ['', '']
-    lines += [_('Environment:'), '']
+    lines += [gettext('Environment:'), '']
     for key in sorted(environ.keys()):
         lines += ['%s = %r' % (key, environ[key])]
     text = '\n'.join(lines)
 
     try:
-        send_mail(_('[%(host)s] %(type)s: %(value)s',
-                    host=request.host, type=exc_info[0].__name__,
-                    value=exc_info[1]), text, from_address)
+        send_mail(gettext('[%(host)s] %(type)s: %(value)s',
+                          host=request.host, type=exc_info[0].__name__,
+                          value=exc_info[1]), text, from_address)
     except Exception, e:
         log.exception(e)
