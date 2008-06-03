@@ -102,7 +102,7 @@ class Notifications(DictMixin):
         if isinstance(timeout, timedelta):
             seconds = timeout.days * 86400 + timeout.seconds
         app.ctxt.response.set_cookie(self._cookie_name(name), value,
-                                     max_age=seconds, httponly=True)
+                                     max_age=seconds)
 
     def _cookie_name(self, name):
         return 'flash_%s' % name
