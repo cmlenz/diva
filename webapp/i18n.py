@@ -17,7 +17,8 @@ from webapp import app
 from webapp.server import watch_file
 from webapp.utils import builtin_resource
 
-__all__ = ['locale', '_', 'gettext', 'ngettext']
+__all__ = ['locale', '_', 'N_', 'gettext', 'gettext_noop', 'ngettext',
+           'ngettext_noop']
 
 log = logging.getLogger('webapp.i18n')
 
@@ -38,6 +39,13 @@ def gettext(message, **kwargs):
     return LazyProxy(_gettext)
 _ = gettext
 
+def gettext_noop(message, **kwargs):
+    retval = message
+    if kwargs:
+        retval %= kwargs
+    return retval
+N_ = gettext_noop
+
 def ngettext(singular, plural, num, **kwargs):
     def _ngettext():
         if hasattr(app, 'ctxt') and hasattr(app.ctxt, 'translations'):
@@ -51,6 +59,15 @@ def ngettext(singular, plural, num, **kwargs):
     if hasattr(app, 'ctxt') and hasattr(app.ctxt, 'locale'):
         return _ngettext()
     return LazyProxy(_ngettext)
+
+def ngettext_noop(singular, plural, num, **kwargs):
+    if num == 1:
+        retval = singular
+    else:
+        retval = plural
+    if kwargs:
+        retval %= kwargs
+    return retval
 
 def l10n_filter(request, response, chain):
     if app.locales_dir:

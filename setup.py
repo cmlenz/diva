@@ -36,7 +36,6 @@ setup(
 
     message_extractors = {
         'webapp': [
-            ('scripts/templates/**.*', 'ignore', None),
             ('**.py', 'python', None),
             ('**/templates/**.html', 'genshi', None),
             ('**/templates/**.txt', 'genshi', {

@@ -128,11 +128,10 @@ class Application(object):
             if self.package and not self.templates_dir:
                 self.templates_dir = resource_filename(self.package,
                                                        'templates')
-            path = [
+            path = filter(None, [
                 self.templates_dir,
                 builtin_resource('templates')
-            ]
-            path = filter(None, path)
+            ])
 
             template_loaded = None
             if self.locales_dir:
