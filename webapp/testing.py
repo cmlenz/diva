@@ -42,7 +42,7 @@ def make_environ(server_protocol='HTTP/1.0', server_name='127.0.0.1',
         environ['HTTP_HOST'] = host
     return environ
 
-def with_app(cls, **config):
+def with_app(cls=Application, **config):
     app = cls(**config)
     def decorate(func):
         @decorator(func)

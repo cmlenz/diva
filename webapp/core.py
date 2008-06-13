@@ -34,7 +34,8 @@ from webapp.routing import Routing, redirect_to
 from webapp.server import watch_file
 from webapp.templating import template_filter
 from webapp.ui.chrome import chrome_filter
-from webapp.utils import builtin_resource, get_decorated_function
+from webapp.utils import builtin_resource, get_decorated_function, \
+                         import_string
 
 __all__ = ['Application']
 __docformat__ = 'restructuredtext en'
@@ -78,9 +79,7 @@ class Application(object):
         """
         app_class = local_config.get('class', cls)
         if isinstance(app_class, basestring):
-            modname, clsname = app_class.split(':', 1)
-            module = __import__(modname, {}, {}, [clsname])
-            app_class = getattr(module, clsname)
+            app_class = import_string(app_class)
         kwargs = global_config.copy()
         kwargs.update(local_config)
         return app_class(**kwargs)

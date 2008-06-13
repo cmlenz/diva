@@ -39,6 +39,16 @@ if WSGIServer:
 
 def serve(app, host='127.0.0.1', port=8080, auto_reload=True,
           log_level=logging.INFO):
+    """Command-line entry point for running an application on a standalone
+    development server.
+    
+    :param app: the application object to run
+    :param host: the default host name or IP address to listen to
+    :param port: the default port to bind to
+    :param auto_reload: whether the server should be automatically restarted
+                        when a source file is modified
+    :param log_level: the default log level
+    """
     parser = OptionParser('usage: %prog [options]')
     parser.add_option('-b', '--host', dest='host',
                       help='hostname or IP address to bind to (default '
@@ -80,6 +90,11 @@ def serve(app, host='127.0.0.1', port=8080, auto_reload=True,
 _FILES = []
 
 def watch_file(filename):
+    """Add the given path to the list of files that cause the server to
+    restart when a modification is detected.
+    
+    :param filename: absolute path to the file
+    """
     _FILES.append(filename)
 
 def _reloader_thread():

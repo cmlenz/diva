@@ -18,7 +18,7 @@ from urllib import urlencode, quote
 from webapp import app
 from webapp.http import abort
 from webapp.server import watch_file
-from webapp.utils import relpath
+from webapp.utils import import_string, relpath
 
 __all__ = ['Routing', 'path_to', 'abs_url', 'redirect_to']
 __docformat__ = 'restructuredtext en'
@@ -264,9 +264,7 @@ class Routing(object):
     def _resolve(self, target):
         if isinstance(target, basestring):
             try:
-                modname, attrname = target.split(':')
-                __import__(modname, globals(), globals(), [attrname])
-                return getattr(sys.modules[modname], attrname)
+                return import_string(target)
             except (AttributeError, ImportError), e:
                 log.error('Could not resolve %r: %s', target, e, exc_info=True)
                 return None
@@ -303,18 +301,57 @@ class PathBuilder(object):
 path_to = PathBuilder()
 
 def abs_url(path):
+    """Turns a relative into an absolute URL, taking the URL scheme and the
+    host name used for the request into account.
+    
+    :param path: the relative URL
+    :return: an absolute URL
+    :rtype: ``basestring``
+    """
     return app.ctxt.request.relative_url(path)
 
 def redirect_to(target, *args, **kwargs):
+    """Send a redirect to the specified target URL.
+    
+    The exact behavior of this function depends on how the target is specified:
+    
+    If the `target` parameter is a string, and that string is an absolute URL
+    (including scheme and host name), it will will be used as-is. If the URL
+    is relative (i.e. it doesn't start with ``http:// or ``https://``) but it
+    does start with a slash, it is made absolute by adding scheme and host
+    name. In both cases any additional positional arguments are ignored.
+    
+    If `target` is not a string, or a string that does not start with a slash,
+    it is first processed by the `path_to` function, which in turn delegates
+    to `Routing.generate`.
+    
+    In all cases, any keyword arguments are added to the final target URL as
+    query string parameters.
+    
+    This function raises an HTTP redirection exception, meaning that it will
+    immediately break out from the code calling it and send the redirection
+    response to the client.
+    
+    :param target: the target to redirect to, which can be either an absolute
+                   or a server relative URL, the name of a route, or the
+                   function that handles a route
+    :param *args: only for routing-based targets, additional positional
+                  arguments are added to the target URL as path segments
+    :param *kwargs: any keyword arguments are added to the target URL as
+                    query string parameters
+    """
+    args_processed = False
     if isinstance(target, basestring):
         if not (target.startswith('http://') or target.startswith('https://')):
             if not target.startswith('/'):
                 target = path_to(target, *args, **kwargs)
+                args_processed = True
             target = abs_url(target)
     else:
         target = abs_url(path_to(target, *args, **kwargs))
+        args_processed = True
 
-    if kwargs:
+    if not args_processed and kwargs:
         for name, value in kwargs.items():
             if value is None:
                 del kwargs[name]
@@ -324,4 +361,12 @@ def redirect_to(target, *args, **kwargs):
     abort(301, headers=[('Location', str(target))]) # FIXME: WebOb #251
 
 def redirect(request, response, target):
+    """Request handler that redirects to a specific URL."""
     redirect_to(target)
+
+def delegate(request, response, application):
+    """Request handler that can delegate request handling to a given WSGI
+    application.
+    """
+    application = import_string(application)
+    return request.call_application(application)

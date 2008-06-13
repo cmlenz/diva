@@ -21,12 +21,25 @@ __docformat__ = 'restructuredtext en'
 log = logging.getLogger('webapp.static')
 
 def directory(request, response, path, filename):
+    """Serve static files from a given directory.
+    
+    :param request: the HTTP request object
+    :param response: the HTTP response object
+    :param path: the path to the directory
+    :param filename: relative path to a given file in the directory
+    """
     filepath = os.path.join(path, filename)
     if not os.path.normpath(filepath).startswith(os.path.normpath(path)):
         abort(403)
     return file(request, response, filepath)
 
 def file(request, response, path):
+    """Serve a static files from a given path.
+    
+    :param request: the HTTP request object
+    :param response: the HTTP response object
+    :param path: the path to the file
+    """
     filepath = os.path.normpath(path)
     if not os.path.isfile(filepath):
         abort(404)
@@ -47,6 +60,9 @@ def file(request, response, path):
 
 
 class FileIter(object):
+    """Wrapper for iteration over file-like objects that provides configurable
+    chunking and a `close()` method to close the underlying file descriptor.
+    """
 
     def __init__(self, fileobj, chunk_size):
         self.fileobj = fileobj

@@ -48,6 +48,35 @@ def get_decorated_function(func):
         func = func._wrapped
     return getattr(func, '_wrapped', func)
 
+def import_string(string):
+    """Import a module attribute as specified by the given string.
+    
+    The string should use dots to separate modules in the package hierarchy,
+    and a colon to separate the module from the name of the attribute that
+    should be returned:
+    
+    >>> import_string('os.path:join')   #doctest: +ELLIPSIS
+    <function join at ...>
+    
+    That is basically the dynamic equivalent of ``from os.path import join``.
+    
+    If no colon separator is found, the string after the last dot is assumed to
+    be the name of the attribute:
+    
+    >>> import_string('os.path.join')   #doctest: +ELLIPSIS
+    <function join at ...>
+    
+    :param string: the string specifying what to import
+    :return: the imported value
+    """
+    if ':' not in string:
+        lastdot = string.rfind('.')
+        assert lastdot > 0
+        module, attrname = string[:lastdot], string[lastdot + 1:]
+    else:
+        module, attrname = string.split(':', 1)
+    return getattr(__import__(module, {}, {}, [attrname]), attrname)
+
 try:
     from os.path import relpath
 except ImportError:

@@ -9,9 +9,10 @@
 import doctest
 import unittest
 
-from webapp import routing
+from webapp import app, routing
 from webapp.routing import Routing, abs_url, path_to, redirect_to
-from webapp.testing import with_environ
+from webapp.testing import with_app, with_environ
+from webob.exc import HTTPMovedPermanently
 
 
 class RoutingTestCase(unittest.TestCase):
@@ -45,10 +46,61 @@ class AbsUrlTestCase(unittest.TestCase):
         self.assertEqual('http://example.com/test/', abs_url('../test/'))
 
 
+class RedirectToTestCase(unittest.TestCase):
+
+    @with_environ(host='example.com')
+    def test_absolute(self):
+        try:
+            redirect_to('http://example.org/')
+            self.fail('Excepted HTTPMovedPermanently exception')
+        except HTTPMovedPermanently, e:
+            self.assertEqual('http://example.org/', e.headers['Location'])
+
+    @with_environ(host='example.com')
+    def test_server_relative(self):
+        try:
+            redirect_to('/foo')
+            self.fail('Excepted HTTPMovedPermanently exception')
+        except HTTPMovedPermanently, e:
+            self.assertEqual('http://example.com/foo', e.headers['Location'])
+
+    @with_app()
+    @with_environ(host='example.com')
+    def test_named_route(self):
+        app.routing.add('/foo', 'foo')
+        try:
+            redirect_to('foo')
+            self.fail('Excepted HTTPMovedPermanently exception')
+        except HTTPMovedPermanently, e:
+            self.assertEqual('http://example.com/foo', e.headers['Location'])
+
+    @with_app()
+    @with_environ(host='example.com')
+    def test_named_route_with_posargs(self):
+        app.routing.add('/foo', 'foo')
+        try:
+            redirect_to('foo', 'bar')
+            self.fail('Excepted HTTPMovedPermanently exception')
+        except HTTPMovedPermanently, e:
+            self.assertEqual('http://example.com/foo', e.headers['Location'])
+
+    @with_app()
+    @with_environ(host='example.com')
+    def test_route_function(self):
+        def foo(request, response): pass
+        app.routing.add('/foo', foo)
+        try:
+            redirect_to(foo)
+            self.fail('Excepted HTTPMovedPermanently exception')
+        except HTTPMovedPermanently, e:
+            self.assertEqual('http://example.com/foo', e.headers['Location'])
+
+
 def suite():
     suite = unittest.TestSuite()
     suite.addTest(unittest.makeSuite(RoutingTestCase, 'test'))
     suite.addTest(unittest.makeSuite(AbsUrlTestCase, 'test'))
+    suite.addTest(unittest.makeSuite(RedirectToTestCase, 'test'))
     suite.addTest(doctest.DocTestSuite(routing))
     return suite
 
