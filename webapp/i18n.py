@@ -22,7 +22,7 @@ __all__ = ['locale', '_', 'N_', 'gettext', 'gettext_noop', 'ngettext',
 
 log = logging.getLogger('webapp.i18n')
 
-BUILTIN_LOCALES_DIR = builtin_resource('locales')
+BUILTIN_LOCALES_DIR = builtin_resource('locale')
 NULL_TRANSLATIONS = NullTranslations()
 
 def gettext(message, **kwargs):
@@ -70,9 +70,9 @@ def ngettext_noop(singular, plural, num, **kwargs):
     return retval
 
 def l10n_filter(request, response, chain):
-    if app.locales_dir:
+    if app.locale_dir:
         locale = Locale.negotiate(request.accept_language.best_matches(),
-                                  os.listdir(app.locales_dir), '-')
+                                  os.listdir(app.locale_dir), '-')
         if not locale:
             locale = Locale.default('LC_ALL')
             log.debug('Falling back to locale "%s"', locale)
@@ -80,7 +80,7 @@ def l10n_filter(request, response, chain):
             log.debug('Using requested locale "%s"', locale)
         translations = \
             Translations.load(BUILTIN_LOCALES_DIR, locale, 'messages').merge(
-                Translations.load(app.locales_dir, locale, 'messages')
+                Translations.load(app.locale_dir, locale, 'messages')
             )
         for filename in translations.files:
             watch_file(filename)

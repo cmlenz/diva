@@ -52,13 +52,13 @@ class Application(object):
     ctxt = local() #: Thread-local context data
     package = None
 
-    def __init__(self, routing=None, templates_dir=None, locales_dir=None,
+    def __init__(self, routing=None, templates_dir=None, locale_dir=None,
                  **kwargs):
         """Initialize the application.
 
         :param routing: the path to an extra routing configuration file
         :param templates_dir: the path to the application templates directory
-        :param locales_dir: the path to the application localizations
+        :param locale_dir: the path to the application localizations
 
         Additional keyword arguments are merged into the configuration
         dictionary.
@@ -66,7 +66,7 @@ class Application(object):
         Application._instance = self
         self.config = kwargs
         self.routing_cfg = routing
-        self.locales_dir = locales_dir
+        self.locale_dir = locale_dir
         self.templates_dir = templates_dir
         self._mime_types = self._routing = None
         self._templates = None
@@ -133,7 +133,7 @@ class Application(object):
             ])
 
             template_loaded = None
-            if self.locales_dir:
+            if self.locale_dir:
                 def template_loaded(tmpl):
                     tmpl.filters.insert(0, Translator(gettext))
 
