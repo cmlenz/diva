@@ -10,5 +10,17 @@ setup(
     include_package_data = True,
     zip_safe = False,
 
-    install_requires = ['CouchDB', 'Webapp']
+    setup_requires = ['Babel'],
+    install_requires = ['CouchDB', 'Webapp'],
+
+    message_extractors = {
+        'geddit': [
+            ('**.py', 'python', None),
+            ('**/static/**.js', 'javascript', None),
+            ('**/templates/**.html', 'genshi', None),
+            ('**/templates/**.txt', 'genshi', {
+                'template_class': 'genshi.template:TextTemplate'
+            }),
+        ],
+    }
 )

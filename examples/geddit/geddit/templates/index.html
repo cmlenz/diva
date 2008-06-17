@@ -14,10 +14,12 @@
     <ol py:if="links" class="links">
       <li py:for="link in links">
         <a href="${link.url}">${link.title}</a>
-        posted by ${link.username} at ${link.time}
+        ${_('posted by %(user)s at %(time)s', user=link.username,
+            time=format.datetime(link.time, 'medium'))}
         <div class="info">
           <a href="${path_to.info(link.id)}">
-            ${len(link.comments)} comments
+            ${ngettext('%(num)s comment', '%(num)s comments',
+                       len(link.comments))}
           </a>
         </div>
       </li>

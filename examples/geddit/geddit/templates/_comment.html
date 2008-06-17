@@ -1,5 +1,5 @@
 <?python from genshi import HTML ?>
 <li id="comment$num">
-  <strong>${comment.username}</strong> at ${comment.time}
+  <strong>${comment.username}</strong> at ${format.datetime(comment.time, 'medium')}
   <blockquote>${HTML(comment.content)}</blockquote>
 </li>

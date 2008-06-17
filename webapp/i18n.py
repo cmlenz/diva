@@ -71,18 +71,19 @@ def ngettext_noop(singular, plural, num, **kwargs):
 
 def l10n_filter(request, response, chain):
     if app.locales_dir:
-        locale = Locale.negotiate(request.accept_language,
+        locale = Locale.negotiate(request.accept_language.best_matches(),
                                   os.listdir(app.locales_dir), '-')
         if not locale:
             locale = Locale.default('LC_ALL')
             log.debug('Falling back to locale "%s"', locale)
         else:
             log.debug('Using requested locale "%s"', locale)
-        app.ctxt.translations = \
+        translations = \
             Translations.load(BUILTIN_LOCALES_DIR, locale, 'messages').merge(
                 Translations.load(app.locales_dir, locale, 'messages')
             )
-        map(app.ctxt.translations.files, watch_file)
+        for filename in translations.files:
+            watch_file(filename)
     else:
         try:
             locale = app.config.get('locale')
@@ -92,9 +93,10 @@ def l10n_filter(request, response, chain):
                 locale = Locale.default('LC_ALL')
         except UnknownLocaleError:
             locale = Locale('en')
-        app.ctxt.translations = NULL_TRANSLATIONS
+        translations = NULL_TRANSLATIONS
 
     app.ctxt.locale = locale
+    app.ctxt.translations = translations
 
     try:
         return chain.next()(request, response, chain)

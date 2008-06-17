@@ -28,7 +28,7 @@ from webob import Request, Response
 
 from webapp.errors import error_filter
 from webapp.http import abort, caching_filter
-from webapp.i18n import l10n_filter
+from webapp.i18n import gettext, l10n_filter
 from webapp.forms import form_filter
 from webapp.routing import Routing, redirect_to
 from webapp.server import watch_file
@@ -135,10 +135,7 @@ class Application(object):
             template_loaded = None
             if self.locales_dir:
                 def template_loaded(tmpl):
-                    translator = Translator(lambda *args, **kwargs:
-                        self.ctxt.translations.ugettext(*args, **kwargs)
-                    )
-                    tmpl.filters.insert(0, translator)
+                    tmpl.filters.insert(0, Translator(gettext))
 
             self._templates = TemplateLoader(path, auto_reload=True,
                                              variable_lookup='strict',

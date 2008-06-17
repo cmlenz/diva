@@ -4,10 +4,10 @@
       xmlns:py="http://genshi.edgewall.org/">
   <xi:include href="layout.html" />
   <head>
-    <title>Comment on “${link.title}”</title>
+    <title>${_('Comment on “%(title)s”', title=link.title)}</title>
   </head>
   <body class="comment">
-    <h1>Comment on “${link.title}”</h1>
+    <h1>${_('Comment on “%(title)s”', title=link.title)}</h1>
     <p py:if="comment">
       In reply to <strong>${comment.username}</strong> at ${comment.time}:
       <blockquote>${comment.content}</blockquote>

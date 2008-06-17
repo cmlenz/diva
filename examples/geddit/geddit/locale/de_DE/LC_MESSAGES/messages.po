@@ -1,0 +1,93 @@
+# German (Germany) translations for Geddit.
+# Copyright (C) 2008 ORGANIZATION
+# This file is distributed under the same license as the Geddit project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2008.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Geddit 1.0\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2008-06-17 16:00+0200\n"
+"PO-Revision-Date: 2008-06-17 16:42+0200\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: de_DE <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1)\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 1.0dev-r387\n"
+
+#: geddit/templates/_comment.html:3 geddit/templates/comment.html:12
+msgid "at"
+msgstr ""
+
+#: geddit/templates/_form.html:5 geddit/templates/submit.html:14
+msgid "Your name:"
+msgstr "Dein Name:"
+
+#: geddit/templates/_form.html:11
+msgid "Comment:"
+msgstr "Kommentar:"
+
+#: geddit/templates/_form.html:15
+msgid "You can use HTML tags here for formatting."
+msgstr "Du kannst hier HTML Tags zur Formatierung verwenden."
+
+#: geddit/templates/_form.html:20 geddit/templates/submit.html:34
+msgid "Submit"
+msgstr "Senden"
+
+#: geddit/templates/_form.html:21 geddit/templates/submit.html:35
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: geddit/templates/comment.html:7 geddit/templates/comment.html:10
+#, python-format
+msgid "Comment on “%(title)s”"
+msgstr "Kommentar zu “%(title)s” schreiben"
+
+#: geddit/templates/comment.html:11
+msgid "In reply to"
+msgstr ""
+
+#: geddit/templates/index.html:7 geddit/templates/index.html:12
+msgid "News"
+msgstr "Neues"
+
+#: geddit/templates/index.html:8 geddit/templates/layout.html:7
+msgid "Geddit"
+msgstr ""
+
+#: geddit/templates/index.html:17 geddit/templates/info.html:53
+#, python-format
+msgid "posted by %(user)s at %(time)s"
+msgstr "eingereicht von %(user)s am %(time)s"
+
+#: geddit/templates/index.html:21
+#, python-format
+msgid "%(num)s comment"
+msgid_plural "%(num)s comments"
+msgstr[0] "%(num)s Kommentar"
+msgstr[1] "%(num)s Kommentare"
+
+#: geddit/templates/index.html:28 geddit/templates/submit.html:7
+#: geddit/templates/submit.html:10
+msgid "Submit new link"
+msgstr "Neuen Link einreichen"
+
+#: geddit/templates/info.html:62
+msgid "Add comment"
+msgstr "Kommentieren"
+
+#: geddit/templates/layout.html:26
+msgid "© 2007-2008 Christopher Lenz"
+msgstr ""
+
+#: geddit/templates/submit.html:20
+msgid "Link URL:"
+msgstr "Link URL:"
+
+#: geddit/templates/submit.html:26
+msgid "Title:"
+msgstr "Titel:"
+

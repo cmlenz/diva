@@ -50,7 +50,9 @@
   <body class="info">
     <h1>${link.title}</h1>
     <a href="${link.url}">${link.url}</a><br />
-    posted by ${link.username} at ${link.time}<br />
+    ${_('posted by %(user)s at %(time)s', user=link.username,
+        time=format.datetime(link.time, 'medium'))}
+    <br />
 
     <ul py:if="link.comments" class="comments">
       <xi:include href="_comment.html"

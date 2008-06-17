@@ -1,5 +1,7 @@
 #!/usr/bin/env python
 
+import os
+
 from couchdb import Database
 from webapp.core import Application
 
@@ -18,5 +20,6 @@ if __name__ == '__main__':
     from webapp.server import serve
     serve(Geddit(
         couchdb_uri = 'http://localhost:5984/geddit/',
+        locales_dir = os.path.join(os.path.dirname(__file__), 'locale'),
         debug = 'true'
     ))
