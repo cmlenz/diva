@@ -3,7 +3,7 @@
 import os
 
 from couchdb import Database
-from webapp.core import Application
+from diva.core import Application
 
 
 class Geddit(Application):
@@ -17,7 +17,7 @@ class Geddit(Application):
 
 
 if __name__ == '__main__':
-    from webapp.server import serve
+    from diva.server import serve
     serve(Geddit(
         couchdb_uri = 'http://localhost:5984/geddit/',
         locale_dir = os.path.join(os.path.dirname(__file__), 'locale'),

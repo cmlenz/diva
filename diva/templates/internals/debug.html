@@ -1,0 +1,145 @@
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:py="http://genshi.edgewall.org/"
+      xmlns:xi="http://www.w3.org/2001/XInclude">
+  <xi:include href="../layout.html" />
+  <head>
+    <title py:choose="exception">
+      <py:when>${exc_type}: ${exc_value}</py:when>
+      <py:otherwise>Debugger</py:otherwise>
+    </title>
+
+    <style type="text/css">
+      div.vars { margin: 1em 0 0 1em; }
+      div.vars h3 { margin-bottom: 0; }
+      div.vars dl { color: #666; font-size: 90%; margin-top: 0; padding: 0 5px 5px; }
+      div.vars dl dl { font-size: 100%; padding: 0; }
+      div.vars ol, div.vars ul, div.vars dl { margin: 0; }
+      div.vars dt { color: #666; margin: .3em 0; padding-left: 20px; }
+      div.vars dt.highlight { background: #f4f4f4; }
+      div.vars dt.highlight span.name { color: #000; font-weight: bold; }
+      div.vars dt :link, div.vars dt :visited { border: none; color: #333; text-decoration: none; }
+      div.vars dt .toggle { margin-left: -20px; }
+      div.vars dt strong { background: #e9e9e9; }
+      div.vars dd { margin-left: 2em; padding: 0; }
+      div.vars q { color: #666; font-family: monospace; }
+      div.vars blockquote { background: #fff; border: 1px solid #d7d7d7; font-family: monospace; margin: 0 0 0 1em; padding: .3em; }
+      div.vars p.empty { color: #999; margin: 0; padding-left: 20px; }
+      div.vars span.name { color: #333; }
+      div.vars span.type, #content.debug span.size { color: #999; }
+      div.vars span.type { font-family: monospace; font-weight: normal; }
+      div.vars span.value { color: #999; }
+
+      .toggle { background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAsAAAALCAMAAACecocUAAAABGdBTUEAANbY1E9YMgAAABl0RVh0U29mdHdhcmUAQWRvYmUgSW1hZ2VSZWFkeXHJZTwAAAAYUExURXNzc5aWlvj4+NDQ0IWFha6urubm5v///wTD5k8AAAAIdFJOU/////////8A3oO9WQAAADRJREFUeNpiYGdmhwEGdkZGNjibgYGFlQnOBvKYmeBsCA/GZmBgxCKOUI8wB9l8hL0AAQYAg7oCBJiyXXMAAAAASUVORK5CYII=) no-repeat; padding-left: 20px; }
+      .expanded { background-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAsAAAALCAMAAACecocUAAAABGdBTUEAANbY1E9YMgAAABl0RVh0U29mdHdhcmUAQWRvYmUgSW1hZ2VSZWFkeXHJZTwAAAAYUExURXNzc5aWlvj4+NDQ0IWFha6urubm5v///wTD5k8AAAAIdFJOU/////////8A3oO9WQAAAD1JREFUeNpEyUkSADAIAkEUE/7/46jZOHUx0B9o2DNCz4JmNGOmNdpDZa8Q3hbT1HaGutsZqGs3fz5bAgwAcooCBMDS/94AAAAASUVORK5CYII=); }
+
+      #dependencies h3 { margin-bottom: .5em; }
+      #dependencies h3 :link, #dependencies h3 :visited { color: inherit; text-decoration: inherit; }
+      #dependencies div { padding-left: 20px; }
+      #dependencies table { border: 1px solid #eee; border-collapse: collapse; font-size: 90%; margin: 0; width: auto; }
+      #dependencies thead th { background: #eee; color: #666; padding: .1em .5em; }
+      #dependencies tbody th, #dependencies tbody td { border-bottom: 1px solid #eee; padding: .1em .5em; }
+      #dependencies th { text-align: left; }
+      #dependencies td { color: #666; padding: .1em; }
+      #dependencies td code { color: #999; font-size: 85%; line-height: 1em; }
+    </style>
+
+    <script type="text/javascript" src="${path_to.debug_media('jquery.js')}"></script>
+    <script type="text/javascript">/*<![CDATA[*/
+      $.fn.initTree = function(url, callback) {
+        return this.each(function() {
+          $("a.toggle", this).each(function() {
+            $(this).click(function() {
+              $(this).toggleClass("expanded");
+              var detail = $(this).parents("dt:first").next().toggle();
+              if (detail.children().length == 0) {
+                var fullUrl = url + $(this).parents("dt:first").get(0).id;
+                $.get(fullUrl, {token: "$token"}, function(response) {
+                  detail.html(response).initTree(url, callback);
+                  if (callback) callback(detail);
+                });
+              }
+              return false;
+            });
+            $(this).parents("dt:first").next().hide();
+          });
+        });
+      }
+      $(document).ready(function() {
+        $("#dependencies div").hide();
+        $("#dependencies h3 a").click(function() {
+          $("#dependencies div").toggle();
+          return false;
+        });
+        $("div.vars").initTree("${path_to('debug')}");
+      });
+    /*]]>*/</script>
+
+    <style py:if="exception" type="text/css">
+      #traceback { margin: 2em 0 0; }
+      #traceback h3 { margin: 0; }
+      #traceback h4 { font-size: 90%; margin: .5em 0 0; }
+      #traceback ul { list-style: none; margin: .5em 0; padding: 0; }
+      #traceback ul li { margin: .5em 0; }
+      #traceback ul li div { margin-left: 20px; }
+      #traceback :link var, #traceback :visited var { color: #000; font: normal bold 115% monospace; }
+      #traceback :link, #traceback :visited { color: #666; text-decoration: none; }
+      #traceback :link:active, #traceback :link:focus,
+      #traceback :visited:active, #traceback :visited:focus { outline: none; }
+      #traceback ol { background: #f9f9f9; color: #ccc; font-size: 85%; line-height: 1; margin: .5em 2em; padding: 5px; }
+      #traceback ol li { margin: 0; white-space: pre; }
+      #traceback ol li code { font-size: 120%; color: #333; }
+      #traceback ol li.current { background: #d7d7d7; color: #c66; font-weight: bold; }
+      #traceback ol li.current code { color: #900; }
+    </style>
+    <script py:if="exception" type="text/javascript">/*<![CDATA[*/
+      $(document).ready(function() {
+        $("#traceback a").click(function() {
+          $("span.file", this).toggleClass("expanded");
+          $("div", this.parentNode).slideToggle("fast");
+          return false;
+        });
+        return false;
+      });
+    /*]]>*/</script>
+
+    <style py:if="context" type="text/css">
+      #context { margin: 2em 0 0; }
+    </style>
+
+  </head>
+  <body class="diva.debug">
+    <h2 py:choose="exception">
+      <py:when>${exc_type}: ${exc_value}</py:when>
+      <py:otherwise>Debugger</py:otherwise>
+    </h2>
+
+    <div py:if="exception and frames" id="traceback">
+      <h3>Python Traceback</h3>
+      <xi:include href="debug_tb.html" />
+    </div>
+
+    <div py:if="exception and template" id="traceback">
+      <h3>Template</h3>
+      <div py:if="template.filename and template.lineno"
+           py:with="before, line, after = get_source_lines(template.filename,
+                                                           template.lineno)">
+        <ol start="${template.lineno - len(before)}">
+          <li py:for="line in before"><code>${line or u'\xa0'}</code></li>
+          <li class="current"><code>${line or u'\xa0'}</code></li>
+          <li py:for="line in after"><code>${line or u'\xa0'}</code></li>
+        </ol>
+      </div>
+    </div>
+
+    <div py:if="context" class="vars" id="context">
+      <h3>Template Context</h3>
+      <xi:include href="debug_node.html" py:with="node=context" />
+    </div>
+
+    <div id="dependencies">
+      <h3><a class="toggle" href="#">System Information</a></h3>
+      <div><xi:include href="sysinfo.html" /></div>
+    </div>
+
+  </body>
+</html>

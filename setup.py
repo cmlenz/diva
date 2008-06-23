@@ -10,16 +10,16 @@
 from setuptools import setup, find_packages
 
 setup(
-    name = 'Webapp',
+    name = 'Diva',
     version = '0.1',
     packages = find_packages(exclude=['*.tests']),
     include_package_data = True,
-    test_suite = 'webapp.tests.suite',
+    test_suite = 'diva.tests.suite',
     author = 'Christopher Lenz',
     author_email = 'cmlenz@gmx.de',
     license = 'BSD',
-    url = 'http://dev.cmlenz.net/webapp/',
-    download_url = 'http://dev.cmlenz.net/webapp/wiki/Download',
+    url = 'http://dev.cmlenz.net/diva/',
+    download_url = 'http://dev.cmlenz.net/diva/wiki/Download',
     zip_safe = False,
 
     install_requires = [
@@ -31,11 +31,11 @@ setup(
 
     entry_points = """
     [paste.app_factory]
-    main = webapp.core:Application.create
+    main = diva.core:Application.create
     """,
 
     message_extractors = {
-        'webapp': [
+        'diva': [
             ('**.py', 'python', None),
             ('**/templates/**.html', 'genshi', None),
             ('**/templates/**.txt', 'genshi', {

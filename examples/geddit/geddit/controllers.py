@@ -1,12 +1,12 @@
 from datetime import datetime
 import operator
 
+from diva import app
+from diva.http import abort
+from diva.routing import redirect_to
+from diva.templating import output, render
 from genshi.input import HTML
 from genshi.filters import HTMLSanitizer
-from webapp import app
-from webapp.http import abort
-from webapp.routing import redirect_to
-from webapp.templating import output, render
 
 from geddit.forms import LinkForm, CommentForm
 from geddit.models import Link

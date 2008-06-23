@@ -11,7 +11,7 @@ setup(
     zip_safe = False,
 
     setup_requires = ['Babel'],
-    install_requires = ['CouchDB', 'Webapp'],
+    install_requires = ['CouchDB', 'Diva'],
 
     message_extractors = {
         'geddit': [

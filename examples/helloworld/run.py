@@ -1,9 +1,9 @@
 import os
 
-from webapp.core import Application
-from webapp.routing import path_to
-from webapp.templating import output, render
-from webapp.ui import add_stylesheet
+from diva.core import Application
+from diva.routing import path_to
+from diva.templating import output, render
+from diva.ui import add_stylesheet
 
 @output('index.html')
 def index(request, response):
@@ -11,7 +11,7 @@ def index(request, response):
     return render(message='Hello, world!')
 
 if __name__ == '__main__':
-    from webapp.server import serve
+    from diva.server import serve
 
     basedir = os.path.dirname(__file__)
     app = Application(
@@ -19,6 +19,6 @@ if __name__ == '__main__':
         debug = 'true'
     )
     app.routing.add('/', index)
-    app.routing.add('/media/{filename:.+}', 'webapp.static:directory',
+    app.routing.add('/media/{filename:.+}', 'diva.static:directory',
                     defaults={'path': os.path.join(basedir, 'static')})
     serve(app)

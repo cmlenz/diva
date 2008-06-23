@@ -1,4 +1,4 @@
-from webapp.forms import Form, TextValidator
+from diva.forms import Form, TextValidator
 
 
 class LinkForm(Form):
