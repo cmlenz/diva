@@ -19,7 +19,8 @@ except ImportError:
     import dummy_thread as thread
 import time
 try:
-    from wsgiref.simple_server import make_server, WSGIServer
+    from wsgiref.simple_server import make_server, WSGIRequestHandler, \
+                                      WSGIServer
 except ImportError:
     WSGIServer = None
 
@@ -33,8 +34,19 @@ RELOAD_INTERVAL = 2
 
 if WSGIServer:
 
-    class ThreadedWSGIServer(ThreadingMixIn, WSGIServer):
+    class DevServer(ThreadingMixIn, WSGIServer):
         pass
+
+    class DevRequestHandler(WSGIRequestHandler):
+        def address_string(self):
+            return self.client_address[:2][0]
+        def log_request(self, code='-', size='-'):
+            log.info('Handled request "%s" from %s -> %s',
+                     self.requestline, self.address_string(), code)
+        def log_error(self, format, *args):
+            log.error(format, *args)
+        def log_message(self, format, *args):
+            log.info(format, *args)
 
 
 def serve(app, host='127.0.0.1', port=8080, auto_reload=True,
@@ -71,12 +83,16 @@ def serve(app, host='127.0.0.1', port=8080, auto_reload=True,
     if args:
         parser.error('incorrect number of arguments')
 
-    logging.basicConfig(level=options.log_level)
+    logging.basicConfig(
+        format = '[%(levelname)s] %(name)s: %(message)s',
+        level = options.log_level
+    )
 
     def _serve():
         log.info('Serving %r on %s:%s', app, options.host, options.port)
         server = make_server(options.host, options.port, app,
-                             server_class=ThreadedWSGIServer)
+                             server_class=DevServer,
+                             handler_class=DevRequestHandler)
         try:
             server.serve_forever()
         except KeyboardInterrupt:
