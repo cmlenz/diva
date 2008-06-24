@@ -8,6 +8,9 @@
 
 import os
 
+__all__ = ['import_string', 'parse_bool', 'truncate']
+__docformat__ = 'restructuredtext en'
+
 try:
     from functools import partial
 except:
@@ -76,6 +79,30 @@ def import_string(string):
     else:
         module, attrname = string.split(':', 1)
     return getattr(__import__(module, {}, {}, [attrname]), attrname)
+
+def parse_bool(value):
+    """Convert a value that is likely a string to a boolean.
+    
+    If the value is a string, this function returns `True` if the text is any
+    of "enabled", "on", "true", or "yes" (case is ignored):
+    
+    >>> parse_bool('Yes')
+    True
+    >>> parse_bool('disabled')
+    False
+    
+    >>> parse_bool(True)
+    True
+    >>> parse_bool(0)
+    False
+    
+    :param value: the value to convert to a boolean
+    :return: the boolean result of the conversion
+    :rtype: ``bool``
+    """
+    if isinstance(value, basestring):
+        value = value.lower() in ('enabled', 'on', 'true', 'yes')
+    return bool(value)
 
 try:
     from os.path import relpath

@@ -16,7 +16,7 @@ if __name__ == '__main__':
     basedir = os.path.dirname(__file__)
     app = Application(
         templates_dir = os.path.join(basedir, 'templates'),
-        debug = 'true'
+        debug = True
     )
     app.routing.add('/', index)
     app.routing.add('/media/{filename:.+}', 'diva.static:directory',

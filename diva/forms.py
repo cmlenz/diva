@@ -80,6 +80,7 @@ from types import FunctionType
 from diva import app
 from diva.http import abort
 from diva.i18n import gettext, ngettext
+from diva.utils import parse_bool
 from genshi.builder import tag
 from genshi.core import Stream
 from genshi.filters import HTMLFormFiller, Transformer
@@ -563,7 +564,7 @@ class Form(object):
 
 
 def form_filter(request, response, chain):
-    protect = app.config.get('csrf_protect', True)
+    protect = parse_bool(app.config.get('csrf_protection', True))
     if protect:
         if 'form_token' in request.cookies:
             expected = request.cookies['form_token']

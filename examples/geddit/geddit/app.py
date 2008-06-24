@@ -17,9 +17,9 @@ class Geddit(Application):
 
 
 if __name__ == '__main__':
-    from diva.server import serve
-    serve(Geddit(
+    from diva.server import main
+    main(Geddit(
         couchdb_uri = 'http://localhost:5984/geddit/',
         locale_dir = os.path.join(os.path.dirname(__file__), 'locale'),
-        debug = 'true'
+        debug = True
     ))

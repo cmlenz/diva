@@ -17,6 +17,7 @@ from diva.http import abort
 from diva.i18n import gettext
 from diva.mail import send_mail, smtp_available
 from diva.templating import output, render, serialize
+from diva.utils import parse_bool
 from genshi.core import Stream
 from genshi.template import TemplateNotFound
 from webob.exc import HTTPException
@@ -40,7 +41,7 @@ def error(request, response, exc_info):
         return render(error=exc_info[1])
 
 def error_filter(request, response, chain):
-    debug_enabled = app.config.get('debug', '').lower() == 'true'
+    debug_enabled = parse_bool(app.config.get('debug'))
     try:
         try:
             retval = chain.next()(request, response, chain)

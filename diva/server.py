@@ -49,8 +49,8 @@ if WSGIServer:
             log.info(format, *args)
 
 
-def serve(app, host='127.0.0.1', port=8080, auto_reload=True,
-          log_level=logging.INFO):
+def main(app, host='127.0.0.1', port=8080, auto_reload=True,
+         log_level=logging.INFO):
     """Command-line entry point for running an application on a standalone
     development server.
     
@@ -83,22 +83,35 @@ def serve(app, host='127.0.0.1', port=8080, auto_reload=True,
     if args:
         parser.error('incorrect number of arguments')
 
+    serve(app, host=options.host, port=options.port,
+          auto_reload=options.auto_reload, log_level=options.log_level)
+
+def serve(app, host='127.0.0.1', port=8080, auto_reload=False,
+          log_level=logging.INFO):
+    """Run an application on the standalone development server.
+    
+    :param app: the application object to run
+    :param host: the host name or IP address to listen to
+    :param port: the port to bind to
+    :param auto_reload: whether the server should be automatically restarted
+                        when a source file is modified
+    :param log_level: the log level
+    """
     logging.basicConfig(
         format = '[%(levelname)s] %(name)s: %(message)s',
-        level = options.log_level
+        level = log_level
     )
 
     def _serve():
-        log.info('Serving %r on %s:%s', app, options.host, options.port)
-        server = make_server(options.host, options.port, app,
-                             server_class=DevServer,
+        log.info('Serving %r on %s:%s', app, host, port)
+        server = make_server(host, port, app, server_class=DevServer,
                              handler_class=DevRequestHandler)
         try:
             server.serve_forever()
         except KeyboardInterrupt:
-            pass
+            log.info('Server stopped by keyboard interrupt.')
 
-    if options.auto_reload:
+    if auto_reload:
         _start_with_reloader(_serve)
     else:
         _serve()
