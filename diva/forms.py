@@ -73,9 +73,11 @@ True
 from cgi import parse_header
 import logging
 from md5 import md5
+import os
 from random import random
 import re
 from types import FunctionType
+from unicodedata import normalize
 
 from diva import app
 from diva.http import abort
@@ -425,6 +427,53 @@ class BoolValidator(Validator):
         return bool(string)
 
 
+class FileUpload(object):
+    """Representation of a file uploaded through an HTML form."""
+
+    def __init__(self, name, fileobj, size):
+        self.name = name
+        self.fileobj = fileobj
+        self.size = size
+
+    def __repr__(self):
+        return '<%s %r>' % (type(self).__name__, self.name)
+
+
+class FileValidator(Validator):
+    """Validator for file uploads."""
+
+    def __init__(self, required=False, max_size=None):
+        self.required = required
+        self.max_size = max_size
+
+    def __call__(self, value):
+        # Normalize and sanitize the filename
+        filename = getattr(value, 'filename', u'')
+        filename = normalize('NFC', filename)
+        filename = filename.replace('\\', '/').replace(':', '/')
+        filename = os.path.basename(filename)
+        if not filename:
+            if self.required:
+                raise ValidationError(gettext('No file uploaded'))
+            return None
+
+        fileobj = value.file
+
+        # Validate file size
+        if hasattr(fileobj, 'fileno'):
+            size = os.fstat(fileobj.fileno())[6]
+        else:
+            fileobj.seek(0, 2) # seek to end of file
+            size = fileobj.tell()
+            fileobj.seek(0)
+        if self.max_size is not None and size > self.max_size:
+            raise ValidationError(
+                gettext(gettext('The uploaded file is too large.'))
+            )
+
+        return FileUpload(filename, fileobj, size)
+
+
 class FormMeta(type):
     """Meta class for forms."""
 
@@ -556,8 +605,8 @@ class Form(object):
             for f in self._validators:
                 f(self, data)
         except ValidationError, e:
-            log.debug('Validation failed: %r', errors)
             errors = e.unpack()
+            log.debug('Validation failed: %r', errors)
         self.data.update(data)
         self.errors = errors
         return not errors
