@@ -159,10 +159,18 @@ def serialize(stream):
     return output
 
 def template_filter(request, response, chain):
+    """Request filter that serializes a Genshi template output stream."""
     return serialize(chain.next()(request, response, chain))
 
 @output()
 def view(request, response, template):
+    """Generic request handler that renders a template with only the default
+    data.
+    
+    :param request: the request object
+    :param response: the response object
+    :param template: the file name of the template
+    """
     try:
         return render(template)
     except TemplateNotFound:

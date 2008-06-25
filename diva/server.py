@@ -168,8 +168,7 @@ def _restart_with_reloader():
 
         # This call reinvokes ourself and goes into the other branch of main as
         # a new process.
-        exit_code = os.spawnve(os.P_WAIT, sys.executable,
-                               args, new_environ)
+        exit_code = os.spawnve(os.P_WAIT, sys.executable, args, new_environ)
         if exit_code != 3:
             return exit_code
 
