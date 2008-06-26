@@ -47,7 +47,7 @@ def error_filter(request, response, chain):
             retval = chain.next()(request, response, chain)
             if debug_enabled and 'debug' in request.GET:
                 from diva.debugging import debug
-                return serialize(Stream(list(debug(request, response))))
+                return serialize(debug(request, response))
             return retval
 
         except Exception, e:

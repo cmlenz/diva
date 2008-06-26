@@ -238,6 +238,8 @@ class ObjectNode(object):
     def __init__(self, root, name, value, path):
         self.root = root
         self.name = name
+        if type(value) is str:
+            value = value.decode('utf-8', 'replace')
         self.value = value
         self.path = path
         self.highlight = False
