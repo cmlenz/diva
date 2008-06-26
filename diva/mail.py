@@ -19,15 +19,13 @@ from time import time
 
 from diva import app
 
-__all__ = ['send_mail', 'smtp_available']
+__all__ = ['send_mail', 'smtp_configured']
 __docformat__ = 'restructuredtext en'
 
 log = logging.getLogger('diva.mail')
 
 
-# Cache the hostname, but do it lazily: socket.getfqdn() can take a couple of
-# seconds, which slows down the restart of the server.
-class CachedDnsName(object):
+class CachedDNSName(object):
 
     def __str__(self):
         if not hasattr(self, '_fqdn'):
@@ -35,7 +33,7 @@ class CachedDnsName(object):
         return self._fqdn
 
 
-DNS_NAME = CachedDnsName()
+DNS_NAME = CachedDNSName()
 
 def send_mail(subject, body, from_address, to_addresses=None):
     """Send an email with the specified `subject` and `body` to a set of
@@ -83,7 +81,9 @@ def send_mail(subject, body, from_address, to_addresses=None):
     message['From'] = from_address
     message['To'] = to_addresses
     message['Date'] = formatdate()
-    message['Message-ID'] = '<%d.%s@%s>' % (time(), str(getrandbits(64)), DNS_NAME)
+    message['Message-ID'] = '<%d.%s@%s>' % (
+        time(), str(getrandbits(64)), DNS_NAME
+    )
 
     hostname = app.config.get('smtp_server')
     assert hostname, 'SMTP server name not configured'
@@ -97,5 +97,5 @@ def send_mail(subject, body, from_address, to_addresses=None):
     server.sendmail(from_address, to_addresses, message.as_string())
     server.quit()
 
-def smtp_available():
+def smtp_configured():
     return 'smtp_server' in app.config

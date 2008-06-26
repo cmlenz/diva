@@ -335,10 +335,10 @@ def redirect_to(target, *args, **kwargs):
     :param target: the target to redirect to, which can be either an absolute
                    or a server relative URL, the name of a route, or the
                    function that handles a route
-    :param *args: only for routing-based targets, additional positional
-                  arguments are added to the target URL as path segments
-    :param *kwargs: any keyword arguments are added to the target URL as
-                    query string parameters
+    :param args: only for routing-based targets, additional positional
+                 arguments are added to the target URL as path segments
+    :param kwargs: any keyword arguments are added to the target URL as
+                   query string parameters
     """
     args_processed = False
     if isinstance(target, basestring):

@@ -15,7 +15,7 @@ import traceback
 from diva import app
 from diva.http import abort
 from diva.i18n import gettext
-from diva.mail import send_mail, smtp_available
+from diva.mail import send_mail, smtp_configured
 from diva.templating import output, render, serialize
 from diva.utils import parse_bool
 from genshi.core import Stream
@@ -81,7 +81,7 @@ def error_filter(request, response, chain):
 
 def _send_error_mail(exc_info, environ):
     from_address = app.config.get('error_email_from')
-    if not from_address or not smtp_available():
+    if not from_address or not smtp_configured():
         log.warn('"error_email_from" or SMTP not configured, not sending '
                  'error mail')
         return
