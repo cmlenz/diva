@@ -87,8 +87,9 @@ from genshi.builder import tag
 from genshi.core import Stream
 from genshi.filters import HTMLFormFiller, Transformer
 
-__all__ = ['Form', 'BoolValidator', 'DictValidator', 'IntValidator',
-           'ListValidator', 'TextValidator', 'decode', 'encode']
+__all__ = ['Form', 'BoolValidator', 'DictValidator', 'FileValidator', 
+           'IntValidator', 'ListValidator', 'TextValidator', 'decode',
+           'encode']
 __docformat__ = 'restructuredtext en'
 
 log = logging.getLogger('diva.forms')
