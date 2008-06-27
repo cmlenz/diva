@@ -31,6 +31,9 @@ setup(
     entry_points = """
     [paste.app_factory]
     main = diva.core:Application.create
+
+    [pygments.lexers]
+    routingcfg = diva.ext.pygmentsplugin:RoutingConfLexer
     """,
 
     message_extractors = {

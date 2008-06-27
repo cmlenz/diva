@@ -239,7 +239,7 @@ class Routing(object):
 
     _ROUTE_RE = re.compile(r'(?:(?P<name>\w+):\s+)?(?P<path>/\S*)?'
                            r'(?:\s*->\s*(?P<target>[\w.:]+)$)?')
-    _DEFAULT_RE = re.compile(r'\s+(?P<name>\w+)?\s+=\s*(?P<value>.*)\s*$')
+    _DEFAULT_RE = re.compile(r'\s+(?P<name>\w+)\s+=\s*(?P<value>.*)\s*$')
     def _parse(self, fileobj, match_route=_ROUTE_RE.match,
                match_default=_DEFAULT_RE.match):
         route = None
