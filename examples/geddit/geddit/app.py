@@ -12,8 +12,6 @@ class Geddit(Application):
     def __init__(self, db_uri=None, **kwargs):
         basedir = os.path.dirname(__file__)
         Application.__init__(self,
-            routing=os.path.join(basedir, 'routing.cfg'),
-            templates_dir=os.path.join(basedir, 'templates'),
             locale_dir=os.path.join(basedir, 'locale'),
             **kwargs
         )

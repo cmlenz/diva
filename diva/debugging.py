@@ -33,7 +33,7 @@ log = logging.getLogger('diva.debugging')
 _cache = {}
 _cache_bytime = {}
 
-@output('internals/debug.html')
+@output('_internals/debug.html')
 def debug(request, response, exc_info=None, path=None, token=None):
     """Debugging request handler.
     
@@ -68,7 +68,7 @@ def debug(request, response, exc_info=None, path=None, token=None):
             if not data:
                 abort(404)
             node = data.lookup(path)
-            return render('internals/debug_node.html', node=node,
+            return render('_internals/debug_node.html', node=node,
                           drillable=True)
 
         # This is a user XHR, so the best thing we can do here is render a

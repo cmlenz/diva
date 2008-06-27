@@ -15,7 +15,7 @@ if __name__ == '__main__':
 
     basedir = os.path.dirname(__file__)
     main(Application(
-        templates_dir = os.path.join(basedir, 'templates'),
+        template_dirs = [os.path.join(basedir, 'templates')],
         debug = True,
         routing = Routing() \
             .add('/', index) \

@@ -41,8 +41,8 @@ class Routing(object):
     ...                .add('/movies/{id:\d+}/edit', edit, name='edit_movie') \
     ...                .add('/media/{path:.+}', name='media')
     
-    Note how the `add()` method returns the `Routing` object itself to allow
-    this style of adding multiple routes.
+    Note how the ``add()`` method returns the `Routing` object itself to allow
+    chaining the addition of multiple routes.
     
     >>> func, params = map.match('/')
     >>> func(**params)

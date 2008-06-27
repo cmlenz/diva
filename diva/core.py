@@ -52,12 +52,12 @@ class Application(object):
     ctxt = local() #: Thread-local context data
     package = None
 
-    def __init__(self, routing=None, templates_dir=None, locale_dir=None,
+    def __init__(self, routing=None, template_dirs=None, locale_dir=None,
                  **kwargs):
         """Initialize the application.
 
         :param routing: the path to an extra routing configuration file
-        :param templates_dir: the path to the application templates directory
+        :param template_dirs: the template search path for the application
         :param locale_dir: the path to the application localizations
 
         Additional keyword arguments are merged into the configuration
@@ -67,7 +67,7 @@ class Application(object):
         self.config = kwargs
         self.routing_cfg = routing
         self.locale_dir = locale_dir
-        self.templates_dir = templates_dir
+        self.template_dirs = template_dirs
         self._mime_types = self._routing = None
         self._templates = None
         log.debug('Started application %r', self)
@@ -92,11 +92,12 @@ class Application(object):
         """
         if self._mime_types is None:
             filenames = filter(None, [
-                builtin_resource('config/mime.types'),
+                builtin_resource('conf/mime.types'),
                 self.config.get('mime_types')
             ])
-            map(watch_file, filenames)
             self._mime_types = MimeTypes(filenames)
+            for filename in filenames:
+                watch_file(filename)
         return self._mime_types
 
     @property
@@ -107,8 +108,8 @@ class Application(object):
         """
         if self._routing is None:
             if self.package and not self.routing_cfg:
-                self.routing_cfg = resource_filename(self.package, 'config',
-                                                     'routing.cfg')
+                self.routing_cfg = resource_filename(self.package,
+                                                     'conf/routing.cfg')
             if self.routing_cfg:
                 if not isinstance(self.routing_cfg, Routing):
                     self._routing = Routing.load(self.routing_cfg)
@@ -116,7 +117,7 @@ class Application(object):
                     self._routing = self.routing_cfg
             else:
                 self._routing = Routing()
-            self._routing.mount(builtin_resource('config/routing.cfg'),
+            self._routing.mount(builtin_resource('conf/routing.cfg'),
                                 prefix='')
         return self._routing
 
@@ -127,11 +128,11 @@ class Application(object):
         :type: `TemplateLoader`
         """
         if self._templates is None:
-            if self.package and not self.templates_dir:
-                self.templates_dir = resource_filename(self.package,
-                                                       'templates')
-            path = filter(None, [
-                self.templates_dir,
+            if self.package and not self.template_dirs:
+                self.template_dirs = [
+                    resource_filename(self.package, 'templates')
+                ]
+            path = filter(None, self.template_dirs + [
                 builtin_resource('templates')
             ])
 
