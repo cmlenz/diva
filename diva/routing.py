@@ -27,7 +27,7 @@ log = logging.getLogger('diva.routing')
 
 
 class Routing(object):
-    """URL routing and generation.
+    r"""URL routing and generation.
     
     >>> def start():
     ...     print 'Start'
@@ -36,11 +36,13 @@ class Routing(object):
     >>> def edit(id):
     ...     print 'Editor for %d' % id
     
-    >>> map = Routing()
-    >>> map.add('/', start, name='start')
-    >>> map.add('/movies/{id:\d+}', detail, name='view_movie')
-    >>> map.add('/movies/{id:\d+}/edit', edit, name='edit_movie')
-    >>> map.add('/media/{path:.+}', name='media')
+    >>> map = Routing().add('/', start, name='start') \
+    ...                .add('/movies/{id:\d+}', detail, name='view_movie') \
+    ...                .add('/movies/{id:\d+}/edit', edit, name='edit_movie') \
+    ...                .add('/media/{path:.+}', name='media')
+    
+    Note how the `add()` method returns the `Routing` object itself to allow
+    this style of adding multiple routes.
     
     >>> func, params = map.match('/')
     >>> func(**params)
@@ -125,6 +127,8 @@ class Routing(object):
             self.lookup.setdefault(target, idx)
         if name is not None:
             self.lookup.setdefault(name, idx)
+
+        return self
 
     def generate(self, target, *args, **kwargs):
         """Generate a URL for the given route.

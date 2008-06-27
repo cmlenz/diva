@@ -107,10 +107,13 @@ class Application(object):
         """
         if self._routing is None:
             if self.package and not self.routing_cfg:
-                self.routing_cfg = resource_filename(self.package,
+                self.routing_cfg = resource_filename(self.package, 'config',
                                                      'routing.cfg')
             if self.routing_cfg:
-                self._routing = Routing.load(self.routing_cfg)
+                if not isinstance(self.routing_cfg, Routing):
+                    self._routing = Routing.load(self.routing_cfg)
+                else:
+                    self._routing = self.routing_cfg
             else:
                 self._routing = Routing()
             self._routing.mount(builtin_resource('config/routing.cfg'),

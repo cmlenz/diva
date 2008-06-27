@@ -49,7 +49,7 @@ if WSGIServer:
             log.info(format, *args)
 
 
-def main(app, host='127.0.0.1', port=8080, auto_reload=True,
+def main(app, host='127.0.0.1', port=8080, auto_reload=False,
          log_level=logging.INFO):
     """Command-line entry point for running an application on a standalone
     development server.

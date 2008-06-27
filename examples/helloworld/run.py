@@ -1,7 +1,7 @@
 import os
 
 from diva.core import Application
-from diva.routing import path_to
+from diva.routing import path_to, Routing
 from diva.templating import output, render
 from diva.ui import add_stylesheet
 
@@ -11,14 +11,14 @@ def index(request, response):
     return render(message='Hello, world!')
 
 if __name__ == '__main__':
-    from diva.server import serve
+    from diva.server import main
 
     basedir = os.path.dirname(__file__)
-    app = Application(
+    main(Application(
         templates_dir = os.path.join(basedir, 'templates'),
-        debug = True
-    )
-    app.routing.add('/', index)
-    app.routing.add('/media/{filename:.+}', 'diva.static:directory',
-                    defaults={'path': os.path.join(basedir, 'static')})
-    serve(app)
+        debug = True,
+        routing = Routing() \
+            .add('/', index) \
+            .add('/media/{filename:.+}', 'diva.static:directory', name='media',
+                 defaults={'path': os.path.join(basedir, 'static')})
+    ))
