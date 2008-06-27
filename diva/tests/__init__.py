@@ -10,7 +10,6 @@ import unittest
 
 def suite():
     from diva.tests import core, forms, http, routing, templating, utils
-    from diva.ui import tests as ui
 
     suite = unittest.TestSuite()
     suite.addTest(core.suite())
@@ -18,7 +17,6 @@ def suite():
     suite.addTest(http.suite())
     suite.addTest(routing.suite())
     suite.addTest(templating.suite())
-    suite.addTest(ui.suite())
     suite.addTest(utils.suite())
 
     return suite

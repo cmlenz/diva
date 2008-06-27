@@ -2,13 +2,16 @@
       xmlns:xi="http://www.w3.org/2001/XInclude"
       xmlns:py="http://genshi.edgewall.org/" py:strip="">
 
-  <head py:match="head" py:attrs="select('@*')">
-    ${select('*')}
-  </head>
+  <py:match path="head" once="true">
+    <head py:attrs="select('@*')">
+      ${select('*')}
+    </head>
+  </py:match>
 
-  <body py:match="body" py:attrs="select('@*')">
-    <xi:include href="ui/flash.html" />
-    ${select('*|text()')}
-  </body>
+  <py:match path="head" once="true" buffer="false">
+    <body py:attrs="select('@*')">
+      ${select('*|text()')}
+    </body>
+  </py:match>
 
 </html>

@@ -304,6 +304,7 @@ class PathBuilder(object):
 
 path_to = PathBuilder()
 
+
 def abs_url(path):
     """Turns a relative into an absolute URL, taking the URL scheme and the
     host name used for the request into account.
@@ -313,6 +314,7 @@ def abs_url(path):
     :rtype: ``basestring``
     """
     return app.ctxt.request.relative_url(path)
+
 
 def redirect_to(target, *args, **kwargs):
     """Send a redirect to the specified target URL.
@@ -364,13 +366,28 @@ def redirect_to(target, *args, **kwargs):
     log.debug('Redirect to %r', target)
     abort(301, headers=[('Location', str(target))]) # FIXME: WebOb #251
 
+
 def redirect(request, response, target):
-    """Request handler that redirects to a specific URL."""
+    """Request handler that redirects to a specific URL.
+    
+    :param request: the ``Request`` object
+    :param response: the ``Response`` object
+    :param target: the target to redirect to, same as the ``target`` parameter
+                   of the `redirect_to` function.
+    """
     redirect_to(target)
+
 
 def delegate(request, response, application):
     """Request handler that can delegate request handling to a given WSGI
     application.
+    
+    :param request: the ``Request`` object
+    :param response: the ``Response`` object
+    :param application: a callable object or a string of the form
+                        ``package.module:attrname`` that defines where to
+                        import the application from
     """
-    application = import_string(application)
+    if isinstance(application, basestring):
+        application = import_string(application)
     return request.call_application(application)

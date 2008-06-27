@@ -22,6 +22,7 @@ except ImportError:
     resource_filename = None
 from threading import local
 
+from diva.chrome import chrome_filter
 from diva.errors import error_filter
 from diva.http import abort, caching_filter
 from diva.i18n import gettext, l10n_filter
@@ -29,7 +30,6 @@ from diva.forms import form_filter
 from diva.routing import Routing, redirect_to
 from diva.server import watch_file
 from diva.templating import template_filter
-from diva.ui.chrome import chrome_filter
 from diva.utils import builtin_resource, get_decorated_function, \
                        import_string
 from genshi.filters.i18n import Translator

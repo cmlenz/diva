@@ -18,14 +18,13 @@ setup(
     author = 'Christopher Lenz',
     author_email = 'cmlenz@gmx.de',
     license = 'BSD',
-    url = 'http://dev.cmlenz.net/diva/',
-    download_url = 'http://dev.cmlenz.net/diva/wiki/Download',
+    url = 'http://code.cmlenz.net/diva/',
     zip_safe = False,
 
     install_requires = [
-        'Babel>=0.9.1',
-        'Genshi>=0.4.4',
-        'WebOb>=0.9.1'
+        'Babel>=0.9.2',
+        'Genshi>=0.5',
+        'WebOb>=0.9.2'
     ],
     setup_requires = ['Babel'],
 

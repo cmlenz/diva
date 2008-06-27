@@ -1,9 +1,9 @@
 import os
 
+from diva.chrome import add_stylesheet
 from diva.core import Application
 from diva.routing import path_to, Routing
 from diva.templating import output, render
-from diva.ui import add_stylesheet
 
 @output('index.html')
 def index(request, response):
