@@ -20,7 +20,7 @@ def index(request, response):
         posts = list(Post.by_time(descending=True, count=10))
     )
 
-@output('index.atom', mimetype='application/atom+xml')
+@output('index.xml', mimetype='application/atom+xml')
 def feed(request, response):
     page = int(request.GET.get('p', '1'))
     offset = (page - 1) * 10
@@ -67,7 +67,7 @@ def tag(request, response, tag):
         posts = list(Post.by_tag()[[tag]:[tag, "9999"]]),
     )
 
-@output('tag.atom', mimetype='application/atom+xml')
+@output('tag.xml', mimetype='application/atom+xml')
 def tag_feed(request, response, tag):
     page = int(request.GET.get('p', '1'))
     offset = (page - 1) * 10
