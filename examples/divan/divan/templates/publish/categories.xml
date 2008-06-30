@@ -1,0 +1,6 @@
+<app:categories xmlns="http://www.w3.org/2005/Atom"
+                xmlns:app="http://www.w3.org/2007/app"
+                xmlns:py="http://genshi.edgewall.org/"
+                scheme="${abs_url(path_to.atom_categories())}">
+  <category term="$category" py:for="category in categories" />
+</app:categories>
