@@ -25,8 +25,6 @@ def feed(request, response):
     page = int(request.GET.get('p', '1'))
     offset = (page - 1) * 10
     results = Post.by_time(descending=True, count=10, skip=offset)
-    if not len(results):
-        abort(404)
     return render(
         posts = list(results),
         num_pages = int(ceil(results.total_rows / 10)),
@@ -73,8 +71,6 @@ def tag_feed(request, response, tag):
     offset = (page - 1) * 10
     results = Post.by_tag(descending=True, count=10, skip=offset) \
                          [[tag, "9999"]:[tag]]
-    if not len(results):
-        abort(404)
     return render(
         tag = tag,
         posts = list(results),

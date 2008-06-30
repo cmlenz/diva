@@ -9,8 +9,6 @@ from couchdb.schema import Document, Schema, BooleanField, DateTimeField, \
                            IntegerField, TextField, DictField, ListField
 from diva import app
 from genshi.input import HTML
-from genshi.filters import HTMLSanitizer, Transformer
-from genshi.util import stripentities
 
 
 class Post(Document):
@@ -93,16 +91,6 @@ class Post(Document):
                 yield Ping.wrap(row.value)
             if row.value['type'] == 'Comment':
                 yield Comment.wrap(row.value)
-
-    def update_from_entry(self, entry):
-        self.title = stripentities(entry['title'])
-        self.author = app.ctxt.request.environ.get('REMOTE_USER')
-        if 'summary' in entry:
-            self.summary = entry['summary']
-        body = HTML(entry['content'][0].value) | HTMLSanitizer() | \
-               Transformer(".[local-name()='div']").unwrap()
-        self.body = body.render('xhtml', encoding=None).strip()
-        self.tags = [tag.term for tag in entry.get('tags', [])]
 
     def _extract_summary(self):
         if not self.body:

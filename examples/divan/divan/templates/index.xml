@@ -13,8 +13,7 @@
   <link py:if="num_pages > page" rel="last" href="${path_to.feed(p=num_pages)}"
         type="application/atom+xml"/>
   <icon>${path_to.favicon()}</icon>
-  <logo>${path_to.media('style/logo.png')}</logo>
-  <updated>${format.datetime(posts[0].updated, "yyyy-MM-dd'T'HH:mm:ss'Z'")}</updated>
+  <updated py:if="posts">${format.datetime(posts[0].updated, "yyyy-MM-dd'T'HH:mm:ss'Z'")}</updated>
   <author>
     <name>${app.config.get('blog_author', '')}</name>
     <email>${app.config.get('blog_author_email', '')}</email>

@@ -9,6 +9,9 @@ from diva.http import abort, match
 from diva.routing import abs_url, path_to
 from diva.templating import output, render
 import feedparser
+from genshi import HTML
+from genshi.filters import HTMLSanitizer, Transformer
+from genshi.util import stripentities
 
 from divan.model import Post
 
@@ -44,7 +47,7 @@ def collection(request, response, collection):
         elif request.method == 'POST':
             feed = feedparser.parse(request.body)
             post = Post(slug=request.headers.get('Slug'), time=datetime.now())
-            post.update_from_entry(feed.entries[0])
+            update_post(post, feed.entries[0])
             post.store(app.db)
             log.info('Created entry %r', post.title)
 
@@ -82,7 +85,7 @@ def member(request, response, collection, id):
 
         elif request.method == 'PUT':
             feed = feedparser.parse(request.body)
-            post.update_from_entry(feed.entries[0])
+            update_post(post, entry)
             post.store(app.db)
             log.info('Updated entry %r', post.title)
 
@@ -96,3 +99,13 @@ def member(request, response, collection, id):
 
     # No collections outside the hardcoded 'entries' right now
     abort(404)
+
+def update_post(post, entry):
+    post.title = stripentities(entry['title'])
+    post.author = app.ctxt.request.environ.get('REMOTE_USER')
+    if 'summary' in entry:
+        post.summary = entry['summary']
+    body = HTML(entry['content'][0].value) | HTMLSanitizer() | \
+           Transformer(".[local-name()='div']").unwrap()
+    post.body = body.render('xhtml', encoding=None).strip()
+    post.tags = [tag.term for tag in entry.get('tags', [])]
