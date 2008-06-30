@@ -26,6 +26,7 @@ log = logging.getLogger('diva.i18n')
 BUILTIN_LOCALES_DIR = builtin_resource('locale')
 NULL_TRANSLATIONS = NullTranslations()
 
+
 def gettext(message, **kwargs):
     def _gettext():
         if hasattr(app, 'ctxt'):
@@ -39,12 +40,14 @@ def gettext(message, **kwargs):
     return LazyProxy(_gettext)
 _ = gettext
 
+
 def gettext_noop(message, **kwargs):
     retval = message
     if kwargs:
         retval %= kwargs
     return retval
 N_ = gettext_noop
+
 
 def ngettext(singular, plural, num, **kwargs):
     def _ngettext():
@@ -59,6 +62,7 @@ def ngettext(singular, plural, num, **kwargs):
         return _ngettext()
     return LazyProxy(_ngettext)
 
+
 def ngettext_noop(singular, plural, num, **kwargs):
     if num == 1:
         retval = singular
@@ -67,6 +71,7 @@ def ngettext_noop(singular, plural, num, **kwargs):
     if kwargs:
         retval %= kwargs
     return retval
+
 
 def l10n_filter(request, response, chain):
     """Request filter that handles locale negotiation and sets up various parts

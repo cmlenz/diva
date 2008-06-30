@@ -35,6 +35,7 @@ class CachedDNSName(object):
 
 DNS_NAME = CachedDNSName()
 
+
 def send_mail(subject, body, from_address, to_addresses=None):
     """Send an email with the specified `subject` and `body` to a set of
     recipients.
@@ -96,6 +97,7 @@ def send_mail(subject, body, from_address, to_addresses=None):
 
     server.sendmail(from_address, to_addresses, message.as_string())
     server.quit()
+
 
 def smtp_configured():
     return 'smtp_server' in app.config

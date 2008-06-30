@@ -86,6 +86,7 @@ def main(app, host='127.0.0.1', port=8080, auto_reload=False,
     serve(app, host=options.host, port=options.port,
           auto_reload=options.auto_reload, log_level=options.log_level)
 
+
 def serve(app, host='127.0.0.1', port=8080, auto_reload=False,
           log_level=logging.INFO):
     """Run an application on the standalone development server.
@@ -116,7 +117,9 @@ def serve(app, host='127.0.0.1', port=8080, auto_reload=False,
     else:
         _serve()
 
+
 _FILES = []
+
 
 def watch_file(filename):
     """Add the given path to the list of files that cause the server to
@@ -125,6 +128,7 @@ def watch_file(filename):
     :param filename: absolute path to the file
     """
     _FILES.append(filename)
+
 
 def _reloader_thread():
     """When this function is run from the main thread, it will force other
@@ -158,6 +162,7 @@ def _reloader_thread():
                 sys.exit(3)
         time.sleep(RELOAD_INTERVAL)
 
+
 def _restart_with_reloader():
     while True:
         args = [sys.executable] + sys.argv
@@ -171,6 +176,7 @@ def _restart_with_reloader():
         exit_code = os.spawnve(os.P_WAIT, sys.executable, args, new_environ)
         if exit_code != 3:
             return exit_code
+
 
 def _start_with_reloader(func, *args, **kwargs):
     """Run the given function and restart any time modules are changed."""

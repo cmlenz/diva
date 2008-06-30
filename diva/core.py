@@ -22,7 +22,6 @@ except ImportError:
     resource_filename = None
 from threading import local
 
-from diva.chrome import chrome_filter
 from diva.errors import error_filter
 from diva.http import abort, caching_filter
 from diva.i18n import gettext, l10n_filter
@@ -205,7 +204,6 @@ class Application(object):
         return [
             error_filter,       # Catch exceptions and display error page
             template_filter,    # Serialize template output
-            chrome_filter,      # Add style and script resources
             l10n_filter,        # Perform localization
             caching_filter,     # Apply cache-control headers
             form_filter,        # Automatic CSRF protection

@@ -30,6 +30,7 @@ __docformat__ = 'restructuredtext en'
 
 log = logging.getLogger('diva.templating')
 
+
 def output(templatename=None, method=None, mimetype=None, encoding=None,
            **options):
     """Decorator to specify template and output serialization.
@@ -88,7 +89,9 @@ def output(templatename=None, method=None, mimetype=None, encoding=None,
         return wrapper
     return decorate
 
+
 # Helper functions for use in templates
+
 
 def classes(*args, **kwargs):
     """Helper function for dynamically assembling a list of CSS class names
@@ -117,6 +120,7 @@ def classes(*args, **kwargs):
     if not classes:
         return None
     return u' '.join(classes)
+
 
 def group(iterable, num, predicate=None):
     """Combines the elements produced by the given iterable so that every `num`
@@ -171,6 +175,7 @@ def group(iterable, num, predicate=None):
         buf += [None] * (num - len(buf))
         yield tuple(buf)
 
+
 def separated(items, separator=', '):
     """Separates a sequence of items by the specified string.
     
@@ -189,6 +194,7 @@ def separated(items, separator=', '):
         yield last, separator
         last = item
     yield last, None
+
 
 defaults = {
     'app': app,
@@ -221,6 +227,7 @@ defaults = {
     'XML': XML
 }
 
+
 def render(*args, **kwargs):
     """Render the data given as keyword arguments using the selected template.
     
@@ -246,6 +253,7 @@ def render(*args, **kwargs):
     log.debug('Render using template %r', relpath(template.filepath))
     return template.generate(ctxt)
 
+
 def serialize(stream):
     if not isinstance(stream, Stream):
         return stream
@@ -257,9 +265,11 @@ def serialize(stream):
     app.ctxt.content_length = len(output)
     return output
 
+
 def template_filter(request, response, chain):
     """Request filter that serializes a Genshi template output stream."""
     return serialize(chain.next()(request, response, chain))
+
 
 @output()
 def view(request, response, template):

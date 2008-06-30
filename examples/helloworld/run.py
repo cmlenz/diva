@@ -1,13 +1,14 @@
+#!/usr/bin/env python
+# -*- coding: utf-8 -*-
+
 import os
 
-from diva.chrome import add_stylesheet
 from diva.core import Application
 from diva.routing import path_to, Routing
 from diva.templating import output, render
 
 @output('index.html')
 def index(request, response):
-    add_stylesheet(path_to.media('layout.css'))
     return render(message='Hello, world!')
 
 if __name__ == '__main__':

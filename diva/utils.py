@@ -11,6 +11,7 @@ import os
 __all__ = ['import_string', 'parse_bool', 'truncate']
 __docformat__ = 'restructuredtext en'
 
+
 try:
     from functools import partial
 except:
@@ -28,12 +29,14 @@ except:
                 d = kw or self.kw
             return self.fn(*(self.args + args), **d)
 
+
 def builtin_resource(path):
     try:
         from pkg_resources import resource_filename
         return resource_filename(__name__, path)
     except ImportError:
         return os.path.join(os.path.dirname(__file__), path)
+
 
 def decorate(wrapper, wrapped):
     for attr in ('__module__', '__name__', '__doc__'):
@@ -43,13 +46,16 @@ def decorate(wrapper, wrapped):
     wrapper._wrapped = wrapped
     return wrapper
 
+
 def decorator(wrapped):
     return partial(decorate, wrapped=wrapped)
+
 
 def get_decorated_function(func):
     while hasattr(func, '_wrapped'):
         func = func._wrapped
     return getattr(func, '_wrapped', func)
+
 
 def import_string(string):
     """Import a module attribute as specified by the given string.
@@ -80,6 +86,7 @@ def import_string(string):
         module, attrname = string.split(':', 1)
     return getattr(__import__(module, {}, {}, [attrname]), attrname)
 
+
 def parse_bool(value):
     """Convert a value that is likely a string to a boolean.
     
@@ -104,6 +111,7 @@ def parse_bool(value):
         value = value.lower() in ('enabled', 'on', 'true', 'yes')
     return bool(value)
 
+
 try:
     from os.path import relpath
 except ImportError:
@@ -116,6 +124,7 @@ except ImportError:
 
         rel_list = [os.path.pardir] * (len(start_list) - i) + path_list[i:]
         return os.path.join(*rel_list)
+
 
 def truncate(text, maxlen=75):
     """Truncate the given text to the specified number of maximum characters.

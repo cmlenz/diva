@@ -22,6 +22,7 @@ __docformat__ = 'restructuredtext en'
 
 log = logging.getLogger('diva.http')
 
+
 def abort(status, message='', headers=None):
     """Aborts the request processing immediately by raising an HTTP exception
     corresponding to the specified status code.
@@ -54,6 +55,7 @@ def abort(status, message='', headers=None):
     log.debug('Abort with status %d (%r)', status, message)
     raise status_map[status]('', headers, message).exception
 
+
 def _add_caching_headers(response, max_age=None, vary_on=None, **options):
     status = response.status_int
     if status < 200 or status >= 300:
@@ -84,6 +86,7 @@ def _add_caching_headers(response, max_age=None, vary_on=None, **options):
     if vary_on and 'Vary' not in headers:
         headers['Vary'] = ','.join(vary_on)
 
+
 def caching(max_age=None, vary_on=None, **options):
     """Decorator that allows controlling HTTP headers related to caching.
     
@@ -105,6 +108,7 @@ def caching(max_age=None, vary_on=None, **options):
             return retval
         return wrapper
     return decorate
+
 
 def match(etag=None, last_modified=None):
     """Checks the current request for conditional GET semantics based on the
@@ -148,6 +152,7 @@ def match(etag=None, last_modified=None):
             log.debug('Modification time "%s" matched "%s"',
                       response.last_modified, request.if_modified_since)
             abort(304)
+
 
 def caching_filter(request, response, chain):
     """Request filter that adds standard cache disabling headers to responses

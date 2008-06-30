@@ -20,6 +20,7 @@ __docformat__ = 'restructuredtext en'
 
 log = logging.getLogger('diva.static')
 
+
 def directory(request, response, path, filename):
     """Serve static files from a given directory.
     
@@ -32,6 +33,7 @@ def directory(request, response, path, filename):
     if not os.path.normpath(filepath).startswith(os.path.normpath(path)):
         abort(403)
     return file(request, response, filepath)
+
 
 def file(request, response, path):
     """Serve a static files from a given path.

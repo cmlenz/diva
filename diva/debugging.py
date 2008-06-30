@@ -33,6 +33,7 @@ log = logging.getLogger('diva.debugging')
 _cache = {}
 _cache_bytime = {}
 
+
 @output('_internals/debug.html')
 def debug(request, response, exc_info=None, path=None, token=None):
     """Debugging request handler.
@@ -130,6 +131,7 @@ def debug(request, response, exc_info=None, path=None, token=None):
 
     return render(**tmpl_data)
 
+
 def _extract_traceback(tb):
     frames = []
     while tb:
@@ -146,6 +148,7 @@ def _extract_traceback(tb):
             })
         tb = tb.tb_next
     return frames
+
 
 def _get_source_lines(filename, lineno, context=3):
     if not filename or not lineno or not os.path.isfile(filename):
@@ -168,6 +171,7 @@ def _get_source_lines(filename, lineno, context=3):
         else:
             line = string
     return before, line, after
+
 
 def _is_drillable(environ):
     if environ['wsgi.multiprocess'] or environ['wsgi.run_once']:

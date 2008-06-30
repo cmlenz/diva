@@ -13,6 +13,7 @@ from StringIO import StringIO
 from diva.core import Application
 from diva.utils import decorator
 
+
 def make_environ(server_protocol='HTTP/1.0', server_name='127.0.0.1',
                  server_port=None, method='GET', script_name='',
                  path_info='/', query_string='', remote_user=None,
@@ -48,6 +49,7 @@ def make_environ(server_protocol='HTTP/1.0', server_name='127.0.0.1',
         environ['HTTP_%s' % name.upper().replace('-', '_')] = value
     return environ
 
+
 def with_app(cls=Application, **config):
     app = cls(**config)
     def decorate(func):
@@ -56,6 +58,7 @@ def with_app(cls=Application, **config):
             return func(app, *args, **kwargs)
         return wrapper
     return decorate
+
 
 def with_environ(**kwargs):
     environ_kwargs = kwargs

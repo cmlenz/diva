@@ -27,6 +27,7 @@ __docformat__ = 'restructuredtext en'
 
 log = logging.getLogger('diva.errors')
 
+
 @output('error.html')
 def error(request, response, exc_info):
     """Display friendly error pages.
@@ -39,6 +40,7 @@ def error(request, response, exc_info):
         return render('error/%s.html' % response.status_int, error=exc_info[1])
     except TemplateNotFound, e:
         return render(error=exc_info[1])
+
 
 def error_filter(request, response, chain):
     debug_enabled = parse_bool(app.config.get('debug'))
@@ -78,6 +80,7 @@ def error_filter(request, response, chain):
             return serialize(error(request, response, sys.exc_info()))
         else:
             return []
+
 
 def _send_error_mail(exc_info, environ):
     from_address = app.config.get('error_email_from')

@@ -153,6 +153,7 @@ def decode(data):
 
     return _convert(result)
 
+
 def encode(data):
     """Encodes a nested structure into a flat dictionary.
     
