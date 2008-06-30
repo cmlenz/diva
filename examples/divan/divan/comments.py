@@ -1,0 +1,203 @@
+# -*- coding: utf-8 -*-
+
+from cgi import parse_header
+from datetime import datetime
+import logging
+from urllib import urlencode
+from urlparse import urlsplit, urlunsplit
+
+from BeautifulSoup import BeautifulSoup
+from diva import app
+from diva.forms import Form, TextValidator, ValidationError
+from diva.http import abort
+from diva.routing import abs_url, path_to, redirect_to
+from diva.templating import output, render
+from genshi import escape, HTML, ParseError
+from genshi.filters import HTMLSanitizer
+from httplib2 import Http, HttpLib2Error
+
+from divan import moderation, view
+from divan.model import Post, Comment
+
+log = logging.getLogger('divan.comments')
+
+def to_xhtml(text):
+    try:
+        from markdown2 import markdown
+    except ImportError:
+        log.warning('python-markdown2 import failed', exc_info=True)
+        return escape(text)
+    else:
+        return HTML(markdown(text, html4tags=True)) | HTMLSanitizer()
+
+
+class CommentForm(Form):
+    openid_url = TextValidator(required=True)
+    resolved_url = TextValidator()
+    author = TextValidator()
+    content = TextValidator(required=True)
+
+    def validate_openid(self, data):
+        openid = normalize_openid(data['openid_url'])
+        if openid == data.get('resolved_url'):
+            return
+
+        http = Http()
+        http.follow_redirects = False
+        try:
+            log.info('Looking up OpenID URL %r', openid)
+            while True: # resolve permanent redirectionss
+                resp, body = http.request(openid, method='HEAD')
+                if resp.status != 301:
+                    break
+                openid = resp['location']
+            if resp.status >= 400:
+                raise ValidationError(resp.reason)
+        except HttpLib2Error, e:
+            raise ValidationError(e.args[0])
+
+        data['openid_url'] = data['resolved_url'] = openid
+
+
+class AuthenticationError(Exception):
+    """Exception raised on errors with OpenID authentication."""
+
+
+@output('comment.html')
+def authenticate(request, response, id):
+    comment = Comment.load(app.db, id) or abort(404)
+    post = Post.load(app.db, comment.post_id) or abort(404)
+    if not post.allow_comments:
+        abort(403)
+    mode = request.GET['openid.mode']
+
+    if mode == 'id_res':
+        log.info('OpenID %r authenticated by %r', comment.openid,
+                 comment.openid_server)
+        params = {
+            'openid.mode': 'check_authentication',
+            'openid.sig': request.GET['openid.sig'],
+            'openid.signed': request.GET['openid.signed'],
+            'openid.assoc_handle': request.GET['openid.assoc_handle'],
+        }
+        for name in request.GET['openid.signed'].split(','):
+            params.setdefault('openid.%s' % name,
+                              request.GET['openid.%s' % name])
+
+        http = Http()
+        resp, body = http.request(comment.openid_server, method='POST',
+                                  body=urlencode(params),
+                                  headers={
+            'Content-Type': 'application/x-www-form-urlencoded'
+        })
+        result = body.strip().split(':', 1)
+        if result == ['is_valid', 'true']:
+            log.info('OpenID authentication for %r validated by %r',
+                     comment.openid, comment.openid_server)
+            comment.authenticated = True
+            comment.store(app.db)
+            moderation.notify(post, comment)
+
+            return render('thanks.html', post=post, comment=comment)
+        else:
+            log.warning('Validation of OpenID authentication for %r by %r '
+                        'failed: %r', comment.openid, comment.openid_server,
+                        body.strip())
+
+    elif mode == 'cancel':
+        del app.db[comment.id]
+
+    redirect_to(path_to.post(*post.path()))
+
+@output('comment.html')
+def comment(request, response, refid):
+    post = Post.load(app.db, refid) or abort(404)
+    if not post.allow_comments:
+        abort(403)
+    form = CommentForm()
+    preview = None
+
+    if request.method == 'POST':
+        if 'cancel' in request.POST:
+            return redirect_to(view.post, *post.path())
+        if form.validate(request.POST) and 'preview' not in request.POST:
+            log.info('Attempting OpenID authentication for %r',
+                     form['openid_url'])
+            try:
+                server, identity = resolve_openid(form['openid_url'])
+            except AuthenticationError, e:
+                form.errors[None] = [e.args[0]]
+            else:
+                log.info('OpenID resolved to %r via %r', identity, server)
+
+                try:
+                    markup = to_xhtml(form['content']).render('xhtml',
+                                                              encoding=None)
+                except ParseError, e:
+                    form.errors['content'] = ['HTML parsing error: %s' % e]
+                else:
+                    comment = Comment(post_id=post.id, time=datetime.utcnow(),
+                                      openid=form['openid_url'],
+                                      openid_server=server,
+                                      openid_identity=identity,
+                                      markup=markup,
+                                      **form.data)
+                    comment.store(app.db)
+
+                    response.set_cookie('author', comment.author)
+                    response.set_cookie('openid', comment.openid)
+
+                    return redirect_to(server, **{
+                        'openid.mode': 'checkid_setup',
+                        'openid.identity': identity,
+                        'openid.return_to': abs_url(path_to.authenticate(comment.id)),
+                        'openid.trust_root': abs_url(path_to.index())
+                    })
+        try:
+            preview = to_xhtml(form['content'])
+        except ParseError, e:
+            form.errors['content'] = ['HTML parsing error: %s' % e]
+
+    return render(
+        errors = form.errors,
+        form = form,
+        post = post,
+        preview = preview
+    )
+
+def normalize_openid(url):
+    if '://' not in url:
+        url = 'http://%s' % url
+    scheme, netloc, path, query, fragment = list(urlsplit(url))
+    if not path:
+        path = '/'
+    return urlunsplit((scheme, netloc, path, query, ''))
+
+def resolve_openid(url):
+    http = Http()
+    resp, body = http.request(url, method='GET')
+    if resp.status != 200:
+        raise AuthenticationError('Could not retrieve OpenID URL: %d %s' %
+                                  (resp.status, resp.reason))
+
+    mimetype = resp.get('content-type')
+    if mimetype:
+        mimetype, params = parse_header(mimetype)
+    if mimetype not in ('application/xhtml+xml', 'text/html'):
+        raise AuthenticationError('Resource for OpenID URL is not an HTML '
+                                  'page, but %r' % mimetype)
+
+    soup = BeautifulSoup(body, fromEncoding=params.get('charset'))
+    server_tag = soup.findAll('link', rel='openid.server')
+    if not server_tag:
+        raise AuthenticationError('OpenID HTML resource contains no '
+                                  '"openid.server" link')
+    server_url = server_tag[0]['href']
+
+    delegate_tag = soup.findAll('link', rel='openid.delegate')
+    if not delegate_tag:
+        openid_identity = url
+    else:
+        openid_identity = delegate_tag[0]['href']
+
+    return server_url, openid_identity

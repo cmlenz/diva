@@ -1,0 +1,36 @@
+<html lang="en"
+      xmlns:xi="http://www.w3.org/2001/XInclude"
+      xmlns:py="http://genshi.edgewall.org/">
+  <xi:include href="layout.html" />
+  <head>
+    <link rel="alternate" href="${path_to.feed()}"
+          type="application/atom+xml" title="${app.config.get('blog_title', 'Divan')}" />
+    <link rel="service.post" href="${path_to.atom_collection('entries')}"
+          type="application/atom+xml" />
+  </head>
+  <body>
+    <div class="post" py:for="post in posts"
+         py:with="path = path_to.post(*post.path())">
+      <h2><a href="$path">${post.title}</a></h2>
+      <p class="pubdate">
+        ${format.date(post.published, "long")}<br />
+        ${format.time(post.published, "short")}
+      </p>
+      ${HTML(post.body)}
+      <p class="more" py:if="post.extended">
+        <a href="$path#more">read on …</a>
+      </p>
+      <ul class="info" py:if="post.tags or post.num_pings or post.num_comments">
+        <li class="tags" py:if="post.tags">in
+          <py:for each="idx, tag in enumerate(sorted(post.tags))">
+            <a rel="tag" href="${path_to.tag(tag)}">$tag</a><py:if test="len(post.tags) > idx + 1">, </py:if>
+          </py:for>
+        </li>
+        <li py:if="post.allow_comments or post.num_pings" class="feedback">
+          <a href="$path#feedback">Reactions</a>
+          (${post.num_pings + post.num_comments})
+        </li>
+      </ul>
+    </div>
+  </body>
+</html>

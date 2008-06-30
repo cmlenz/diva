@@ -1,0 +1,47 @@
+<html lang="en"
+      xmlns:xi="http://www.w3.org/2001/XInclude"
+      xmlns:py="http://genshi.edgewall.org/">
+  <xi:include href="../layout.html" />
+  <head>
+    <title>Moderation</title>
+  </head>
+  <body class="moderation">
+    <h2>Moderation</h2>
+    <py:choose test="reactions">
+      <form action="${path_to.moderation()}" method="post" py:when="">
+        <table>
+          <thead>
+            <th></th><th>Source</th><th>Time</th>
+          </thead>
+          <tbody>
+            <tr py:for="reaction in reactions">
+              <td><input type="checkbox" name="id" value="${reaction.id}" /></td>
+              <td py:choose="reaction.type">
+                <py:when test="'Comment'">Comment by
+                  <a href="${reaction.openid}"><strong>${reaction.author}</strong></a>
+                  <blockquote py:if="reaction.markup">
+                    <p>${HTML(reaction.markup)}</p>
+                  </blockquote>
+                </py:when>
+                <py:when test="'Ping'">Ping from
+                  <a href="${reaction.uri}"><strong>${reaction.title}</strong></a>
+                  <blockquote py:if="reaction.excerpt">
+                    <p>${reaction.excerpt}</p>
+                  </blockquote>
+                </py:when>
+              </td>
+              <td>${format.datetime(reaction.time, "short")}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="actions">
+          <button name="publish" type="submit">Publish checked items</button>
+          <button name="delete" type="submit">Delete checked items</button>
+        </p>
+      </form>
+      <p py:otherwise="">
+        There are no pending entries.
+      </p>
+    </py:choose>
+  </body>
+</html>

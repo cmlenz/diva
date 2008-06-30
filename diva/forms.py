@@ -638,8 +638,9 @@ def form_filter(request, response, chain):
     if isinstance(stream, Stream):
         if response.content_type in ('application/xhtml+xml', 'text/html'):
             if protect:
+                log.debug('Adding form token %r to response', expected)
                 response.set_cookie('form_token', expected)
-                stream |= Transformer('.//form[@method="post"]').prepend(
+                stream |= Transformer('//form[@method="post"]').prepend(
                     tag.div(tag.input(type='hidden', name='__token__',
                                       value=expected),
                             style='display: none'))

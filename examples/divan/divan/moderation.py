@@ -1,0 +1,70 @@
+# -*- coding: utf-8 -*-
+
+import textwrap
+
+from diva import app
+from diva.i18n import ngettext
+from diva.mail import send_mail, smtp_configured
+from diva.routing import abs_url, path_to, redirect_to
+from diva.templating import output, render
+from genshi.template.text import NewTextTemplate
+
+from blog.model import Post, Ping, Comment
+
+@output('moderation/index.html')
+def index(request, response):
+    if request.method == 'POST':
+        for doc_id in request.POST.getall('id'):
+            doc = app.db[doc_id]
+
+            if 'publish' in request.POST:
+                post = Post.load(app.db, doc['post_id'])
+                if doc['type'] == "Ping":
+                    post.num_pings += 1
+                elif doc['type'] == "Comment":
+                    post.num_comments += 1
+                post.store(app.db)
+                # FIXME: retry in case of conflict?
+
+                doc['published'] = True
+                app.db[doc_id] = doc
+
+            elif 'delete' in request.POST:
+                del app.db[doc_id]
+
+        redirect_to(index)
+
+    def iter_reactions():
+        for row in app.db.view('_view/reactions/by_time', descending=True):
+            if row.value['type'] == 'Comment':
+                yield Comment.wrap(row.value)
+            elif row.value['type'] == 'Ping':
+                yield Ping.wrap(row.value)
+
+    return render(
+        reactions = list(iter_reactions())
+    )
+
+def notify(post, reaction):
+    # Send an email to someone who can review and maybe publish the comment
+    if smtp_configured():
+        template = app.templates.load('moderation/notification.txt',
+                                      cls=NewTextTemplate)
+        body = template.generate(post=post, reaction=reaction,
+                                 abs_url=abs_url, path_to=path_to,
+                                 quote=quote).render()
+        send_mail(
+            subject = '[%s] New feedback received on "%s"' % (
+                app.ctxt.request.host,
+                post.title
+            ),
+            body = body,
+            from_address = 'noreply@cmlenz.net'
+        )
+
+def quote(text, width=76):
+    lines = []
+    for line in text.splitlines(False):
+        lines += textwrap.wrap(line.strip(), replace_whitespace=False,
+                               initial_indent='> ', subsequent_indent='> ')
+    return '\n'.join(lines)

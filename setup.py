@@ -12,14 +12,15 @@ from setuptools import setup, find_packages
 setup(
     name = 'Diva',
     version = '0.1',
-    packages = find_packages(exclude=['*.tests']),
-    include_package_data = True,
-    test_suite = 'diva.tests.suite',
     author = 'Christopher Lenz',
     author_email = 'cmlenz@gmx.de',
     license = 'BSD',
     url = 'http://code.cmlenz.net/diva/',
+
+    packages = find_packages(exclude=['*.tests']),
+    include_package_data = True,
     zip_safe = False,
+    test_suite = 'diva.tests.suite',
 
     install_requires = [
         'Babel>=0.9.2',

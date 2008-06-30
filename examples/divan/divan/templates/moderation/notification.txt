@@ -1,0 +1,21 @@
+You have just received feedback on "${post.title}":
+
+{% choose reaction.type %}\
+{% when 'Ping' %}{% with ping=reaction %}\
+Ping from URL:  <${ping.uri}>
+Title:          ${ping.title}
+Author:         ${ping.author or 'Unknown'}
+Excerpt:
+${quote(ping.excerpt)}
+{% end %}{% end %}\
+{% when 'Comment' %}{% with comment=reaction %}\
+Comment by:     ${comment.author}
+OpenID URL:     <${comment.openid}>
+Content:
+${quote(comment.content)}
+{% end %}{% end %}\
+{% end %}\
+
+This submission has not yet been published. You can review it at:
+
+  <${abs_url(path_to.moderation())}>

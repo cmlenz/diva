@@ -1,0 +1,62 @@
+html, body {
+  background: #e9e9e9;
+  font: normal 90% sans-serif;
+  margin: 0;
+  padding: 0;
+}
+
+:link, :visited { text-decoration: none; }
+:link:hover, :visited:hover { text-decoration: underline; }
+
+table { border-collapse: collapse; caption-side: bottom; margin: 1.3em 0; }
+caption { color: gray; font-size: 95%; font-style: italic;
+  margin-bottom: 2em;
+}
+thead th { background: #666; border: 1px solid #aaa; color: #ccc;
+  font-size: 95%; font-weight: normal; padding: .1em .33em 0; text-align: left;
+  vertical-align: bottom;
+}
+tbody { border: 1px solid #aaa; }
+tbody td, tbody th { border-right: 1px solid #aaa; border-left: 1px solid #ccc;
+  padding: .1em .33em; vertical-align: top;
+}
+
+#wrap { margin: 1em auto; max-width: 60em; position: relative; }
+
+#header { padding: 0 1em; }
+#header h1 :link, #header h1 :visited { color: #999; text-decoration: none; }
+
+#navigation { list-style: none; text-align: right; margin: -2.7em 0 1em; }
+#navigation li { display: inline; padding: 0 0 0 2em; }
+#navigation li :link, #navigation li :visited { color: #666; }
+
+#content { background: #fff; border: 1px solid #999; padding: 1em; }
+
+#shortcuts { font-size: 85%; list-style: none; text-align: center; }
+#shortcuts li { color: #666; display: inline; padding: 0 2em 0 0; }
+#shortcuts :link, #shortcuts :visited { color: #999; font-weight: normal;
+  text-decoration: none;
+}
+
+#feedback { margin-top: 3em; }
+#feedback li.actions { list-style: none; }
+
+#footer { color: #666; font-size: 90%; margin: 2em 0 0; text-align: center; }
+
+.pubdate { color: #999; font-size: 90%; margin: -3em 0 0; text-align: right; }
+
+.post .info { color: #999; font-size: 95%; list-style: none; margin: 1em 0 3em;
+  text-align: center; text-transform: lowercase;
+}
+.post .info :link, .post .info :visited { color: #666; }
+
+dl.posts dt { font-weight: bold; margin: 2em 0 1em; }
+dl.posts dd.tags { color: #999; font-size: 95%; }
+dl.posts dd.tags :link, dl.posts dd.tags :visited { color: #666; }
+
+table.form { border: none; font-size: 95%; margin: none; padding: 0; }
+table.form tbody, table.form thead { border: none; }
+table.form th, table.form td { border: none; padding: .5em; }
+table.form th { color: #666; font-weight: normal; text-align: right; }
+table.form tr.error label { color: #000; }
+table.form tr.error td { background: #f9d4d4; }
