@@ -70,7 +70,6 @@ class Routing(object):
     >>> print map.generate('media', 'style/layout.css')
     /media/style/layout.css
     """
-    # TODO: Locking
 
     def __init__(self, filename=None):
         self.filename = filename
@@ -232,10 +231,39 @@ class Routing(object):
         return routing
 
     def mount(self, routing, prefix=''):
+        """Mount an other routing, optionally under a specific prefix.
+        
+        Path matching and URL generation is recursively delegated to all
+        mounted routing objects when the top routing contains no matching
+        route.
+        
+        :param routing: filename or `Routing` object
+        :param prefix: optional path prefix
+        """
         if isinstance(routing, basestring):
             routing = Routing.load(routing)
         self.mounts.append((prefix, routing))
         return self
+
+    def override(self, routing):
+        """Override the current routing with an other one.
+        
+        Any overlapping routes defined in the new routing will take preference
+        over the equivalent routes in the current routing.
+        
+        :param routing: filename or `Routing` object
+        """
+        if isinstance(routing, basestring):
+            routing = Routing.load(routing)
+        old = Routing(self.filename)
+        old.routes = self.routes
+        old.lookup = self.lookup
+        old.mounts = self.mounts
+        self.filename = routing.filename
+        self.routes = routing.routes
+        self.lookup = routing.lookup
+        self.mounts = routing.mounts
+        self.mount(old)
 
     _ROUTE_RE = re.compile(r'(?:(?P<name>\w+):\s+)?(?P<path>/\S*)?'
                            r'(?:\s*->\s*(?P<target>[\w.:]+)$)?')
@@ -251,7 +279,10 @@ class Routing(object):
                     if match:
                         name, value = match.group(1, 2)
                         if hasattr(fileobj, 'name'):
-                            value %= {'here': os.path.dirname(fileobj.name)}
+                            dirname = os.path.abspath(
+                                os.path.dirname(fileobj.name)
+                            )
+                            value %= {'here': dirname}
                         route[3][name] = eval(value)
                         continue
                     else:

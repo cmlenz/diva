@@ -128,10 +128,12 @@ class Application(object):
         :type: `TemplateLoader`
         """
         if self._templates is None:
-            if self.package and not self.template_dirs:
-                self.template_dirs = [
+            if self.package:
+                if not self.template_dirs:
+                    self.template_dirs = []
+                self.template_dirs.append(
                     resource_filename(self.package, 'templates')
-                ]
+                )
             path = filter(None, self.template_dirs + [
                 builtin_resource('templates')
             ])
