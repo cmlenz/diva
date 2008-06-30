@@ -1,0 +1,23 @@
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:py="http://genshi.edgewall.org/">
+  <url>
+    <loc>${path_to.index()}</loc>
+    <changefreq>daily</changefreq>
+    <lastmod>${format.datetime(posts[0].updated, "yyyy-MM-dd'T'HH:mm:ss'Z'")}</lastmod>
+    <priority>1.0</priority>
+  </url>
+  <url py:for="post in posts">
+    <loc>${path_to.post(*post.path())}</loc>
+    <lastmod>${format.datetime(post.updated, "yyyy-MM-dd'T'HH:mm:ss'Z'")}</lastmod>
+  </url>
+  <url py:for="tag in tags">
+    <loc>${path_to.tag(tag)}</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url py:for="month in months">
+    <loc>${path_to.month('%04d' % month.year, '%02d' % month.month)}</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+</urlset>
