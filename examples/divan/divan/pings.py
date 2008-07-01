@@ -26,6 +26,7 @@ from divan.model import Post, Ping
 
 log = logging.getLogger('divan.pings')
 
+
 def collect_links(html):
     """Collect any links contained in the given HTML string."""
     soup = BeautifulSoup(html)
@@ -45,12 +46,14 @@ def collect_links(html):
                      cite.startswith('https://')):
             yield unquote(cite)
 
+
 def find_rpc_uri(html):
     """Find the pingback URL in the given HTML document."""
     soup = BeautifulSoup(html)
     link = soup.findAll('link', rel='pingback')
     if link:
         return link[0]['href']
+
 
 def collect_pingbacks(html):
     """Collect all links in the given HTML snippet, and find the associated
@@ -86,6 +89,7 @@ def collect_pingbacks(html):
             log.warn('Could not get pingback info for %r: %s', dst_uri, e,
                      exc_info=True)
 
+
 def send_pingbacks(src_uri, html):
     """Notify all pingback-enabled sites that are linked to from the given HTML
     snippet.
@@ -100,6 +104,7 @@ def send_pingbacks(src_uri, html):
         except Error:
             log.error('Failed to ping %r about %r via %r', dst_uri,
                       src_uri, rpc_uri, exc_info=True)
+
 
 def pingback_received(request, src_uri, dst_uri):
     log.info('Received ping on %r by %r', src_uri, dst_uri)
@@ -166,6 +171,7 @@ def pingback_received(request, src_uri, dst_uri):
 
     moderation.notify(post, ping)
     return 'Thanks'
+
 
 @output(mimetype='application/xml')
 def xmlrpc(request, response):

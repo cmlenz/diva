@@ -7,9 +7,11 @@ from diva.core import Application
 from diva.routing import path_to, Routing
 from diva.templating import output, render
 
+
 @output('index.html')
 def index(request, response):
     return render(message='Hello, world!')
+
 
 if __name__ == '__main__':
     from diva.server import main

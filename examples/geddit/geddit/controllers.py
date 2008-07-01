@@ -1,3 +1,5 @@
+# -*- coding: utf-8 -*-
+
 from datetime import datetime
 import operator
 
@@ -11,6 +13,7 @@ from genshi.filters import HTMLSanitizer
 from geddit.forms import LinkForm, CommentForm
 from geddit.models import Link
 
+
 @output('index.html')
 def index(request, response):
     links = []
@@ -18,6 +21,7 @@ def index(request, response):
         links.append(Link.load(app.db, doc_id))
     links = sorted(links, key=operator.attrgetter('time'))
     return render(links=links)
+
 
 @output('submit.html')
 def submit(request, response):
@@ -30,6 +34,7 @@ def submit(request, response):
             link.store(app.db)
             redirect_to(info, link.id)
     return render(errors=form.errors)
+
 
 @output('info.html')
 def info(request, response, id):

@@ -21,6 +21,7 @@ from divan.model import Post, Comment
 
 log = logging.getLogger('divan.comments')
 
+
 def to_xhtml(text):
     try:
         from markdown2 import markdown
@@ -109,6 +110,7 @@ def authenticate(request, response, id):
 
     redirect_to(path_to.post(*post.path()))
 
+
 @output('comment.html')
 def comment(request, response, refid):
     post = Post.load(app.db, refid) or abort(404)
@@ -165,6 +167,7 @@ def comment(request, response, refid):
         preview = preview
     )
 
+
 def normalize_openid(url):
     if '://' not in url:
         url = 'http://%s' % url
@@ -172,6 +175,7 @@ def normalize_openid(url):
     if not path:
         path = '/'
     return urlunsplit((scheme, netloc, path, query, ''))
+
 
 def resolve_openid(url):
     http = Http()

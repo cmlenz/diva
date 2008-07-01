@@ -11,6 +11,7 @@ from genshi.template.text import NewTextTemplate
 
 from blog.model import Post, Ping, Comment
 
+
 @output('moderation/index.html')
 def index(request, response):
     if request.method == 'POST':
@@ -45,6 +46,7 @@ def index(request, response):
         reactions = list(iter_reactions())
     )
 
+
 def notify(post, reaction):
     # Send an email to someone who can review and maybe publish the comment
     if smtp_configured():
@@ -61,6 +63,7 @@ def notify(post, reaction):
             body = body,
             from_address = 'noreply@cmlenz.net'
         )
+
 
 def quote(text, width=76):
     lines = []

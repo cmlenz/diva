@@ -1,3 +1,5 @@
+# -*- coding: utf-8 -*-
+
 from datetime import datetime
 from couchdb.schema import Document, Schema, \
                            TextField, DateTimeField, ListField, DictField

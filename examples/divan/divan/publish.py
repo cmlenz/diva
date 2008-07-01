@@ -17,15 +17,18 @@ from divan.model import Post
 
 log = logging.getLogger('divan.publish')
 
+
 @output('publish/service.xml', mimetype='application/atomsvc+xml')
 def service(request, response):
     return render()
+
 
 @output('publish/categories.xml', mimetype='application/atom+xml')
 def categories(request, response):
     return render(
         categories = Post.all_tags()
     )
+
 
 @output('publish/collection.xml', mimetype='application/atom+xml')
 def collection(request, response, collection):
@@ -67,6 +70,7 @@ def collection(request, response, collection):
     # No collections outside the hardcoded 'entries' right now
     abort(404)
 
+
 @output('publish/member.xml', mimetype='application/atom+xml;type=entry')
 def member(request, response, collection, id):
     if collection == 'entries':
@@ -99,6 +103,7 @@ def member(request, response, collection, id):
 
     # No collections outside the hardcoded 'entries' right now
     abort(404)
+
 
 def update_post(post, entry):
     post.title = stripentities(entry['title'])

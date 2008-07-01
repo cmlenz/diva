@@ -14,11 +14,13 @@ from diva.templating import output, render
 
 from divan.model import Post, Ping, Comment
 
+
 @output('index.html')
 def index(request, response):
     return render(
         posts = list(Post.by_time(descending=True, count=10))
     )
+
 
 @output('index.xml', mimetype='application/atom+xml')
 def feed(request, response):
@@ -31,6 +33,7 @@ def feed(request, response):
         page = page,
         per_page = 10,
     )
+
 
 @output('post.html')
 def post(request, response, year, month, slug):
@@ -48,6 +51,7 @@ def post(request, response, year, month, slug):
         next = next and next[0] or None
     )
 
+
 @output('archives.html')
 def archives(request, response):
     if 'tag' in request.POST:
@@ -57,6 +61,7 @@ def archives(request, response):
         tags = Post.all_tags()
     )
 
+
 @output('tag.html')
 def tag(request, response, tag):
     return render(
@@ -64,6 +69,7 @@ def tag(request, response, tag):
         tags = Post.all_tags(),
         posts = list(Post.by_tag()[[tag]:[tag, "9999"]]),
     )
+
 
 @output('tag.xml', mimetype='application/atom+xml')
 def tag_feed(request, response, tag):
@@ -78,6 +84,7 @@ def tag_feed(request, response, tag):
         page = page,
         per_page = 10,
     )
+
 
 @output('month.html')
 def month(request, response, year, month):
@@ -100,7 +107,8 @@ def month(request, response, year, month):
         next = next and datetime(next[0], next[1], 1) or None
     )
 
-@output('sitemap.xml')
+
+@output('sitemap.xml', mimetype='application/xml')
 def sitemap(request, response):
     return render(
         posts = list(Post.by_time(descending=True)),
