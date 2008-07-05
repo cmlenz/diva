@@ -112,5 +112,6 @@ def update_post(post, entry):
         post.summary = entry['summary']
     body = HTML(entry['content'][0].value) | HTMLSanitizer() | \
            Transformer(".[local-name()='div']").unwrap()
-    post.body = body.render('xhtml', encoding=None).strip()
+    post.body = body.render('xhtml', encoding=None,
+                            strip_whitespace=False).strip()
     post.tags = [tag.term for tag in entry.get('tags', [])]
