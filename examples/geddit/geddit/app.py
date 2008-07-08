@@ -79,6 +79,7 @@ class CommentForm(Form):
 @output('comment.html')
 def comment(request, response, id):
     link = Link.get(id) or abort(404)
+    comment = None
     form = CommentForm()
     if request.method == 'POST':
         if 'cancel' in request.POST:
@@ -93,10 +94,7 @@ def comment(request, response, id):
             return render('_comment.html', comment=comment,
                           num=len(link.comments) + 1)
 
-    if request.is_xhr:
-        return render('_form.html', link=link, errors=form.errors)
-    else:
-        return render(link=link, comment=None, errors=form.errors)
+    return render(link=link, comment=comment, errors=form.errors)
 
 
 @output('index.xml', method='xml')

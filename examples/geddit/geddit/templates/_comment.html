@@ -1,5 +1,7 @@
-<?python from genshi import HTML ?>
-<li id="comment$num">
-  <strong>${comment.username}</strong> at ${format.datetime(comment.time, 'medium')}
+<li id="comment$num" xmlns:i18n="http://genshi.edgewall.org/i18n">
+<div i18n:msg="name, time">
+  Comment by <strong>${comment.username}</strong>
+  at ${format.datetime(comment.time, 'medium')}
+</div>
   <blockquote>${HTML(comment.content)}</blockquote>
 </li>
