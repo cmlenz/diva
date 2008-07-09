@@ -89,7 +89,7 @@ def member(request, response, collection, id):
 
         elif request.method == 'PUT':
             feed = feedparser.parse(request.body)
-            update_post(post, entry)
+            update_post(post, feed.entries[0])
             post.store(app.db)
             log.info('Updated entry %r', post.title)
 
