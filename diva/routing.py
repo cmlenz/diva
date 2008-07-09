@@ -143,8 +143,7 @@ class Routing(object):
 
         arglist = list(args)
         idx = self.lookup.get(target)
-        if idx is None:
-            # Delegate to mounted routes
+        if idx is None: # Delegate to mounted routes
             for prefix, routing in self.mounts:
                 result = routing.generate(target, *args, **kwargs)
                 if result is not None:
@@ -323,8 +322,8 @@ def path_to(target, *args, **kwargs):
     The target is identified either by the name of the route (as a string), or
     by the handler function.
     
-    Any additional positional arguments are appended to the generated path as
-    URL segments. Any keyword arguments are added as query string parameters.
+    Any additional arguments are substited into the route path. Remaining
+    keyword arguments are added as query string parameters.
     
     :param target: the name or target function of the route
     :param args: any positional arguments
