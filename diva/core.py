@@ -11,6 +11,7 @@ environment and dispatches requests to individual handlers.
 """
 
 import __builtin__
+from ConfigParser import RawConfigParser
 from itertools import chain
 import keyword
 import logging
@@ -73,6 +74,31 @@ class Application(object):
         self._mime_types = self._routing = None
         self._templates = None
         log.debug('Started application %r', self)
+
+    @classmethod
+    def configure(cls, filename, section='app', **kwargs):
+        """Initialize the application based on a configuration file.
+
+        The configuration file is expected to be in INI-style format, it is
+        parsed using the Python ``ConfigParser`` module.
+
+        The section name defaults to "app", but any other name can be used by
+        providing the `section` parameter.
+
+        Additional keyword arguments get merged into the configuration,
+        potentially overwriting options read from the configuration file.
+
+        :param filename: path to the configuration file
+        :param section: name of the config section
+        :param kwargs: additional configuration options
+        :return: the `Application` instance
+        """
+        parser = RawConfigParser()
+        watch_file(filename)
+        parser.read(filename)
+        options = dict(parser.items(section))
+        options.update(kwargs)
+        return cls(**options)
 
     @classmethod
     def create(cls, global_config, **local_config):
