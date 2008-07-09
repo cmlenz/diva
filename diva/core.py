@@ -33,7 +33,7 @@ from diva.routing import Routing, redirect_to
 from diva.server import watch_file
 from diva.templating import template_filter
 from diva.utils import builtin_resource, get_decorated_function, \
-                       import_string
+                       import_string, parse_bool
 from genshi.filters.i18n import Translator
 from genshi.template import TemplateLoader
 from webob import Request, Response
@@ -130,9 +130,9 @@ class Application(object):
         :type: `TemplateLoader`
         """
         if self._templates is None:
+            if not self.template_dirs:
+                self.template_dirs = []
             if self.package:
-                if not self.template_dirs:
-                    self.template_dirs = []
                 self.template_dirs.append(
                     resource_filename(self.package, 'templates')
                 )
@@ -145,9 +145,12 @@ class Application(object):
                 def template_loaded(tmpl):
                     tmpl.filters.insert(0, Translator(gettext))
 
-            self._templates = TemplateLoader(path, auto_reload=True,
-                                             variable_lookup='strict',
-                                             callback=template_loaded)
+            self._templates = TemplateLoader(path, callback=template_loaded,
+                auto_reload = parse_bool(
+                    self.config.get('reload_templates', True)
+                ),
+                variable_lookup = self.config.get('template_errors', 'strict')
+            )
         return self._templates
 
     def __call__(self, environ, start_response):

@@ -3,8 +3,8 @@
       xmlns:py="http://genshi.edgewall.org/">
 
   <title>Geddit News</title>
-  <id href="${path_to('index')}"/>
-  <link rel="alternate" href="${path_to('index')}" type="text/html"/>
+  <id href="${path_to('home')}"/>
+  <link rel="alternate" href="${path_to('home')}" type="text/html"/>
   <link rel="self" href="${path_to('feed')}" type="application/atom+xml"/>
   <updated>${links[0].time}</updated>
 

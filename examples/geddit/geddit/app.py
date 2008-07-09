@@ -103,7 +103,7 @@ def feed(request, response, id=None):
         link = Link.get(id) or abort(404)
         return render('info.xml', link=link)
     else:
-        return render(links=Link.all())
+        return render(links=list(Link.all()))
 
 
 if __name__ == '__main__':
