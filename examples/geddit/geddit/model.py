@@ -19,7 +19,7 @@ class Link(object):
     def all(cls):
         for row in app.db.execute('SELECT id, username, title, url, time '
                                   'FROM link ORDER BY time DESC'):
-            yield cls(row[1], row[2], row[3], id=row[0])
+            yield cls(row[1], row[2], row[3], row[4], id=row[0])
 
     @property
     def comments(self):
@@ -28,7 +28,8 @@ class Link(object):
             rows = app.db.execute('SELECT id, username, content, time '
                                   'FROM comment WHERE link_id=?', [self.id])
             for row in rows:
-                comment = Comment(row[1], row[2], row[3])
+                comment = Comment(row[1], row[2], row[3], link_id=self.id,
+                                  id=row[0])
                 self._comments.append(comment)
         return self._comments
 

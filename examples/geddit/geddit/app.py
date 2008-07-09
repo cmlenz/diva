@@ -108,4 +108,5 @@ def feed(request, response, id=None):
 
 if __name__ == '__main__':
     from diva.server import main
-    main(Geddit(db_path='geddit.db', debug=True))
+    basedir = os.path.dirname(__file__)
+    main(Geddit.configure(os.path.join(basedir, 'conf', 'app.cfg')))
