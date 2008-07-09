@@ -262,7 +262,6 @@ def serialize(stream):
     serializer = app.ctxt.serializer
     log.debug('Serialize using %r with encoding %s', serializer, charset)
     output = encode(serializer(stream), method=serializer, encoding=charset)
-    app.ctxt.content_length = len(output)
     return output
 
 
