@@ -1,0 +1,23 @@
+<feed xmlns="http://www.w3.org/2005/Atom"
+      xmlns:xi="http://www.w3.org/2001/XInclude"
+      xmlns:py="http://genshi.edgewall.org/">
+  <title type="text">Comments on “${snippet.title}” - Scratchpad</title>
+  <link rel="self" href="${abs_url(path_to('comment_feed', snippet.id))}"/>
+  <link rel="alternate" href="${path_to('view', snippet.id)}" type="text/html"/>
+  <icon>${path_to('favicon')}</icon>
+  <logo>${path_to('media', 'logo.png')}</logo>
+  <updated>${format.datetime(snippet.time, "yyyy-MM-dd'T'HH:mm:ss'Z'")}</updated>
+  <author>
+    <name>${snippet.author}</name>
+  </author>
+  <id>${abs_url(path_to('view', snippet.id))}</id>
+
+  <entry py:for="num, comment in enumerate(snippet.comments)">
+    <title>Comment on “${snippet.title}” by ${comment.author}</title>
+    <id>tag:${request.headers.get('Host') or request.environ.get('SERVER_NAME')},${snippet.id}+${num}</id>
+    <published>${format.datetime(comment.time, "yyyy-MM-dd'T'HH:mm:ss'Z'")}</published>
+    <updated>${format.datetime(comment.time, "yyyy-MM-dd'T'HH:mm:ss'Z'")}</updated>
+    <content type="text">${comment.content}</content>
+  </entry>
+
+</feed>

@@ -1,0 +1,24 @@
+<dl class="snippets" xmlns:py="http://genshi.edgewall.org/">
+  <?python from pygments.lexers import get_lexer_for_mimetype ?>
+  <py:for each="snippet in snippets">
+    <dt>
+      <a href="${path_to('view', snippet.id)}">${snippet.title}</a>
+    </dt>
+    <dd class="pubdate">
+      ${format.date(snippet.time, "long")}<br />
+      ${format.time(snippet.time, "short")}
+    </dd>
+    <dd class="info">
+      <span class="author">By
+        <a href="${path_to('by_author', snippet.author)}">${snippet.author}</a>
+      </span>
+      <span class="language">as
+        <a href="${path_to('by_type', snippet.mimetype)}">${get_lexer_for_mimetype(snippet.mimetype).name}</a>
+      </span>
+      <span class="comments" py:if="snippet._data.num_comments">
+        (<a href="${path_to('view', snippet.id)}#comments">${ngettext('%(num)d comment', '%(num)d comments', snippet._data.num_comments)}</a>)
+      </span>
+    </dd>
+    <dd class="description" py:if="snippet.description">${snippet.description}</dd>
+  </py:for>
+</dl>

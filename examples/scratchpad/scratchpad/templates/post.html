@@ -1,0 +1,57 @@
+<html xmlns:xi="http://www.w3.org/2001/XInclude"
+      xmlns:py="http://genshi.edgewall.org/">
+  <xi:include href="layout.html" />
+  <head>
+    <title>New Snippet</title>
+  </head>
+  <body>
+    <h2>New Snippet</h2>
+    <form action="${path_to('post')}" method="post">
+      <table class="form" summary=""><tr py:if="None in errors" class="error">
+        <td colspan="2">${errors[None]}</td>
+      </tr><tr>
+        <th><label for="title" class="required"><strong>Title:</strong></label></th>
+        <td>
+          <input name="title" type="text" size="40" />
+          <div py:if="'title' in errors" class="error">${errors.title}</div>
+        </td>
+      </tr><tr>
+        <th><label for="content" class="required"><strong>Content:</strong></label></th>
+        <td>
+          <textarea name="content" rows="15" cols="79"></textarea>
+          <div py:if="'content' in errors" class="error">${errors.content}</div>
+        </td>
+      </tr><tr>
+        <th><label for="mimetype">Content type:</label></th>
+        <td>
+          <select id="mimetype" name="mimetype">
+            <option value="text/plain"></option>
+            <option py:for="name, aliases, filetypes, mimetypes in lexers"
+                    py:if="mimetypes and mimetypes[0] != 'text/plain'"
+                    value="${mimetypes[0]}"
+                    selected="${(prefs.mimetype in mimetypes) or None}">$name</option>
+          </select>
+          <div py:if="'mimetype' in errors" class="error">${errors.mimetype}</div>
+        </td>
+      </tr><tr>
+        <th><label for="author">Your name or email:</label></th>
+        <td>
+          <input name="author" type="text" size="20" value="${prefs.author}" />
+          <div py:if="'author' in errors" class="error">${errors.author}</div>
+        </td>
+      </tr><tr>
+        <th><label for="description">Optional description:</label></th>
+        <td>
+          <textarea name="description" rows="3" cols="50"></textarea>
+          <div py:if="'description' in errors" class="error">${errors.description}</div>
+        </td>
+      </tr><tr>
+        <td></td>
+        <td>
+          <button type="submit">Post</button>
+          <button type="submit" name="cancel">Cancel</button>
+        </td>
+      </tr></table>
+    </form>
+  </body>
+</html>

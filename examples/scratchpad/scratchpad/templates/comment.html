@@ -1,0 +1,50 @@
+<html xmlns:xi="http://www.w3.org/2001/XInclude"
+      xmlns:py="http://genshi.edgewall.org/">
+  <xi:include href="layout.html" py:if="not request.is_xhr" />
+  <head py:if="not request.is_xhr">
+    <title>Comment on “${snippet.title}”</title>
+  </head>
+  <body class="comment" py:strip="request.is_xhr">
+    <h1 py:if="not request.is_xhr">Comment on “${snippet.title}”</h1>
+
+    <form class="comment" action="${path_to('comment', snippet.id)}" method="post">
+      <div id="feedback" py:if="preview"
+           py:with="author = form['author'] or 'Someone'">
+        <h3>Comments</h3>
+        <ol>
+          <li id="preview" class="comment">
+            <h4><a href="${path_to('by_author', author)}">${author}</a> says:</h4>
+            <p class="pubdate" py:with="now=datetime.now()">
+              ${format.date(now, "long")}<br />
+              ${format.time(now, "short")}
+            </p>
+            <blockquote>${preview}</blockquote>
+          </li>
+        </ol>
+      </div>
+      <table class="form" summary=""><tr py:if="None in errors" class="error">
+        <td colspan="2">${errors[None]}</td>
+      </tr><tr>
+        <th><label for="author">Your name or email:</label></th>
+        <td>
+          <input type="text" id="author" name="author" value="${prefs.author}" />
+          <span py:if="'author' in errors" class="error">${errors.author}</span>
+        </td>
+      </tr><tr>
+        <th><label for="comment">Comment:</label></th>
+        <td>
+          <textarea id="comment" name="content" rows="6" cols="50"></textarea>
+          <span py:if="'content' in errors" class="error"><br />${errors.content}</span>
+        </td>
+      </tr><tr>
+        <td></td>
+        <td>
+          <button type="submit" name="preview">Preview</button>
+          <button type="submit" disabled="${(not preview or form.errors) or None}">Submit</button>
+          <button type="submit" name="cancel">Cancel</button>
+        </td>
+      </tr></table>
+    </form>
+
+  </body>
+</html>

@@ -1,0 +1,11 @@
+<li id="comment$num">
+  <h4>
+    <a href="${path_to('by_author', comment.author)}">${comment.author}</a>
+    says:
+  </h4>
+  <p class="pubdate">
+    ${format.date(comment.time, "long")}<br />
+    ${format.time(comment.time, "short")}
+  </p>
+  <blockquote>${comment.content}</blockquote>
+</li>

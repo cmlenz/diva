@@ -1,0 +1,85 @@
+html, body { background: #e9e9e9; font: normal 90% sans-serif; margin: 0;
+  padding: 0;
+}
+
+:link, :visited { text-decoration: none; }
+:link:hover, :visited:hover { text-decoration: underline; }
+
+table { border-collapse: collapse; caption-side: bottom; margin: 1.3em 0; }
+caption { color: gray; font-size: 95%; font-style: italic;
+  margin-bottom: 2em;
+}
+thead th { background: #666; border: 1px solid #aaa; color: #ccc;
+  font-size: 95%; font-weight: normal; padding: .1em .33em 0; text-align: left;
+  vertical-align: bottom;
+}
+tbody { border: 1px solid #aaa; }
+tbody td, tbody th { border-right: 1px solid #aaa; border-left: 1px solid #ccc;
+  padding: .1em .33em; vertical-align: top;
+}
+
+#wrap { margin: 1em auto; max-width: 60em; position: relative; }
+
+#header { padding: 0 1em; }
+#header h1 :link, #header h1 :visited { color: #999; text-decoration: none; }
+
+#navigation { list-style: none; text-align: right; margin: -2.7em 0 1em; }
+#navigation li { display: inline; padding: 0 0 0 2em; }
+#navigation li :link, #navigation li :visited { color: #666; }
+
+#content { background: #fff; border: 1px solid #999; padding: 1em; }
+
+#feedback { margin-top: 3em; }
+#feedback li.actions { list-style: none; }
+
+#footer { color: #666; font-size: 90%; margin: 2em 0 0; text-align: center; }
+
+.pubdate { color: #999; font-size: 90%; margin: -3em 0 0; text-align: right; }
+
+dl.snippets dt { font-weight: bold; margin: 2em 0 1em; }
+dl.snippets dd.tags { color: #999; font-size: 95%; }
+
+dl.snippets dd.info, p.info { color: #999; font-size: 90%;
+  font-style: italic; font-weight: normal; margin: 0;
+}
+dl.snippets dd.info :link, dl.snippets dd.info :visited { color: #666; }
+dl.snippets dd.description { margin-left: 1em; }
+
+div.highlighted-wrap { border: 1px solid #666; clear: both; margin: 1em 0;
+  overflow: auto; position: relative;
+}
+table.highlighted { border-collapse: collapse; border-spacing: 0; margin: 0;
+  width: 100%;
+}
+table.highlighted col.lineno { width: 1em; }
+table.highlighted thead th { padding: .25em .5em .1em; text-align: left; }
+table.highlighted thead th label { color: #333; font-size: 11px;
+  font-variant: normal; padding: 0 2em 0 0;
+}
+table.highlighted thead th select { font-size: 10px; }
+table.highlighted th { background: #ddd; border: 1px solid #ccc;
+  border-width: 1px 0 1px 1px; font-size: 11px; font-weight: normal;
+  padding: 0 .6em 0; text-align: right; vertical-align: top;
+}
+table.highlighted th :link, table.highlighted th :visited { color: #999;
+  line-height: 1;
+}
+table.highlighted td {
+  font: normal 12px "DejaVu Sans Mono","Bitstream Vera Sans Mono",monospace;
+  padding: .2em .3em; white-space: pre; 
+}
+table.highlighted td.wrap { white-space: pre-wrap; white-space: -moz-pre-wrap;
+  white-space: -pre-wrap; white-space: -o-pre-wrap; word-wrap: break-word;
+}
+
+#options { color: #a2a2a2; font-size: 95%; margin: .5em .5em 1em;
+  text-align: center; text-transform: lowercase;
+}
+#options :link,  #content #downloads :visited { color: #666; }
+
+table.form { border: none; font-size: 95%; margin: none; padding: 0; }
+table.form tbody, table.form thead { border: none; }
+table.form th, table.form td { border: none; padding: .5em; }
+table.form th { color: #666; font-weight: normal; text-align: right; }
+table.form tr.error label { color: #000; }
+table.form tr.error td { background: #f9d4d4; }
