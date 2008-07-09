@@ -5,7 +5,7 @@
   <head>
     <title>News</title>
     <link rel="alternate" type="application/atom+xml" title="Geddit"
-          href="${path_to.feed()}" />
+          href="${path_to('feed')}" />
   </head>
   <body class="index">
     <h1>News</h1>
@@ -16,7 +16,7 @@
         ${_('posted by %(user)s at %(time)s', user=link.username,
             time=format.datetime(link.time, 'medium'))}
         <div class="info">
-          <a href="${path_to.info(link.id)}">
+          <a href="${path_to('info', link.id)}">
             ${ngettext('%(num)s comment', '%(num)s comments',
                        len(link.comments))}
           </a>
@@ -24,6 +24,6 @@
       </li>
     </ol>
 
-    <p><a class="action" href="${path_to.submit()}">Submit new link</a></p>
+    <p><a class="action" href="${path_to('submit')}">Submit new link</a></p>
   </body>
 </html>

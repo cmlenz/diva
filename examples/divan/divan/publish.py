@@ -55,7 +55,7 @@ def collection(request, response, collection):
             log.info('Created entry %r', post.title)
 
             response.status_int = 201
-            location = abs_url(path_to.atom_member('entries', post.id))
+            location = abs_url(path_to('atom_member', 'entries', post.id))
             response.headers['Location'] = str(location)
             response.headers['Content-Location'] = str(location)
             response.etag = str(post.rev)

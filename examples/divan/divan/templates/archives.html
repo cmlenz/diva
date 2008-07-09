@@ -10,7 +10,7 @@
     <h2>By Month</h2>
     <ol class="posts">
       <li py:for="date in reversed(months)" class="month">
-        <a href="${path_to.month('%04d' % date.year, '%02d' % date.month)}">
+        <a href="${path_to('month', '%04d' % date.year, '%02d' % date.month)}">
           ${format.date(date, "MMMM yyyy")}
         </a>
       </li>
@@ -18,7 +18,7 @@
     <h2>By Tag</h2>
     <ol class="posts by-tag">
       <li py:for="tag in tags" class="tag">
-        <a href="${path_to.tag(tag)}">${tag}</a>
+        <a href="${path_to('tag', tag)}">${tag}</a>
       </li>
     </ol>
   </body>

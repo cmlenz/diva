@@ -306,45 +306,34 @@ class Routing(object):
         return target
 
 
-class PathBuilder(object):
-
-    def __init__(self, base=None):
-        self.base = base
-
-    def __call__(self, *args, **kwargs):
-        __traceback_hide__ = 'this'
-        args = list(args)
-        if self.base is None:
-            target = args.pop(0)
-        else:
-            target = self.base
-        retval = app.routing.generate(target, *args, **kwargs)
-        if retval is None:
-            raise ValueError('No route for target %r' % target)
-        return retval
-
-    def __getattr__(self, name):
-        return PathBuilder(name)
-
-    def __repr__(self):
-        if self.base is None:
-            return '<%s>' % self.__class__.__name__
-        else:
-            return '<%s %r>' % (self.__class__.__name__, self.base)
-
-
-path_to = PathBuilder()
-
-
 def abs_url(path):
-    """Turns a relative into an absolute URL, taking the URL scheme and the
-    host name used for the request into account.
+    """Turn a relative path into an absolute URL, taking the URL scheme and
+    the host name used for the request into account.
     
     :param path: the relative URL
     :return: an absolute URL
     :rtype: ``basestring``
     """
     return app.ctxt.request.relative_url(path)
+
+
+def path_to(target, *args, **kwargs):
+    """Generate a URL to the given target.
+    
+    The target is identified either by the name of the route (as a string), or
+    by the handler function.
+    
+    Any additional positional arguments are appended to the generated path as
+    URL segments. Any keyword arguments are added as query string parameters.
+    
+    :param target: the name or target function of the route
+    :param args: any positional arguments
+    :param kwargs: any keyword arguments
+    """
+    retval = app.routing.generate(target, *args, **kwargs)
+    if retval is None:
+        raise ValueError('No route for target %r' % target)
+    return retval
 
 
 def redirect_to(target, *args, **kwargs):
@@ -406,7 +395,7 @@ def redirect(request, response, target):
     :param target: the target to redirect to, same as the ``target`` parameter
                    of the `redirect_to` function.
     """
-    redirect_to(target)
+    return redirect_to(target)
 
 
 def delegate(request, response, application):

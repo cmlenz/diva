@@ -5,8 +5,8 @@
   <head>
     <title>${link.title}</title>
     <link rel="alternate" type="application/atom+xml" title="Geddit: ${link.title}"
-          href="${path_to.comment_feed(link.id)}" />
-    <script src="${path_to.media('comments.js')}" type="text/javascript"></script>
+          href="${path_to('comment_feed', link.id)}" />
+    <script src="${path_to('media', 'comments.js')}" type="text/javascript"></script>
   </head>
   <body class="info">
     <h1>${link.title}</h1>
@@ -20,11 +20,11 @@
           py:for="num, comment in enumerate(link.comments)" />
     </ul>
 
-    <p><a class="action" href="${path_to.comment(link.id)}">Add comment</a></p>
+    <p><a class="action" href="${path_to('comment', link.id)}">Add comment</a></p>
     <script type="text/javascript">
       $(document).ready(function() {
         $("a.action").click(function() {
-          loadCommentForm($(this), "${path_to.comment(link.id)}");
+          loadCommentForm($(this), "${path_to('comment', link.id)}");
           return false;
         });
       });

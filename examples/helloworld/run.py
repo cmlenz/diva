@@ -4,7 +4,7 @@
 import os
 
 from diva.core import Application
-from diva.routing import path_to, Routing
+from diva.routing import Routing
 from diva.templating import output, render
 
 

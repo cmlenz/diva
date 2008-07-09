@@ -11,7 +11,7 @@
       <blockquote>${comment.content}</blockquote>
     </p>
 
-    <form class="comment" action="${path_to.comment(link.id)}" method="post">
+    <form class="comment" action="${path_to('comment', link.id)}" method="post">
       <table summary=""><tbody><tr>
         <th><label for="username">Your name:</label></th>
         <td>

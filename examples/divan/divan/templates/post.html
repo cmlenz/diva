@@ -6,20 +6,20 @@
   <head>
     <title>${post.title}</title>
     <link py:if="prev" rel="previous" type="text/html" title="${prev.title}"
-          href="${path_to.post(*prev.path())}" />
+          href="${path_to('post', *prev.path())}" />
     <link py:if="next" rel="next" type="text/html" title="${next.title}"
-          href="${path_to.post(*next.path())}" />
-    <link py:if="post.allow_pings" rel="pingback" href="${path_to.rpc()}" />
-    <script src="${path_to.media('script/comments.js')}" type="text/javascript"></script>
+          href="${path_to('post', *next.path())}" />
+    <link py:if="post.allow_pings" rel="pingback" href="${path_to('rpc')}" />
+    <script src="${path_to('media', 'script/comments.js')}" type="text/javascript"></script>
   </head>
   <body>
     <ul id="shortcuts" py:if="prev or next">
       <li py:if="prev">
-        <a href="${path_to.post(*prev.path())}">« ${prev.title}</a>
+        <a href="${path_to('post', *prev.path())}">« ${prev.title}</a>
       </li>
       <li>${post.title}</li>
       <li py:if="next">
-        <a href="${path_to.post(*next.path())}">${next.title} »</a>
+        <a href="${path_to('post', *next.path())}">${next.title} »</a>
       </li>
     </ul>
     <div class="post">
@@ -68,7 +68,7 @@
             </py:when>
           </li>
           <li class="actions" py:if="post.allow_comments">
-            <form method="get" action="${path_to.comment(post.id)}"><div>
+            <form method="get" action="${path_to('comment', post.id)}"><div>
               <button type="submit">Reply …</button>
             </div></form>
           </li>
@@ -76,7 +76,7 @@
       </div>
       <script type="text/javascript" py:if="post.allow_comments">
         $("#feedback button").click(function() {
-          loadCommentForm($(this), "${path_to.comment(post.id)}");
+          loadCommentForm($(this), "${path_to('comment', post.id)}");
           return false;
         });
       </script>

@@ -3,9 +3,9 @@
       xmlns:py="http://genshi.edgewall.org/">
 
   <title>Geddit: ${link.title}</title>
-  <id href="${path_to.info(link.id)}"/>
-  <link rel="alternate" href="${path_to.info(link.id)}" type="text/html"/>
-  <link rel="self" href="${path_to.comment_feed(link.id)}" type="application/atom+xml"/>
+  <id href="${path_to('info', link.id)}"/>
+  <link rel="alternate" href="${path_to('info', link.id)}" type="text/html"/>
+  <link rel="self" href="${path_to('comment_feed', link.id)}" type="application/atom+xml"/>
   <updated py:with="time=link.comments and link.comments[-1].time or link.time">
     ${time}
   </updated>
@@ -13,9 +13,9 @@
   <?python from genshi import HTML ?>
   <entry py:for="idx, comment in enumerate(reversed(link.comments))">
     <title>Comment ${len(link.comments) - idx} on “${link.title}”</title>
-    <link rel="alternate" href="${path_to.info(link.id)}#comment${idx}"
+    <link rel="alternate" href="${path_to('info', link.id)}#comment${idx}"
           type="text/html"/>
-    <id>${path_to.info(link.id)}#comment${idx}</id>
+    <id>${path_to('info', link.id)}#comment${idx}</id>
     <author>
       <name>${comment.username}</name>
     </author>

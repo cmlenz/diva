@@ -8,7 +8,7 @@
   <body class="moderation">
     <h2>Moderation</h2>
     <py:choose test="reactions">
-      <form action="${path_to.moderation()}" method="post" py:when="">
+      <form action="${path_to('moderation')}" method="post" py:when="">
         <table>
           <thead>
             <th></th><th>Source</th><th>Time</th>

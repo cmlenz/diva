@@ -20,7 +20,10 @@ try:
     from pkg_resources import resource_filename
 except ImportError:
     resource_filename = None
-from threading import local
+try:
+    from threading import local
+except ImportError:
+    from dummy_threading import local
 
 from diva.errors import error_filter
 from diva.http import abort, caching_filter

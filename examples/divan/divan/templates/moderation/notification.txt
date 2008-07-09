@@ -18,4 +18,4 @@ ${quote(comment.content)}
 
 This submission has not yet been published. You can review it at:
 
-  <${abs_url(path_to.moderation())}>
+  <${abs_url(path_to('moderation'))}>

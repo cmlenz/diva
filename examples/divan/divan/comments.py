@@ -108,7 +108,7 @@ def authenticate(request, response, id):
     elif mode == 'cancel':
         del app.db[comment.id]
 
-    redirect_to(path_to.post(*post.path()))
+    redirect_to(path_to('post', *post.path()))
 
 
 @output('comment.html')
@@ -152,8 +152,8 @@ def comment(request, response, refid):
                     return redirect_to(server, **{
                         'openid.mode': 'checkid_setup',
                         'openid.identity': identity,
-                        'openid.return_to': abs_url(path_to.authenticate(comment.id)),
-                        'openid.trust_root': abs_url(path_to.index())
+                        'openid.return_to': abs_url(path_to('authenticate', comment.id)),
+                        'openid.trust_root': abs_url(path_to('index'))
                     })
         try:
             preview = to_xhtml(form['content'])

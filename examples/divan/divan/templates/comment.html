@@ -7,10 +7,10 @@
   </head>
   <body class="comment" py:strip="request.is_xhr">
     <h2 py:if="not request.is_xhr">
-      Comment on <a href="${path_to.post(*post.path())}">${post.title}</a>
+      Comment on <a href="${path_to('post', *post.path())}">${post.title}</a>
     </h2>
 
-    <form class="comment" action="${path_to.comment(post.id)}" method="post">
+    <form class="comment" action="${path_to('comment', post.id)}" method="post">
       <div py:if="preview" id="feedback">
         <h3>Reactions</h3>
         <ol>

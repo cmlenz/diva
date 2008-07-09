@@ -3,16 +3,16 @@
       xmlns:py="http://genshi.edgewall.org/">
 
   <title>Geddit News</title>
-  <id href="${path_to.index()}"/>
-  <link rel="alternate" href="${path_to.index()}" type="text/html"/>
-  <link rel="self" href="${path_to.feed()}" type="application/atom+xml"/>
+  <id href="${path_to('index')}"/>
+  <link rel="alternate" href="${path_to('index')}" type="text/html"/>
+  <link rel="self" href="${path_to('feed')}" type="application/atom+xml"/>
   <updated>${links[0].time}</updated>
 
   <entry py:for="link in reversed(links)">
     <title>${link.url}</title>
     <link rel="alternate" href="${link.url}" type="text/html"/>
-    <link rel="via" href="${path_to.info(link.id)}" type="text/html"/>
-    <id>${path_to.info(link.id)}</id>
+    <link rel="via" href="${path_to('info', link.id)}" type="text/html"/>
+    <id>${path_to('info', link.id)}</id>
     <author>
       <name>${link.username}</name>
     </author>

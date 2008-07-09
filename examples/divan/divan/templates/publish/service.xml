@@ -3,10 +3,10 @@
              xmlns:py="http://genshi.edgewall.org/">
   <app:workspace>
     <title>${app.config.get('blog_title', 'Divan')}</title>
-    <app:collection href="${abs_url(path_to.atom_collection('entries'))}" >
+    <app:collection href="${abs_url(path_to('atom_collection', 'entries'))}" >
       <title>Posts</title>
       <app:accept>application/atom+xml;type=entry</app:accept>
-      <app:categories href="${abs_url(path_to.atom_categories())}"/>
+      <app:categories href="${abs_url(path_to('atom_categories'))}"/>
     </app:collection>
   </app:workspace>
 </app:service>

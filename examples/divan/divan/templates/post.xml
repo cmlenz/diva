@@ -2,9 +2,9 @@
        xmlns:py="http://genshi.edgewall.org/">
   <title>${post.title}</title>
   <category py:for="tag in sorted(post.tags)" term="$tag"
-            scheme="${abs_url(path_to.atom_categories())}"/>
-  <link rel="alternate" href="${path_to.post(*post.path())}" type="text/html"/>
-  <link py:if="post.allow_pings" rel="pingback" href="${path_to.rpc()}" />
+            scheme="${abs_url(path_to('atom_categories'))}"/>
+  <link rel="alternate" href="${path_to('post', *post.path())}" type="text/html"/>
+  <link py:if="post.allow_pings" rel="pingback" href="${path_to('rpc')}" />
   <id>${post.atom_id()}</id>
   <published>${post.published.isoformat()}Z</published>
   <updated>${post.updated.isoformat()}Z</updated>
@@ -13,7 +13,7 @@
     <div xmlns="http://www.w3.org/1999/xhtml" xml:space="preserve">
       ${HTML(post.body)}
       <p py:if="post.extended">
-        <a href="${path_to.post(*post.path())}#more">read on …</a>
+        <a href="${path_to('post', *post.path())}#more">read on …</a>
       </p>
     </div>
   </content>
