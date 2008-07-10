@@ -16,7 +16,7 @@ from babel import Locale, UnknownLocaleError
 from babel.support import Format, LazyProxy, Translations, UTC
 from diva import app
 from diva.server import watch_file
-from diva.utils import builtin_resource
+from diva.util import builtin_resource
 
 __all__ = ['locale', '_', 'N_', 'gettext', 'gettext_noop', 'ngettext',
            'ngettext_noop']

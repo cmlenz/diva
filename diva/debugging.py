@@ -20,7 +20,7 @@ from UserDict import DictMixin
 from diva import app
 from diva.http import abort
 from diva.templating import output, render
-from diva.utils import truncate
+from diva.util import truncate
 from genshi.builder import tag
 from genshi.input import ParseError
 from genshi.template import TemplateSyntaxError

@@ -17,7 +17,7 @@ from diva.http import abort
 from diva.i18n import gettext
 from diva.mail import send_mail, smtp_configured
 from diva.templating import output, render, serialize
-from diva.utils import parse_bool
+from diva.util import parse_bool
 from genshi.core import Stream
 from genshi.template import TemplateNotFound
 from webob.exc import HTTPException

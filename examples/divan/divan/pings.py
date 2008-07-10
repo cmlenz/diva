@@ -17,7 +17,7 @@ from diva import app
 from diva.http import abort
 from diva.routing import abs_url, path_to
 from diva.templating import output
-from diva.utils import truncate
+from diva.util import truncate
 from genshi.util import striptags
 from httplib2 import Http
 

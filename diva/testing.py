@@ -11,7 +11,7 @@
 from StringIO import StringIO
 
 from diva.core import Application
-from diva.utils import decorator
+from diva.util import decorator
 
 
 def make_environ(server_protocol='HTTP/1.0', server_name='127.0.0.1',

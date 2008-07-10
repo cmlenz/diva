@@ -9,11 +9,11 @@
 import doctest
 import unittest
 
-from diva import utils
+from diva import util
 
 def suite():
     suite = unittest.TestSuite()
-    suite.addTest(doctest.DocTestSuite(utils))
+    suite.addTest(doctest.DocTestSuite(util))
     return suite
 
 if __name__ == '__main__':

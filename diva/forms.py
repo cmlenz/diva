@@ -82,7 +82,7 @@ from unicodedata import normalize
 from diva import app
 from diva.http import abort
 from diva.i18n import gettext, ngettext
-from diva.utils import parse_bool
+from diva.util import parse_bool
 from genshi.builder import tag
 from genshi.core import Stream
 from genshi.filters import HTMLFormFiller, Transformer

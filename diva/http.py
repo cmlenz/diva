@@ -14,7 +14,7 @@ from email.Utils import formatdate
 import logging
 
 from diva import app
-from diva.utils import decorator
+from diva.util import decorator
 from webob.exc import status_map
 
 __all__ = ['caching', 'match', 'request', 'response', 'redirect_to']

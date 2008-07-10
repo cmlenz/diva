@@ -13,7 +13,7 @@ import os
 
 from diva import app
 from diva.http import abort, match
-from diva.utils import relpath
+from diva.util import relpath
 
 __all__ = ['directory', 'file']
 __docformat__ = 'restructuredtext en'

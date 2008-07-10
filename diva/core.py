@@ -33,8 +33,8 @@ from diva.forms import form_filter
 from diva.routing import Routing, redirect_to
 from diva.server import watch_file
 from diva.templating import template_filter
-from diva.utils import builtin_resource, get_decorated_function, \
-                       import_string, parse_bool
+from diva.util import builtin_resource, get_decorated_function, \
+                      import_string, parse_bool
 from genshi.filters.i18n import Translator
 from genshi.template import TemplateLoader
 from webob import Request, Response

@@ -19,7 +19,7 @@ from diva import app
 from diva.http import abort
 from diva.i18n import gettext, ngettext
 from diva.routing import abs_url, path_to
-from diva.utils import decorator, relpath, truncate
+from diva.util import decorator, relpath, truncate
 from genshi import Stream
 from genshi.input import HTML, XML
 from genshi.output import encode, get_serializer

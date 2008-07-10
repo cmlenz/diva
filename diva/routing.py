@@ -18,7 +18,7 @@ from urllib import urlencode, quote
 from diva import app
 from diva.http import abort
 from diva.server import watch_file
-from diva.utils import import_string, relpath
+from diva.util import import_string, relpath
 
 __all__ = ['Routing', 'path_to', 'abs_url', 'redirect_to']
 __docformat__ = 'restructuredtext en'
