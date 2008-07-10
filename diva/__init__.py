@@ -11,9 +11,13 @@
 __all__ = ['app']
 __docformat__ = 'restructuredtext en'
 try:
-    __version__ = __import__('pkg_resources').get_distribution('Diva').version
+    from pkg_resources import get_distribution, ResolutionError
+    try:
+        __version__ = get_distribution('Diva').version
+    except ResolutionError:
+        __version__ = None # unknown
 except ImportError:
-    __version__ = None
+    __version__ = None # unknown
 
 
 class ApplicationProxy(object):

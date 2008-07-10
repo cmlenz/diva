@@ -219,7 +219,7 @@ def style(request, response, name):
 if __name__ == '__main__':
     from diva.server import main
     main(Scratchpad(
-        db_uri = 'http://localhost:5984/scratchpad/',
+        db_uri = 'http://127.0.0.1:5984/scratchpad/',
         csrf_protection = False,
         debug = True,
         doctype = 'html5',
