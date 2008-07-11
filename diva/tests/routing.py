@@ -45,6 +45,21 @@ class AbsUrlTestCase(unittest.TestCase):
     def test_abs_url_from_relative(self):
         self.assertEqual('http://example.com/test/', abs_url('../test/'))
 
+    @with_environ(host='example.com', path_info='/blog/')
+    def test_abs_url_scheme_override(self):
+        self.assertEqual('https://example.com/test/',
+                         abs_url('../test/', scheme='https'))
+
+    @with_environ(host='example.com', path_info='/blog/')
+    def test_abs_url_host_override(self):
+        self.assertEqual('http://example.org/blog/',
+                         abs_url('/blog/', host='example.org'))
+
+    @with_environ(host='example.com', path_info='/blog/')
+    def test_abs_url_scheme_and_host_override(self):
+        self.assertEqual('https://example.org/blog/',
+                         abs_url('/blog/', scheme='https', host='example.org'))
+
 
 class RedirectToTestCase(unittest.TestCase):
 

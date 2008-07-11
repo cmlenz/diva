@@ -14,6 +14,7 @@ import re
 import sys
 from types import FunctionType
 from urllib import urlencode, quote
+from urlparse import urlsplit, urlunsplit
 
 from diva import app
 from diva.http import abort
@@ -305,15 +306,27 @@ class Routing(object):
         return target
 
 
-def abs_url(path):
+def abs_url(path, scheme=None, host=None):
     """Turn a relative path into an absolute URL, taking the URL scheme and
     the host name used for the request into account.
     
     :param path: the relative URL
+    :param scheme: optional URL scheme (such as ``http`` or ``https``) to use
+                   instead of the current scheme
+    :param host: optional host (name and port) to use instead of the current
+                 host
     :return: an absolute URL
     :rtype: ``basestring``
     """
-    return app.ctxt.request.relative_url(path)
+    url = app.ctxt.request.relative_url(path)
+    if scheme or host:
+        parts = list(urlsplit(url))
+        if scheme:
+            parts[0] = scheme
+        if host:
+            parts[1] = host
+        url = urlunsplit(parts)
+    return url
 
 
 def path_to(target, *args, **kwargs):
