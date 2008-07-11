@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 
 from datetime import datetime
+import logging
 import operator
 import os
 try:
@@ -19,6 +20,8 @@ from genshi.input import HTML
 from genshi.filters import HTMLSanitizer
 
 from geddit.model import Link, Comment
+
+log = logging.getLogger('geddit.app')
 
 
 class Geddit(Application):
@@ -62,6 +65,7 @@ def submit(request, response):
         if form.validate(request.POST):
             link = Link(**form.data)
             link.insert()
+            log.info('%r submitted link to %r', link.username, link.url)
             redirect_to(info, link.id)
     return render(errors=form.errors)
 
@@ -89,6 +93,7 @@ def comment(request, response, id):
             form['content'] = markup.render('xhtml')
             comment = Comment(link_id=link.id, **form.data)
             comment.insert()
+            log.info('%r submitted comment on %r', comment.username, link.url)
             if not request.is_xhr:
                 redirect_to(info, link.id)
             return render('_comment.html', comment=comment,
