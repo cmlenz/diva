@@ -243,7 +243,7 @@ class ObjectNode(object):
         self.root = root
         self.name = name
         if type(value) is str:
-            value = value.decode('utf-8', 'replace')
+            value = repr(value)[1:-1]
         self.value = value
         self.path = path
         self.highlight = False
@@ -296,10 +296,7 @@ class ObjectNode(object):
     def short_value(self):
         if self.is_scalar:
             if isinstance(self.value, basestring):
-                value = self.value
-                if not isinstance(self.value, unicode):
-                    value = unicode(self.value, 'utf-8', 'replace')
-                return tag.q(truncate(value, 60)).generate()
+                return tag.q(truncate(self.value, 60)).generate()
             else:
                 return truncate(repr(self.value), 60)
         elif self.is_collection:
