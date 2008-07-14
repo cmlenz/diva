@@ -14,7 +14,6 @@ import traceback
 
 from diva import app
 from diva.http import abort
-from diva.i18n import gettext
 from diva.mail import send_mail, smtp_configured
 from diva.templating import output, render, serialize
 from diva.util import parse_bool
@@ -92,18 +91,20 @@ def _send_error_mail(exc_info, environ):
     request = app.ctxt.request
 
     lines = []
-    lines += [gettext('URL: %(url)s', url=request.url), '', '']
-    lines += [gettext('Traceback:'), '']
+    lines += ['URL: %s' % request.url, '', '']
+    lines += ['Traceback:', '']
     lines += traceback.format_tb(exc_info[2])
     lines += ['', '']
-    lines += [gettext('Environment:'), '']
+    lines += ['Environment:', '']
     for key in sorted(environ.keys()):
         lines += ['%s = %r' % (key, environ[key])]
     text = '\n'.join(lines)
 
     try:
-        send_mail(gettext('[%(host)s] %(type)s: %(value)s',
-                          host=request.host, type=exc_info[0].__name__,
-                          value=exc_info[1]), text, from_address)
+        send_mail('[%(host)s] %(type)s: %(value)s' % {
+            'host': request.host,
+            'type': exc_info[0].__name__,
+            'value': exc_info[1]
+        }, text, from_address)
     except Exception, e:
         log.exception(e)

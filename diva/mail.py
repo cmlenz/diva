@@ -93,7 +93,11 @@ def send_mail(subject, body, from_address, to_addresses=None):
     username = app.config.get('smtp_username')
     password = app.config.get('smtp_password')
     if username and password:
+        log.debug('Using SMTP server %r, authenticating as %r', hostname,
+                  username)
         server.login(username, password)
+    else:
+        log.debug('Using SMTP server %r', hostname)
 
     server.sendmail(from_address, to_addresses, message.as_string())
     server.quit()

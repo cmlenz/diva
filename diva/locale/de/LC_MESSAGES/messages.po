@@ -8,131 +8,116 @@ msgstr ""
 "Project-Id-Version: Diva 0.1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2007-05-21 10:33+0200\n"
-"PO-Revision-Date: 2008-06-19 16:10+0200\n"
+"PO-Revision-Date: 2008-07-14 11:36+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: de <LL@li.org>\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 1.0dev-r400\n"
+"Generated-By: Babel 0.9.3\n"
 
-#: diva/errors.py:92
-#, python-format
-msgid "URL: %(url)s"
-msgstr "URL: %(url)s"
-
-#: diva/errors.py:93
-msgid "Traceback:"
-msgstr "Traceback:"
-
-#: diva/errors.py:96
-msgid "Environment:"
-msgstr "Umgebung:"
-
-#: diva/errors.py:102
-#, python-format
-msgid "[%(host)s] %(type)s: %(value)s"
-msgstr "[%(host)s] %(type)s: %(value)s"
-
-#: diva/forms.py:275
+#: diva/forms.py:279
 #, python-format
 msgid "Please provide at least %(num)s item."
 msgid_plural "Please provide at least %(num)s items."
 msgstr[0] "Bitte geben Sie mindestens %(num)s Einträge ein."
 msgstr[1] "Bitte geben Sie mindestens %(num)s Einträge ein."
 
-#: diva/forms.py:281
+#: diva/forms.py:285
 #, python-format
 msgid "Please provide no more than %(num)s item."
 msgid_plural "Please provide no more than %(num)s items."
 msgstr[0] "Bitte geben Sie nicht mehr als %(num)s Einträge ein."
 msgstr[1] "Bitte geben Sie nicht mehr als %(num)s Einträge ein."
 
-#: diva/forms.py:340
+#: diva/forms.py:344
 #, python-format
 msgid "The value does not match pattern \"%(pattern)s\"."
 msgstr "Der Wert entspricht nicht dem Muster \"%(pattern)s\"."
 
-#: diva/forms.py:347 diva/forms.py:391
+#: diva/forms.py:351 diva/forms.py:395
 msgid "This field is required."
 msgstr "Dieses Feld ist zwingend."
 
-#: diva/forms.py:350
+#: diva/forms.py:354
 #, python-format
 msgid "Please enter at least %(num)d character."
 msgid_plural "Please enter at least %(num)d characters."
 msgstr[0] "Bitte geben Sie mindestens %(num)d Zeichen ein."
 msgstr[1] "Bitte geben Sie mindestens %(num)d Zeichen ein."
 
-#: diva/forms.py:356
+#: diva/forms.py:360
 #, python-format
 msgid "Please enter no more than %(num)d character."
 msgid_plural "Please enter no more than %(num)d characters."
 msgstr[0] "Bitte geben Sie nicht mehr als %(num)d Zeichen ein."
 msgstr[1] "Bitte geben Sie nicht mehr als %(num)d Zeichen ein."
 
-#: diva/forms.py:396
+#: diva/forms.py:400
 msgid "Please enter a whole number."
 msgstr "Bitte geben Sie eine ganze Zahl ein."
 
-#: diva/forms.py:400
+#: diva/forms.py:404
 #, python-format
 msgid "Ensure this value is greater than or equal to %(value)s."
 msgstr "Stellen Sie sicher, dass der Wert größer als oder genau %(value)s ist."
 
-#: diva/forms.py:405
+#: diva/forms.py:409
 #, python-format
 msgid "Ensure this value is less than or equal to %(value)s."
 msgstr "Stellen Sie sicher, dass der Wert kleiner als oder genau %(value)s ist."
 
-#: diva/forms.py:582
+#: diva/forms.py:459
+msgid "No file uploaded"
+msgstr "Keine Datei hochgeladen"
+
+#: diva/forms.py:633
 msgid "Missing or invalid form token. Are cookies enabled?"
 msgstr "Form Token fehlt oder ist ungültig. Sind Cookies aktiviert?"
 
-#: diva/templates/internals/debug.html:8
-#: diva/templates/internals/debug.html:113
+#: diva/templates/_internals/debug.html:8
+#: diva/templates/_internals/debug.html:113
 msgid "Debugger"
 msgstr "Debugger"
 
-#: diva/templates/internals/debug.html:117
+#: diva/templates/_internals/debug.html:117
 msgid "Python Traceback"
 msgstr "Python Traceback"
 
-#: diva/templates/internals/debug.html:122
+#: diva/templates/_internals/debug.html:122
 msgid "Template"
 msgstr "Template"
 
-#: diva/templates/internals/debug.html:135
+#: diva/templates/_internals/debug.html:135
 msgid "Template Context"
 msgstr "Template-Kontext"
 
-#: diva/templates/internals/debug.html:140
+#: diva/templates/_internals/debug.html:140
 msgid "System Information"
 msgstr "Systeminformation"
 
-#: diva/templates/internals/debug_node.html:26
+#: diva/templates/_internals/debug_node.html:26
 msgid "(no members)"
 msgstr "(keine Mitglieder)"
 
-#: diva/templates/internals/debug_tb.html:9
+#: diva/templates/_internals/debug_tb.html:9
 #, python-format
 msgid "File %(name)s, line %(line)s, in"
 msgstr "Datei %(name)s, Zeile %(line)s, in"
 
-#: diva/templates/internals/debug_tb.html:18
+#: diva/templates/_internals/debug_tb.html:18
 msgid "Source:"
 msgstr "Quellcode:"
 
-#: diva/templates/internals/debug_tb.html:28
+#: diva/templates/_internals/debug_tb.html:28
 msgid "Variables:"
 msgstr "Variablen:"
 
-#: diva/templates/internals/sysinfo.html:23
+#: diva/templates/_internals/sysinfo.html:23
 msgid "Package"
 msgstr "Paket"
 
-#: diva/templates/internals/sysinfo.html:24
+#: diva/templates/_internals/sysinfo.html:24
 msgid "Version"
 msgstr "Version"
-

@@ -62,6 +62,8 @@ def main(app, host='127.0.0.1', port=8080, auto_reload=False,
     :param log_level: the default log level
     """
     parser = OptionParser('usage: %prog [options]')
+    parser.add_option('-O', dest='config', action='append',
+                      metavar='name=value', help='set a configuration option')
     parser.add_option('-b', '--host', dest='host',
                       help='hostname or IP address to bind to (default '
                            '%default)')
@@ -70,7 +72,7 @@ def main(app, host='127.0.0.1', port=8080, auto_reload=False,
     parser.add_option('-r', '--auto-reload', dest='auto_reload',
                       action='store_true',
                       help='automatically restart after code changes '
-                           '(default %default)')
+                           '(default off)')
     parser.add_option('-v', '--verbose', action='store_const', dest='log_level',
                       const=logging.DEBUG,
                       help='print as much as possible')
@@ -78,17 +80,23 @@ def main(app, host='127.0.0.1', port=8080, auto_reload=False,
                       const=logging.WARN,
                       help='print as little as possible')
     parser.set_defaults(host=host, port=port, auto_reload=auto_reload,
-                        log_level=log_level)
+                        log_level=log_level, config=[])
     options, args = parser.parse_args()
     if args:
         parser.error('incorrect number of arguments')
 
+    config = {}
+    for option in options.config:
+        name, value = option.split('=')
+        config[name.strip()] = value.strip()
+
     serve(app, host=options.host, port=options.port,
-          auto_reload=options.auto_reload, log_level=options.log_level)
+          auto_reload=options.auto_reload, log_level=options.log_level,
+          **config)
 
 
 def serve(app, host='127.0.0.1', port=8080, auto_reload=False,
-          log_level=logging.INFO):
+          log_level=logging.INFO, **config):
     """Run an application on the standalone development server.
     
     :param app: the application object to run
@@ -97,11 +105,13 @@ def serve(app, host='127.0.0.1', port=8080, auto_reload=False,
     :param auto_reload: whether the server should be automatically restarted
                         when a source file is modified
     :param log_level: the log level
+    :param config: configuration variables to set on the application
     """
     logging.basicConfig(
         format = '[%(levelname)s] %(name)s: %(message)s',
         level = log_level
     )
+    app.config.update(config)
 
     def _serve():
         log.info('Serving %r on %s:%s', app, host, port)
