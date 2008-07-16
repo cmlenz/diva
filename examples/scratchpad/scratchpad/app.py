@@ -24,6 +24,8 @@ from scratchpad.highlight import PygmentsHighlighter
 from scratchpad.prefs import Preferences
 from scratchpad.spam import is_spam
 
+log = logging.getLogger('scratchpad.app')
+
 
 class Scratchpad(Application):
     package = 'scratchpad'
@@ -104,9 +106,13 @@ def post(request, response):
                 snippet.ipaddr = request.remote_addr
                 snippet.store(app.db)
                 if snippet.author != prefs.author:
-                    response.set_cookie('author', snippet.author) # TODO: expires
+                    log.debug('Setting author cookie to %r', snippet.author)
+                    response.set_cookie('author', snippet.author,
+                                        max_age=14*24*60*60) # 2 weeks
                 if snippet.mimetype != prefs.mimetype:
-                    response.set_cookie('mimetype', snippet.mimetype) # TODO: expires
+                    log.debug('Setting mimetype cookie to %r', snippet.mimetype)
+                    response.set_cookie('mimetype', snippet.mimetype,
+                                        max_age=14*24*60*60) # 2 weeks
                 return redirect_to(view, snippet.id)
             else:
                 form.errors[None] = 'Sorry, I think what you\'ve posted may ' \
@@ -165,10 +171,9 @@ def comment(request, response, docid):
             if not is_spam(request, comment.author, comment.content):
                 snippet.store(app.db)
                 if comment.author != prefs.author:
-                    response.set_cookie('author', comment.author) # TODO: expires
-                if request.is_xhr:
-                    return render('_comment.html', comment=snippet.comments[-1],
-                                  num=len(snippet.comments))
+                    log.debug('Setting author cookie to %r', comment.author)
+                    response.set_cookie('author', comment.author,
+                                        max_age=14*24*60*60) # 2 weeks
                 return redirect_to(view, snippet.id)
             else:
                 form.errors[None] = 'Sorry, I think what you\'ve posted may ' \

@@ -9,10 +9,11 @@
 import unittest
 
 def suite():
-    from diva.tests import core, forms, http, routing, templating, util
+    from diva.tests import core, errors, forms, http, routing, templating, util
 
     suite = unittest.TestSuite()
     suite.addTest(core.suite())
+    suite.addTest(errors.suite())
     suite.addTest(forms.suite())
     suite.addTest(http.suite())
     suite.addTest(routing.suite())

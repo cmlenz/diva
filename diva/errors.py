@@ -74,7 +74,7 @@ def error_filter(request, response, chain):
 
     except HTTPException, e:
         response.status_int = e.code
-        response.headers = e.headers
+        response.headers.update(e.headers)
         if e.code >= 400:
             return serialize(error(request, response, sys.exc_info()))
         else:
