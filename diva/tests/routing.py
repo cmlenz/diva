@@ -7,10 +7,11 @@
 # you should have received as part of this distribution.
 
 import doctest
+from StringIO import StringIO
 import unittest
 
 from diva import app, routing
-from diva.routing import Routing, abs_url, path_to, redirect_to
+from diva.routing import Routing, abs_url, path_to, redirect_to, redirect
 from diva.testing import with_app, with_environ
 from webob.exc import HTTPMovedPermanently
 
@@ -19,20 +20,41 @@ class RoutingTestCase(unittest.TestCase):
 
     def test_multi_arg_match(self):
         def view_post(): pass
-        map = Routing()
-        map.add('/blog/{year:\d+}/{month:\d+}/{slug}', view_post,
-                name='view_post')
-        func, params = map.match('/blog/2007/04/routing-test')
+        routing = Routing()
+        routing.add('/blog/{year:\d+}/{month:\d+}/{slug}', view_post,
+                    name='view_post')
+        func, params = routing.match('/blog/2007/04/routing-test')
         self.assertEqual(func, view_post)
         self.assertEqual({'year': 2007, 'month': 4, 'slug': 'routing-test'},
                          params)
 
     def test_multi_arg_generate(self):
         def view_post(): pass
-        map = Routing()
-        map.add('/blog/{year:\d+}/{month:\d+}/{slug}', view_post,
-                name='view_post')
-        path = map.generate(view_post, 2007, 4, 'routing-test')
+        routing = Routing()
+        routing.add('/blog/{year:\d+}/{month:\d+}/{slug}', view_post,
+                    name='view_post')
+        path = routing.generate(view_post, 2007, '%02d' % 4, 'routing-test')
+        self.assertEqual('/blog/2007/04/routing-test', path)
+
+    def test_parse_unnamed_route(self):
+        routing = Routing()
+        routing._parse(StringIO('''\
+/                   -> diva.routing:redirect
+    target = "/foo"
+        '''))
+        func, params = routing.match('/')
+        self.assertEqual(func, redirect)
+        self.assertEqual({'target': '/foo'}, params)
+
+    def test_parse_unnamed_route_indented(self):
+        routing = Routing()
+        routing._parse(StringIO('''\
+            /       -> diva.routing:redirect
+    target = "/foo"
+        '''))
+        func, params = routing.match('/')
+        self.assertEqual(func, redirect)
+        self.assertEqual({'target': '/foo'}, params)
 
 
 class AbsUrlTestCase(unittest.TestCase):

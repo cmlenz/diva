@@ -24,7 +24,7 @@ class RoutingConfLexer(RegexLexer):
         'root': [
             (r'\s+(\n)', Whitespace),
             (r'#.*?$', Comment),
-            (r'^(?:(\w+)(:)(\s+))?(/)',
+            (r'^(?:(\w+)(:))?(\s*)(/)',
              bygroups(Keyword, Punctuation, Whitespace, String), 'path'),
         ],
         'path': [
