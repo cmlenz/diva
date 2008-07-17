@@ -18,7 +18,7 @@
         </dt>
         <dd>
           <py:if test="node.is_string and node.is_expandable">
-            <blockquote>“${node.value}”</blockquote>
+            <blockquote><pre>“${node.value}”</pre></blockquote>
           </py:if>
         </dd>
       </py:for>
