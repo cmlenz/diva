@@ -45,6 +45,7 @@ def is_spam(request, author, *content):
     if resp.read().strip().lower() != 'false':
         log.warning('Akismet says content is spam')
         return True
+    log.info('Akismet says content is okay')
 
 
 def verify_akismet_key(request):
