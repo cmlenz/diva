@@ -9,7 +9,7 @@ from diva.routing import abs_url, path_to, redirect_to
 from diva.templating import output, render
 from genshi.template.text import NewTextTemplate
 
-from blog.model import Post, Ping, Comment
+from divan.model import Post, Ping, Comment
 
 
 @output('moderation/index.html')
