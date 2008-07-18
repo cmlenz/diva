@@ -9,7 +9,7 @@
           href="${path_to('pygments_style', prefs.style)}" />
   </head>
   <body>
-    <h2>${snippet.title}</h2>
+    <h1>${snippet.title}</h1>
     <p class="pubdate">
       ${format.date(snippet.time, "long")}<br />
       ${format.time(snippet.time, "short")}
@@ -65,7 +65,7 @@
     </p>
 
     <div id="feedback">
-      <h3>Comments</h3>
+      <h2>Comments</h2>
       <p py:if="not snippet.comments" class="empty">
         No comments so far.
       </p>

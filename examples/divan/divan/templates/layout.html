@@ -18,7 +18,9 @@
   <py:match path="body" once="true"><body py:attrs="select('@*')">
     <div id="wrap">
       <div id="header">
-        <h1><a href="${path_to('index')}">${app.config.get('blog_title', 'Divan')}</a></h1>
+        <div class="title">
+          <a href="${path_to('index')}">${app.config.get('blog_title', 'Divan')}</a>
+        </div>
         <ul id="navigation">
           <li><a href="${path_to('index')}">Home</a></li>
           <li><a href="${path_to('archives')}">Archives</a></li>

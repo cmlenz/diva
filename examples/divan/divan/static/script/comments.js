@@ -1,7 +1,7 @@
 function loadCommentForm(a, url) {
 	$.get(url, {}, function(html) {
 		var li = a.parents("li:first");
-		var form = li.after("<h4>Add Comment</h4>").next().after(html).next();
+		var form = li.after("<h3>Add Comment</h3>").next().after(html).next();
 		a.hide();
 		form.get(0).scrollIntoView(true);
 		form.find(":input:first").get(0).focus();

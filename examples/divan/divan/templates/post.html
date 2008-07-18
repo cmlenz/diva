@@ -23,12 +23,13 @@
       </li>
     </ul>
     <div class="post">
-      <h2>${post.title}</h2>
+      <h1>${post.title}</h1>
       <p class="pubdate">
         ${format.date(post.published, "long")}<br />
         ${format.time(post.published, "short")}
       </p>
       ${HTML(post.body)}
+
       <py:if test="post.extended">
         <a id="more" />
         ${HTML(post.extended)}
@@ -43,7 +44,7 @@
       </ul>
 
       <div id="feedback" py:if="post.num_pings or post.num_comments or post.allow_comments">
-        <h3>Reactions</h3>
+        <h2>Reactions</h2>
         <p class="empty" py:if="not (post.num_pings + post.num_comments)">
           No comments or pings so far.
         </p>
@@ -51,7 +52,7 @@
           <li py:for="reaction in post.get_reactions()"
               py:choose="reaction.type" class="${reaction.type.lower()}">
             <py:when test="'Ping'" py:with="ping=reaction">
-              <h4>In “<a href="${ping.uri}">${ping.title}</a>”, ${ping.author or 'someone'} says:</h4>
+              <h3>In “<a href="${ping.uri}">${ping.title}</a>”, ${ping.author or 'someone'} says:</h3>
               <p class="pubdate">
                 ${format.date(ping.time, "long")}<br />
                 ${format.time(ping.time, "short")}
@@ -59,7 +60,7 @@
               <blockquote cite="${ping.uri}">${ping.excerpt}</blockquote>
             </py:when>
             <py:when test="'Comment'" py:with="comment=reaction">
-              <h4><a href="${comment.openid}">${comment.author or 'someone'}</a> says:</h4>
+              <h3><a href="${comment.openid}">${comment.author or 'someone'}</a> says:</h3>
               <p class="pubdate">
                 ${format.date(comment.time, "long")}<br />
                 ${format.time(comment.time, "short")}

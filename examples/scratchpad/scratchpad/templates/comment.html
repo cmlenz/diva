@@ -10,10 +10,10 @@
     <form class="comment" action="${path_to('comment', snippet.id)}" method="post">
       <div id="feedback" py:if="preview"
            py:with="author = form['author'] or 'Someone'">
-        <h3>Comments</h3>
+        <h2>Comments</h2>
         <ol>
           <li id="preview" class="comment">
-            <h4><a href="${path_to('by_author', author)}">${author}</a> says:</h4>
+            <h3><a href="${path_to('by_author', author)}">${author}</a> says:</h3>
             <p class="pubdate" py:with="now=datetime.now()">
               ${format.date(now, "long")}<br />
               ${format.time(now, "short")}

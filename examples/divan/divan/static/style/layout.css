@@ -1,12 +1,17 @@
-html, body {
-  background: #e9e9e9;
-  font: normal 90% sans-serif;
-  margin: 0;
+html, body { background: #e9e9e9; font: normal 90% sans-serif; margin: 0;
   padding: 0;
 }
 
-:link, :visited { text-decoration: none; }
+:link, :visited { color: #55B; text-decoration: none; }
 :link:hover, :visited:hover { text-decoration: underline; }
+:link img, :visited img { border: none; }
+
+h1 { font-size: 150%; }
+h2 { color: #666; font-size: 130%; margin-top: 2em; }
+h3 { font-size: 120%; margin-top: 1.5em; }
+h4 { font-size: 120%; font-weight: normal; }
+h5 { font-size: 100%; }
+h6 { color: #666; font-size: 100%; }
 
 table { border-collapse: collapse; caption-side: bottom; margin: 1.3em 0; }
 caption { color: gray; font-size: 95%; font-style: italic;
@@ -24,9 +29,12 @@ tbody td, tbody th { border-right: 1px solid #aaa; border-left: 1px solid #ccc;
 #wrap { margin: 1em auto; max-width: 60em; position: relative; }
 
 #header { padding: 0 1em; }
-#header h1 :link, #header h1 :visited { color: #999; text-decoration: none; }
+#header .title { font-size: 160%; }
+#header .title :link, #header .title :visited { color: #999;
+  text-decoration: none;
+}
 
-#navigation { list-style: none; text-align: right; margin: -2.7em 0 1em; }
+#navigation { list-style: none; text-align: right; margin: -1.2em 0 1em; }
 #navigation li { display: inline; padding: 0 0 0 2em; }
 #navigation li :link, #navigation li :visited { color: #666; }
 
@@ -45,6 +53,7 @@ tbody td, tbody th { border-right: 1px solid #aaa; border-left: 1px solid #ccc;
 
 .pubdate { color: #999; font-size: 90%; margin: -3em 0 0; text-align: right; }
 
+.post { margin-bottom: 2em; }
 .post .info { color: #999; font-size: 95%; list-style: none; margin: 1em 0 3em;
   text-align: center; text-transform: lowercase;
 }

@@ -12,7 +12,7 @@
   <body>
     <div class="post" py:for="post in posts"
          py:with="path = path_to('post', *post.path())">
-      <h2><a href="$path">${post.title}</a></h2>
+      <h1><a href="$path">${post.title}</a></h1>
       <p class="pubdate">
         ${format.date(post.published, "long")}<br />
         ${format.time(post.published, "short")}

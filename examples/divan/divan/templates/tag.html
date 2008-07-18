@@ -18,7 +18,9 @@
         <noscript><button type="submit">Go</button></noscript>
       </label>
     </form>
-    <h2>Posts in “$tag”</h2>
+
+    <h1>Posts in “$tag”</h1>
+
     <dl class="posts">
       <py:for each="post in reversed(posts)">
         <dt><a href="${path_to('post', *post.path())}">${post.title}</a></dt>
@@ -30,7 +32,8 @@
         <dd class="tags" py:if="post.tags">in
           <py:for each="idx, tag in enumerate(sorted(post.tags))">
             <a rel="tag" href="${path_to('tag', tag)}">$tag</a><py:if test="len(post.tags) > idx + 1">,
-          </py:if></py:for></dd>
+          </py:if></py:for>
+        </dd>
       </py:for>
     </dl>
   </body>

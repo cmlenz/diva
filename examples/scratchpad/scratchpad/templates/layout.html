@@ -16,7 +16,9 @@
   <py:match path="body" once="true"><body py:attrs="select('@*')">
     <div id="wrap">
       <div id="header">
-        <h1><a href="${path_to('index')}">Scratchpad</a></h1>
+        <div class="title">
+          <a href="${path_to('index')}">Scratchpad</a>
+        </div>
         <ul id="navigation">
           <li><a href="${path_to('index')}">Home</a></li>
           <li><a href="${path_to('post')}">Post</a></li>

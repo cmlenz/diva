@@ -15,7 +15,7 @@
              py:with="before, line, after = get_source_lines(frame.filename, frame.lineno)">
         <div py:if="before or after"
              style="${not is_last and 'display: none' or None}">
-          <h4>Source:</h4>
+          <h3>Source:</h3>
           <ol start="${frame.lineno - len(before)}">
             <li py:for="line in before"><code>${line or u'\xa0'}</code></li>
             <li class="current"><code>${line or u'\xa0'}</code></li>
@@ -25,7 +25,7 @@
       </py:if>
       <div py:if="locals" class="vars"
            style="${not is_last and 'display: none' or None}">
-        <h4>Variables:</h4>
+        <h3>Variables:</h3>
         <xi:include href="debug_node.html" py:with="node=locals" />
       </div>
     </li>
