@@ -108,18 +108,18 @@
 
   </head>
   <body class="diva.debug">
-    <h2 py:choose="exception">
+    <h1 py:choose="exception">
       <py:when>${exc_type}: ${exc_value}</py:when>
       <py:otherwise>Debugger</py:otherwise>
-    </h2>
+    </h1>
 
     <div py:if="exception and frames" id="traceback">
-      <h3>Python Traceback</h3>
+      <h2>Python Traceback</h2>
       <xi:include href="debug_tb.html" />
     </div>
 
     <div py:if="exception and template" id="traceback">
-      <h3>Template</h3>
+      <h2>Template</h2>
       <div py:if="template.filename and template.lineno"
            py:with="before, line, after = get_source_lines(template.filename,
                                                            template.lineno)">
@@ -132,12 +132,12 @@
     </div>
 
     <div py:if="context" class="vars" id="context">
-      <h3>Template Context</h3>
+      <h2>Template Context</h2>
       <xi:include href="debug_node.html" py:with="node=context" />
     </div>
 
     <div id="dependencies">
-      <h3><a class="toggle" href="#">System Information</a></h3>
+      <h2><a class="toggle" href="#">System Information</a></h2>
       <div><xi:include href="sysinfo.html" /></div>
     </div>
 
