@@ -19,6 +19,7 @@ if __name__ == '__main__':
     basedir = os.path.dirname(__file__)
     main(Application(
         template_dirs = [os.path.join(basedir, 'templates')],
+        csrf_protection = False,
         debug = True,
         routing = Routing() \
             .add('/', index) \

@@ -1,6 +1,8 @@
 <html xmlns:py="http://genshi.edgewall.org/" py:strip="">
+
   <py:match path="head" once="true" buffer="false"><head>
     ${select("*")}
     <link rel="stylesheet" type="text/css" href="${path_to('media', 'layout.css')}" />
   </head></py:match>
+
 </html>
