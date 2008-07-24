@@ -3,20 +3,23 @@
 from datetime import datetime
 import logging
 from math import ceil
+try:
+    from xml.etree import ElementTree as et
+except ImportError:
+    from elementtree import ElementTree as et
 
 from diva import app
 from diva.http import abort, match
 from diva.routing import abs_url, path_to
 from diva.templating import output, render
-import feedparser
-from genshi import HTML
+from genshi.core import Stream, START, END
 from genshi.filters import HTMLSanitizer, Transformer
-from genshi.util import stripentities
+from genshi.input import HTML
+from genshi.path import Path
 
 from divan.model import Post
 
 log = logging.getLogger('divan.publish')
-
 
 @output('publish/service.xml', mimetype='application/atomsvc+xml')
 def service(request, response):
@@ -48,9 +51,8 @@ def collection(request, response, collection):
             )
 
         elif request.method == 'POST':
-            feed = feedparser.parse(request.body)
             post = Post(slug=request.headers.get('Slug'), time=datetime.now())
-            update_post(post, feed.entries[0])
+            _update_post(post, request.body)
             post.store(app.db)
             log.info('Created entry %r', post.title)
 
@@ -88,8 +90,7 @@ def member(request, response, collection, id):
             )
 
         elif request.method == 'PUT':
-            feed = feedparser.parse(request.body)
-            update_post(post, feed.entries[0])
+            _update_post(post, request.body)
             post.store(app.db)
             log.info('Updated entry %r', post.title)
 
@@ -105,13 +106,98 @@ def member(request, response, collection, id):
     abort(404)
 
 
-def update_post(post, entry):
-    post.title = stripentities(entry['title'])
+def _extract_summary(body):
+    html = HTML('<div>' + body + '</div>')
+    return html.select("p[1]//text()").render('text', encoding=None)
+
+
+def _parse_entry(data):
+    retval = {}
+    entry = et.fromstring(data)
+
+    ATOM_NS = 'http://www.w3.org/2005/Atom',
+    APP_NS = 'http://purl.org/atom/app#'
+
+    # TODO: support @type
+    title = entry.find('{%s}title' % ATOM_NS)
+    if title is not None:
+        retval['title'] = title.text
+    else:
+        retval['title'] = None
+
+    # TODO: support @type
+    summary = entry.find('{%s}summary' % ATOM_NS)
+    if summary is not None:
+        retval['summary'] = summary.text
+    else:
+        retval['summary'] = None
+
+    # TODO: support XHTML/XML type, and base64 content
+    content = entry.find('{%s}content' % ATOM_NS)
+    if content is not None:
+        ctype = content.attrib['type']
+        if ctype in ('text', 'html') or ctype.lower().startswith('text/'):
+            content = content.text.strip()
+        retval['content'] = content
+    else:
+        retval['content'] = None
+
+    retval['categories'] = []
+    for category in entry.findall('{%s}category' % ATOM_NS):
+        retval['categories'].append(category.attrib['term'])
+
+    retval['draft'] = False
+    control = entry.find('{%s}control' % APP_NS)
+    if control is not None:
+        draft = control.find('{%s}draft' % APP_NS)
+        if draft is not None and draft.text.strip() == 'yes':
+            retval['draft'] = True
+
+    return retval
+
+
+def _split_body_extended(stream):
+    parts = [[]]
+    stream = iter(stream)
+    test = Path('//hr[@id="more"]').test(ignore_context=True)
+
+    for event in stream:
+        result = test(event, {}, {})
+        if result is True:
+            if event[0] is START:
+                depth = 1
+                while depth > 0:
+                    subevent = stream.next()
+                    if subevent[0] is START:
+                        depth += 1
+                    elif subevent[0] is END:
+                        depth -= 1
+                    test(subevent, {}, {}, updateonly=True)
+            parts.append([])
+        else:
+            parts[-1].append(event)
+
+    for idx, part in enumerate(parts):
+        parts[idx] = Stream(part).render('xhtml', strip_whitespace=False,
+                                         encoding=None).strip()
+    if len(parts) == 1:
+        parts.append(None)
+
+    return tuple(parts[:2])
+
+
+def _update_post(post, data):
+    entry = _parse_entry(data)
+
+    post.title = entry['title']
     post.author = app.ctxt.request.environ.get('REMOTE_USER')
+    post.tags = [tag for tag in entry['categories']]
+
+    body = HTML(entry['content']) | HTMLSanitizer() | \
+           Transformer('.[local-name()="div"]').unwrap()
+    post.body, post.extended = _split_body_extended(body)
+
     if 'summary' in entry:
         post.summary = entry['summary']
-    body = HTML(entry['content'][0].value) | HTMLSanitizer() | \
-           Transformer(".[local-name()='div']").unwrap()
-    post.body = body.render('xhtml', encoding=None,
-                            strip_whitespace=False).strip()
-    post.tags = [tag.term for tag in entry.get('tags', [])]
+    elif not post.summary:
+        post.summary = _extract_summary(post.body)

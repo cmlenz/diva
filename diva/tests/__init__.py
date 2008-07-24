@@ -19,7 +19,6 @@ def suite():
     suite.addTest(routing.suite())
     suite.addTest(templating.suite())
     suite.addTest(util.suite())
-
     return suite
 
 if __name__ == '__main__':

@@ -13,6 +13,7 @@ setup(
 
     packages = find_packages(exclude=['*.tests']),
     include_package_data = True,
+    test_suite = 'divan.tests.suite',
     zip_safe = False,
 
     install_requires = [

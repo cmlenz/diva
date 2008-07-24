@@ -14,6 +14,7 @@
   <summary>${entry.summary}</summary>
   <content type="xhtml"><div xmlns="http://www.w3.org/1999/xhtml" xml:space="preserve">
 ${HTML(entry.body)}<py:if test="entry.extended">
+<hr id="more" />
 ${HTML(entry.extended)}</py:if>
 </div></content>
 </entry>

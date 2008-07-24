@@ -8,11 +8,13 @@ import unicodedata
 from couchdb.schema import Document, Schema, BooleanField, DateTimeField, \
                            IntegerField, TextField, DictField, ListField
 from diva import app
+from genshi.core import Stream, START, END
 from genshi.input import HTML
+from genshi.path import Path
 
 
 class Post(Document):
-    type = TextField()
+    type = TextField(default='Post')
     slug = TextField()
     title = TextField()
     author = TextField(default='anonymous')
@@ -44,12 +46,9 @@ class Post(Document):
                 self.slug)
 
     def store(self, db, update_timestamp=True):
-        self.type = 'Post'
         if not self.slug:
             self.slug = self._make_slug()
-        if not self.summary:
-            self.summary = self._extract_summary()
-        if not self.published:
+        if not self.published and not self.draft:
             self.published = datetime.now()
         if update_timestamp or not self.updated:
             self.updated = datetime.now()
@@ -92,12 +91,6 @@ class Post(Document):
             if row.value['type'] == 'Comment':
                 yield Comment.wrap(row.value)
 
-    def _extract_summary(self):
-        if not self.body:
-            return ''
-        body = HTML('<div>' + self.body + '</div>')
-        return body.select("p[1]//text()").render('text', encoding=None)
-
     def _make_slug(self, sep=u'-'):
         title = unicodedata.normalize('NFKD', self.title)
         slug = title.encode('ascii', 'ignore')
@@ -106,7 +99,7 @@ class Post(Document):
 
 
 class Ping(Document):
-    type = TextField()
+    type = TextField(default='Ping')
     post_id = TextField()
     uri = TextField()
     title = TextField()
@@ -115,15 +108,9 @@ class Ping(Document):
     time = DateTimeField()
     published = BooleanField(default=False)
 
-    def store(self, db):
-        self.type = 'Ping'
-        if not self.time:
-            self.time = datetime.now()
-        Document.store(self, db)
-
 
 class Comment(Document):
-    type = TextField()
+    type = TextField(default='Comment')
     post_id = TextField()
     openid = TextField()
     author = TextField()
@@ -134,9 +121,3 @@ class Comment(Document):
     openid_identity = TextField()
     authenticated = BooleanField(default=False)
     published = BooleanField(default=False)
-
-    def store(self, db):
-        self.type = 'Comment'
-        if not self.time:
-            self.time = datetime.now()
-        Document.store(self, db)
