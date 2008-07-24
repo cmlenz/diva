@@ -7,7 +7,7 @@ function loadCommentForm(a, url) {
 		form.find(":input:first").get(0).focus();
 		function initForm() {
 			form.find("button[@name='cancel']").click(function() {
-				form.fadeOut("fast", function() { a.fadeIn("fast"); form.prev("h4").remove().end().remove() });
+				form.fadeOut("fast", function() { a.fadeIn("fast"); form.prev("h3").remove().end().remove() });
 				$("#preview").fadeOut("fast", function() { $(this).remove(); });
 				return false;
 			});
