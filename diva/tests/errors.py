@@ -11,7 +11,7 @@ import unittest
 
 from diva import app, errors
 from diva.routing import redirect_to
-from diva.testing import with_app, with_environ
+from diva.testing import with_environ
 
 
 class ErrorFilterTestCase(unittest.TestCase):

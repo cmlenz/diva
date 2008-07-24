@@ -6,10 +6,13 @@
 # This software is licensed as described in the file COPYING, which
 # you should have received as part of this distribution.
 
+import logging
 import unittest
 
 def suite():
     from diva.tests import core, errors, forms, http, routing, templating, util
+
+    logging.basicConfig()
 
     suite = unittest.TestSuite()
     suite.addTest(core.suite())

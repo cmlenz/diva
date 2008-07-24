@@ -18,6 +18,7 @@ import socket
 from time import time
 
 from diva import app
+from diva.util import parse_bool
 
 __all__ = ['send_mail', 'smtp_configured']
 __docformat__ = 'restructuredtext en'
@@ -36,32 +37,38 @@ class CachedDNSName(object):
 DNS_NAME = CachedDNSName()
 
 
-def send_mail(subject, body, from_address, to_addresses=None):
+def send_mail(subject, body, from_address, to_addresses=None, quiet=True):
     """Send an email with the specified `subject` and `body` to a set of
     recipients.
-    
+
     This function relies on a number of options being set in the global
     configuration:
-    
+
     ``smtp_server``
         specifies the host name of the SMTP server to use
+    ``smtp_port``
+        specifies the port number of the SMTP server to use
     ``smtp_username``
         the username to use for SMTP authentication
     ``smtp_password``
         the password to use for SMTP authentication
-    
+    ``smtp_tls``
+        whether to use TLS for the SMTP connection
+
     Exceptions raised by the underlying ``smtplib`` module are passed up as-is.
-    
+
     :param subject: the subject of the mail
-    :param body: the body of the mail; either a string or a MIME envelope
+    :param body: the body of the mail; either a string or a ``MIMEBase`` object
     :param from_address: the email address to use for the sender
     :param to_addresses: one or more email addresses (either as a list of
                          strings, or a comma-separated string) that represent
                          the main recipients of the mail
     """
+    config = app.config
+
     if not to_addresses:
         to_addresses = [a.strip() for a in
-                        app.config.get('email_to', '').split(',')]
+                        config.get('email_to', '').split(',')]
 
     log.debug('Send email %r from %r to %r', subject, from_address,
               to_addresses)
@@ -86,21 +93,34 @@ def send_mail(subject, body, from_address, to_addresses=None):
         time(), str(getrandbits(64)), DNS_NAME
     )
 
-    hostname = app.config.get('smtp_server')
-    assert hostname, 'SMTP server name not configured'
-    server = smtplib.SMTP(hostname)
+    try:
+        hostname = config.get('smtp_server')
+        assert hostname, 'SMTP server name not configured'
+        port = app.config.get('smtp_port')
+        if port is not None:
+            port = int(port)
+        server = smtplib.SMTP(hostname, port)
 
-    username = app.config.get('smtp_username')
-    password = app.config.get('smtp_password')
-    if username and password:
-        log.debug('Using SMTP server %r, authenticating as %r', hostname,
-                  username)
-        server.login(username, password)
-    else:
-        log.debug('Using SMTP server %r', hostname)
+        if parse_bool(config.get('smtp_tls')):
+            server.ehlo()
+            server.starttls()
+            server.ehlo()
 
-    server.sendmail(from_address, to_addresses, message.as_string())
-    server.quit()
+        username = config.get('smtp_username')
+        password = config.get('smtp_password')
+        if username and password:
+            log.debug('Using SMTP server %r, authenticating as %r', hostname,
+                      username)
+            server.login(username, password)
+        else:
+            log.debug('Using SMTP server %r', hostname)
+
+        server.sendmail(from_address, to_addresses, message.as_string())
+        server.quit()
+    except Exception, e:
+        if not quiet:
+            raise
+        log.warn('Error sending mail: %s', e, exc_info=True)
 
 
 def smtp_configured():

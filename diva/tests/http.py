@@ -12,7 +12,7 @@ import unittest
 
 from babel.util import UTC
 from diva import app, http
-from diva.testing import with_app, with_environ
+from diva.testing import with_environ
 from webob.exc import HTTPNotModified, HTTPPreconditionFailed
 
 

@@ -10,6 +10,7 @@
 
 from StringIO import StringIO
 
+from diva import app
 from diva.core import Application
 from diva.util import decorator
 
@@ -19,6 +20,7 @@ def make_environ(server_protocol='HTTP/1.0', server_name='127.0.0.1',
                  path_info='/', query_string='', remote_user=None,
                  url_scheme='http', host=None, body='', content_type=None,
                  headers=None):
+    """Create a WSGI environment for testing purposes."""
     environ = {
         'wsgi.version': (1, 0),
         'wsgi.run_once': 0,
@@ -51,28 +53,44 @@ def make_environ(server_protocol='HTTP/1.0', server_name='127.0.0.1',
 
 
 def with_app(cls=Application, **config):
+    """Decorator for test functions that rely on a configured application,
+    potentially based on a specific `Application` subclass.
+    
+    :param cls: the `Application` subclass to use
+    :param config: any configuration options to set on the application
+    :see: `with_environ` for a decorator to set up a request processing context
+          for testing purposes
+    """
     app = cls(**config)
     def decorate(func):
         @decorator(func)
         def wrapper(*args, **kwargs):
-            return func(app, *args, **kwargs)
+            return func(*args, **kwargs)
         return wrapper
     return decorate
 
 
 def with_environ(**kwargs):
+    """Decorator for test functions that need a WSGI environment, for example
+    for code that runs in the context of processing a request.
+    
+    This decorator can be combined with the `with_app` decorator to use a
+    specific `Application` subclass, or an application with specific
+    configuration. In this case, the `with_app` decorator needs to come before
+    the `with_environ` decorator.
+    
+    :param kwargs: options for the WSGI environment, see the parameters of the
+                   `make_environ` function.
+    """
     environ_kwargs = kwargs
     def decorate(func):
         @decorator(func)
         def wrapper(*args, **kwargs):
-            args = list(args)
-            for arg in args:
-                if isinstance(arg, Application):
-                    app = arg
-                    args.remove(arg)
-                    break
-            else:
-                app = Application()
+            try:
+                app.config
+                testapp = app
+            except AttributeError:
+                testapp = Application()
             environ = make_environ(**environ_kwargs)
             app.prepare(environ)
             return func(*args, **kwargs)

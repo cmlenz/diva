@@ -12,7 +12,7 @@ import unittest
 
 from diva import app, routing
 from diva.routing import Routing, abs_url, path_to, redirect_to, redirect
-from diva.testing import with_app, with_environ
+from diva.testing import with_environ
 from webob.exc import HTTPMovedPermanently
 
 
