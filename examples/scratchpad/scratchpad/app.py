@@ -73,8 +73,12 @@ def by_author(request, response, name=None):
 
 @output('by_type.html')
 def by_type(request, response, mimetype=None):
+    try:
+        lexer = get_lexer_for_mimetype(mimetype)
+    except ClassNotFound:
+        abort(404)
     return render(
-        lexer = get_lexer_for_mimetype(mimetype),
+        lexer = lexer,
         snippets = Snippet.view(app.db, '_view/snippets/by_type',
                                 descending=True, count=15)
                                 [(mimetype, '9999'):(mimetype,)]
