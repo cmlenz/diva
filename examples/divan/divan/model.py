@@ -83,6 +83,10 @@ class Post(Document):
     def by_time(cls, **options):
         return cls.view(app.db, '_view/posts/by_time', **options)
 
+    @classmethod
+    def by_update(cls, **options):
+        return cls.view(app.db, '_view/posts/by_update', **options)
+
     def get_reactions(self):
         for row in app.db.view('_view/reactions/by_post') \
                               [[self.id]:[self.id, "9999"]]:

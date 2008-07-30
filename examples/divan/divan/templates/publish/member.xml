@@ -4,13 +4,17 @@
   <title>${entry.title}</title>
   <category py:for="tag in sorted(entry.tags)" term="$tag"
             scheme="${abs_url(path_to('atom_categories'))}"/>
-  <link rel="alternate" type="text/html" href="${abs_url(path_to('post', *entry.path()))}"/>
+  <link py:if="entry.published" rel="alternate" type="text/html"
+        href="${abs_url(path_to('post', *entry.path()))}"/>
   <link rel="edit" href="${abs_url(path_to('atom_member', 'entries', entry.id))}"
         type="application/atom+xml;type=entry"/>
-  <id>${entry.atom_id()}</id>
-  <published>${format.datetime(entry.published, "yyyy-MM-dd'T'HH:mm:ss'Z'")}</published>
+  <id py:if="entry.published">${entry.atom_id()}</id>
+  <published py:if="entry.published">${format.datetime(entry.published, "yyyy-MM-dd'T'HH:mm:ss'Z'")}</published>
   <updated>${format.datetime(entry.updated, "yyyy-MM-dd'T'HH:mm:ss'Z'")}</updated>
   <app:edited>${format.datetime(entry.updated, "yyyy-MM-dd'T'HH:mm:ss'Z'")}</app:edited>
+  <app:control py:if="not entry.published">
+    <app:draft>yes</app:draft>
+  </app:control>
   <summary>${entry.summary}</summary>
   <content type="xhtml"><div xmlns="http://www.w3.org/1999/xhtml" xml:space="preserve">
 ${HTML(entry.body)}<py:if test="entry.extended">

@@ -39,8 +39,8 @@ def collection(request, response, collection):
         if request.method in ('GET', 'HEAD'):
             page = int(request.GET.get('p', '1'))
             offset = (page - 1) * 10
-            results = Post.by_time(eager=True, descending=True, count=10,
-                                   skip=offset)
+            results = Post.by_update(eager=True, descending=True, count=10,
+                                     skip=offset)
             return render(
                 entries = list(results),
                 num_pages = int(ceil(results.total_rows / 10)),
