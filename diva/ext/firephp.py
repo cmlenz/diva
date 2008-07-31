@@ -24,6 +24,7 @@ __docformat__ = 'restructuredtext en'
 class FirePHPHandler(logging.Handler):
 
     LEVEL_MAP = {'DEBUG': 'LOG'}
+    PREFIX = 'X-FirePHP-Data-'
     USER_AGENT_RE = re.compile(r'\sFirePHP\/([\.|\d]*)\s?')
 
     def emit(self, record):
@@ -32,16 +33,17 @@ class FirePHPHandler(logging.Handler):
             return
         response = app.ctxt.response
 
+        prefix = self.PREFIX
         counter = request.environ.get('diva.firephp_counter', 2)
 
         if counter <= 2:
-            response.headers['X-FirePHP-Data-100000000001'] = '{'
-            response.headers['X-FirePHP-Data-300000000001'] = '"FirePHP.Firebug.Console":['
-            response.headers['X-FirePHP-Data-399999999999'] = '["__SKIP__"]],'
-            response.headers['X-FirePHP-Data-999999999999'] = '"__SKIP__":"__SKIP__"}'
+            response.headers[prefix + '100000000001'] = '{'
+            response.headers[prefix + '300000000001'] = '"FirePHP.Firebug.Console":['
+            response.headers[prefix + '399999999999'] = '["__SKIP__"]],'
+            response.headers[prefix + '999999999999'] = '"__SKIP__":"__SKIP__"}'
 
-        prefix = '3' + str(int(time()))[-3:] + ('%08d' % counter)
-        response.headers['X-FirePHP-Data-' + prefix] = dumps([
+        msgid = '3' + str(int(time()))[-3:] + ('%08d' % counter)
+        response.headers[prefix + msgid] = dumps([
             self.LEVEL_MAP.get(record.levelname, record.levelname),
             record.getMessage()
         ]) + ','
