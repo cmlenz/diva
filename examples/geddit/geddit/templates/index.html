@@ -24,6 +24,8 @@
       </li>
     </ol>
 
-    <p><a class="action" href="${path_to('submit')}">Submit new link</a></p>
+    <p py:if="principal.can('submit_link')">
+      <a class="action" href="${path_to('submit')}">Submit new link</a>
+    </p>
   </body>
 </html>

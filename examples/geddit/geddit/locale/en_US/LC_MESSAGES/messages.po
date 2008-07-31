@@ -8,98 +8,109 @@ msgstr ""
 "Project-Id-Version: Geddit 1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
 "POT-Creation-Date: 2008-06-17 16:00+0200\n"
-"PO-Revision-Date: 2008-07-08 19:03+0200\n"
+"PO-Revision-Date: 2008-07-31 18:21+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: en_US <LL@li.org>\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 1.0dev-r411\n"
+"Generated-By: Babel 1.0dev-r431\n"
 
-#: geddit/templates/_comment.html:3
+#: geddit/templates/_comment.html:2
 #, python-format
 msgid ""
 "Comment by [1:%(name)s]\n"
 "  at %(time)s"
 msgstr ""
 
-#: geddit/templates/_form.html:5 geddit/templates/submit.html:14
-msgid "Your name:"
-msgstr ""
-
-#: geddit/templates/_form.html:11
-msgid "Comment:"
-msgstr ""
-
-#: geddit/templates/_form.html:15
-msgid "You can use HTML tags here for formatting."
-msgstr ""
-
-#: geddit/templates/_form.html:20 geddit/templates/submit.html:34
-msgid "Submit"
-msgstr ""
-
-#: geddit/templates/_form.html:21 geddit/templates/submit.html:35
-msgid "Cancel"
-msgstr ""
-
-#: geddit/templates/comment.html:7 geddit/templates/comment.html:10
+#: geddit/templates/comment.html:5 geddit/templates/comment.html:8
 #, python-format
 msgid "Comment on “%(title)s”"
 msgstr ""
 
-#: geddit/templates/comment.html:11
+#: geddit/templates/comment.html:9
 msgid "In reply to"
 msgstr ""
 
-#: geddit/templates/comment.html:12
+#: geddit/templates/comment.html:10
 msgid "at"
 msgstr ""
 
-#: geddit/templates/index.html:7 geddit/templates/index.html:12
+#: geddit/templates/comment.html:16 geddit/templates/submit.html:13
+msgid "Your name:"
+msgstr ""
+
+#: geddit/templates/comment.html:22
+msgid "Comment:"
+msgstr ""
+
+#: geddit/templates/comment.html:26
+msgid "You can use HTML tags here for formatting."
+msgstr ""
+
+#: geddit/templates/comment.html:31 geddit/templates/submit.html:33
+msgid "Submit"
+msgstr ""
+
+#: geddit/templates/comment.html:32 geddit/templates/submit.html:34
+msgid "Cancel"
+msgstr ""
+
+#: geddit/templates/index.html:6 geddit/templates/index.html:11
 msgid "News"
 msgstr ""
 
-#: geddit/templates/index.html:8 geddit/templates/layout.html:7
+#: geddit/templates/index.html:7 geddit/templates/layout.html:8
 msgid "Geddit"
 msgstr ""
 
-#: geddit/templates/index.html:17 geddit/templates/info.html:53
+#: geddit/templates/index.html:16 geddit/templates/info.html:14
 #, python-format
 msgid "posted by %(user)s at %(time)s"
 msgstr ""
 
-#: geddit/templates/index.html:21
+#: geddit/templates/index.html:20
 #, python-format
 msgid "%(num)s comment"
 msgid_plural "%(num)s comments"
 msgstr[0] ""
 msgstr[1] ""
 
-#: geddit/templates/index.html:28 geddit/templates/submit.html:7
-#: geddit/templates/submit.html:10
+#: geddit/templates/index.html:28 geddit/templates/submit.html:6
+#: geddit/templates/submit.html:9
 msgid "Submit new link"
 msgstr ""
 
-#: geddit/templates/info.html:62
+#: geddit/templates/info.html:23
 msgid "Add comment"
 msgstr ""
 
-#: geddit/templates/layout.html:26
+#: geddit/templates/layout.html:23
+#, python-format
+msgid "Logged in as %(name)s"
+msgstr ""
+
+#: geddit/templates/layout.html:24
+msgid "Log out"
+msgstr ""
+
+#: geddit/templates/layout.html:27
+msgid "Log in"
+msgstr ""
+
+#: geddit/templates/layout.html:36
 msgid "© 2007-2008 Christopher Lenz"
 msgstr ""
 
-#: geddit/templates/submit.html:20
+#: geddit/templates/submit.html:19
 msgid "Link URL:"
 msgstr ""
 
-#: geddit/templates/submit.html:26
+#: geddit/templates/submit.html:25
 msgid "Title:"
 msgstr ""
 
-#~ msgid ""
-#~ "[1:%(name)s]\n"
-#~ "  at %(time)s"
+#~ msgid "Logged in as"
 #~ msgstr ""
 

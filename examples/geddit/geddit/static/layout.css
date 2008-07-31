@@ -16,6 +16,10 @@ form label { color: #666; font-size: 90%; }
 #wrap { background: #fff; width: 800px; margin: 30px auto; }
 #content { border-left: 10px solid #b00; min-height: 240px; padding: 10px; }
 #header img { float: right; margin-top: -21px; margin-right: -37px; }
+#auth { color: #999; font-size: 90%; position: absolute; top: 10px;
+  padding-left: 20px;
+}
+#auth :link, #auth :visited { color: #666; }
 
 #footer { background: #4A4D4D; border-top: 2px solid #333; font-size: x-small;
   padding: 3px; text-align: center;

@@ -8,14 +8,18 @@ msgstr ""
 "Project-Id-Version: Diva 0.1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2007-05-21 10:33+0200\n"
-"PO-Revision-Date: 2008-07-14 11:36+0200\n"
+"PO-Revision-Date: 2008-07-31 18:22+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: de <LL@li.org>\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 0.9.3\n"
+"Generated-By: Babel 1.0dev-r431\n"
+
+#: diva/auth.py:133
+msgid "Invalid username or password"
+msgstr "Ungültiger Benutzername oder falsches Passwort"
 
 #: diva/forms.py:279
 #, python-format
@@ -76,6 +80,19 @@ msgstr "Keine Datei hochgeladen"
 msgid "Missing or invalid form token. Are cookies enabled?"
 msgstr "Form Token fehlt oder ist ungültig. Sind Cookies aktiviert?"
 
+#: diva/templates/login.html:6 diva/templates/login.html:9
+#: diva/templates/login.html:25
+msgid "Log in"
+msgstr "Anmelden"
+
+#: diva/templates/login.html:13
+msgid "User name:"
+msgstr "Benutzername:"
+
+#: diva/templates/login.html:18
+msgid "Password:"
+msgstr "Passwort:"
+
 #: diva/templates/_internals/debug.html:8
 #: diva/templates/_internals/debug.html:113
 msgid "Debugger"
@@ -121,3 +138,4 @@ msgstr "Paket"
 #: diva/templates/_internals/sysinfo.html:24
 msgid "Version"
 msgstr "Version"
+

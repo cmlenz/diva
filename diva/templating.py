@@ -54,6 +54,9 @@ def output(templatename=None, method=None, mimetype=None, encoding=None,
             else:
                 app.ctxt.template = None
 
+            ctxt = Context(**DEFAULT_CTXT.copy())
+            app.ctxt.context = ctxt
+
             stream = func(*args, **kwargs)
             is_stream = isinstance(stream, Stream)
 
@@ -196,7 +199,7 @@ def separated(items, separator=', '):
     yield last, None
 
 
-defaults = {
+DEFAULT_CTXT = {
     'app': app,
 
     # helper functions
@@ -243,10 +246,8 @@ def render(*args, **kwargs):
         app.ctxt.template = app.templates.load(args[0])
     log.debug('Render with variables %r', kwargs.keys())
 
-    data = defaults.copy()
-    data.update(request=app.ctxt.request, response=app.ctxt.response, **kwargs)
-    ctxt = Context(**data)
-    app.ctxt.context = ctxt
+    ctxt = app.ctxt.context
+    ctxt.push(dict(request=app.ctxt.request, response=app.ctxt.response, **kwargs))
 
     template = app.ctxt.template
     assert template, 'No template specified'

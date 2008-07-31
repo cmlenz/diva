@@ -11,11 +11,14 @@ except ImportError:
     import sqlite3
 
 from diva import app
+from diva.auth import AuthMixIn, Principal, make_ticket, require, authn_filter
 from diva.core import Application
-from diva.forms import Form, TextValidator
-from diva.http import abort
+from diva.errors import error_filter
+from diva.forms import Form, TextValidator, form_filter
+from diva.http import abort, caching_filter
+from diva.i18n import l10n_filter
 from diva.routing import redirect_to
-from diva.templating import output, render
+from diva.templating import output, render, template_filter
 from genshi.input import HTML
 from genshi.filters import HTMLSanitizer
 
@@ -24,7 +27,7 @@ from geddit.model import Link, Comment
 log = logging.getLogger('geddit.app')
 
 
-class Geddit(Application):
+class Geddit(Application, AuthMixIn):
     package = 'geddit'
 
     def __init__(self, db_path=None, **kwargs):
@@ -35,6 +38,12 @@ class Geddit(Application):
         )
         self.config['db_path'] = db_path
 
+    def authenticate(self, username, password=None):
+        return Principal(username)
+
+    def is_authorized(self, principal, action=None, resource=None):
+        return not principal.is_anonymous
+
     def db(self):
         if not hasattr(self.ctxt, 'db'):
             con = sqlite3.connect(self.config['db_path'])
@@ -43,6 +52,16 @@ class Geddit(Application):
             self.ctxt.db = con
         return self.ctxt.db
     db = property(db)
+
+    def get_filters(self, environ):
+        return [
+            error_filter,       # Catch exceptions and display error page
+            template_filter,    # Serialize template output
+            l10n_filter,        # Perform localization
+            authn_filter,       # Perform authentication
+            caching_filter,     # Apply cache-control headers
+            form_filter,        # Automatic CSRF protection
+        ]
 
 
 @output('index.html')
@@ -58,6 +77,7 @@ class LinkForm(Form):
 
 @output('submit.html')
 def submit(request, response):
+    require(action='submit_link')
     form = LinkForm()
     if request.method == 'POST':
         if 'cancel' in request.POST:

@@ -224,7 +224,12 @@ class Application(object):
         self.ctxt.environ = environ
         self.ctxt.request = Request(environ, charset='utf-8')
         self.ctxt.response = Response()
-        self.ctxt.filters = self.get_filters(environ)
+
+        filters = self.get_filters(environ)
+        for cls in type(self).__bases__:
+            if hasattr(cls, 'contribute_filters'):
+                cls.contribute_filters(self, filters)
+        self.ctxt.filters = filters
 
     def get_filters(self, environ):
         """Return the list of request filters for the given request.
