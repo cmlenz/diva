@@ -24,11 +24,6 @@ try:
 except ImportError:
     WSGIServer = None
 
-try:
-    from diva.ext.firephp import FirePHPHandler
-except ImportError:
-    FirePHPHandler = None
-
 __all__ = ['serve', 'watch_file']
 __docformat__ = 'restructuredtext en'
 
@@ -116,8 +111,11 @@ def serve(app, host='127.0.0.1', port=8080, auto_reload=False,
         format = '[%(levelname)s] %(name)s: %(message)s',
         level = log_level
     )
-    if FirePHPHandler is not None:
+    try:
+        from diva.ext.firephp import FirePHPHandler
         logging.root.addHandler(FirePHPHandler())
+    except ImportError, e:
+        pass
 
     app.config.update(config)
 
