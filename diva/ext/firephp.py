@@ -6,7 +6,7 @@
 # This software is licensed as described in the file COPYING, which
 # you should have received as part of this distribution.
 
-"""Logging handler that sends log messages to Firefix over the Firebug and
+"""Logging handler that sends log messages to Firefox over the Firebug and
 FirePHP extensions. See <http://www.firephp.org/> for more information.
 """
 
