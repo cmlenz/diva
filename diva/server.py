@@ -107,13 +107,19 @@ def serve(app, host='127.0.0.1', port=8080, auto_reload=False,
     :param log_level: the log level
     :param config: configuration variables to set on the application
     """
-    logging.basicConfig(
-        format = '[%(levelname)s] %(name)s: %(message)s',
-        level = log_level
+    # Set up logging
+    logging.root.setLevel(logging.DEBUG)
+    console = logging.StreamHandler()
+    console.setLevel(log_level)
+    console.setFormatter(
+        logging.Formatter('[%(levelname)s] %(name)s: %(message)s')
     )
+    logging.root.addHandler(console)
     try:
         from diva.ext.firephp import FirePHPHandler
-        logging.root.addHandler(FirePHPHandler())
+        firephp = FirePHPHandler()
+        firephp.setLevel(logging.DEBUG)
+        logging.root.addHandler(firephp)
     except ImportError, e:
         pass
 
