@@ -14,7 +14,7 @@ import os
 
 from babel import Locale, UnknownLocaleError
 from babel.support import Format, LazyProxy, Translations, UTC
-from diva import app
+from diva import app, filters
 from diva.server import watch_file
 from diva.util import builtin_resource
 
@@ -73,6 +73,7 @@ def ngettext_noop(singular, plural, num, **kwargs):
     return retval
 
 
+@filters.register(requires='templating', provides='localization')
 def l10n_filter(request, response, chain):
     """Request filter that handles locale negotiation and sets up various parts
     of the infrastructure for localization.

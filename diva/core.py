@@ -27,6 +27,7 @@ except ImportError:
     from dummy_threading import local
 
 from diva.errors import error_filter
+from diva.filters import compare_filters
 from diva.http import abort, caching_filter
 from diva.i18n import gettext, l10n_filter
 from diva.forms import form_filter
@@ -220,15 +221,19 @@ class Application(object):
             from dummy_threading import local
             self.ctxt = local()
 
+        # Assemble the list of request filters to apply
+        filters = self.get_filters(environ)
+        for cls in type(self).__bases__:
+            if hasattr(cls, 'contribute_filters'):
+                filters += cls.contribute_filters(self, environ)
+        filters = self.get_filters(environ)
+        filters.sort(compare_filters)
+        log.debug('Applying request filters %r', [f.__name__ for f in filters])
+
         # Register request-local proxy variables
         self.ctxt.environ = environ
         self.ctxt.request = Request(environ, charset='utf-8')
         self.ctxt.response = Response()
-
-        filters = self.get_filters(environ)
-        for cls in type(self).__bases__:
-            if hasattr(cls, 'contribute_filters'):
-                cls.contribute_filters(self, filters)
         self.ctxt.filters = filters
 
     def get_filters(self, environ):

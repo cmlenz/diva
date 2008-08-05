@@ -13,7 +13,7 @@ from datetime import datetime, timedelta
 from email.Utils import formatdate
 import logging
 
-from diva import app
+from diva import app, filters
 from diva.util import decorator
 from webob.exc import status_map
 
@@ -154,6 +154,7 @@ def match(etag=None, last_modified=None):
             abort(304)
 
 
+@filters.register(provides='caching')
 def caching_filter(request, response, chain):
     """Request filter that adds standard cache disabling headers to responses
     that have no explicit cache control.

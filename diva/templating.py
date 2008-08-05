@@ -15,7 +15,7 @@ from itertools import groupby
 import logging
 from operator import attrgetter, itemgetter
 
-from diva import app
+from diva import app, filters
 from diva.http import abort
 from diva.i18n import gettext, ngettext
 from diva.routing import abs_url, path_to
@@ -265,6 +265,7 @@ def serialize(stream):
     return output
 
 
+@filters.register(requires='error-handling', provides='templating')
 def template_filter(request, response, chain):
     """Request filter that serializes a Genshi template output stream."""
     return serialize(chain.next()(request, response, chain))

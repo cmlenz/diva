@@ -79,7 +79,7 @@ import re
 from types import FunctionType
 from unicodedata import normalize
 
-from diva import app
+from diva import app, filters
 from diva.http import abort
 from diva.i18n import gettext, ngettext
 from diva.util import parse_bool
@@ -614,6 +614,8 @@ class Form(object):
         return not errors
 
 
+@filters.register(requires=['templating', 'localization'],
+                  provides='form-processing')
 def form_filter(request, response, chain):
     protect = parse_bool(app.config.get('csrf_protection', True))
     if protect:

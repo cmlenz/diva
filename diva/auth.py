@@ -42,7 +42,7 @@ except ImportError:
     from md5 import new as md5
 from time import time
 
-from diva import app
+from diva import app, filters
 from diva.forms import Form, TextValidator, ValidationError
 from diva.http import abort
 from diva.i18n import gettext
@@ -125,8 +125,8 @@ class AuthMixIn(object):
         """
         return True
 
-    def contribute_filters(self, filters):
-        return filters.insert(2, authn_filter)
+    def contribute_filters(self, environ):
+        return [authn_filter]
 
 
 def require(action=None, resource=None):
@@ -184,6 +184,7 @@ def logout(request, response):
     redirect_to(back_url or request.application_url)
 
 
+@filters.register(requires='templating', provides='authentication')
 def authn_filter(request, response, chain):
     config = app.config
     remote_user = request.environ.get('REMOTE_USER')
