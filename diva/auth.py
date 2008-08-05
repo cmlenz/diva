@@ -43,6 +43,7 @@ except ImportError:
 from time import time
 
 from diva import app, filters
+from diva.core import ApplicationMixIn
 from diva.forms import Form, TextValidator, ValidationError
 from diva.http import abort
 from diva.i18n import gettext
@@ -95,7 +96,7 @@ class Anonymous(Principal):
 Anonymous = Anonymous()
 
 
-class AuthMixIn(object):
+class AuthMixIn(ApplicationMixIn):
     """Mixin class for application subclasses to add basic authentication and
     authorization capabilities.
     """
@@ -125,7 +126,7 @@ class AuthMixIn(object):
         """
         return True
 
-    def contribute_filters(self, environ):
+    def contribute_filters(self):
         return [authn_filter]
 
 

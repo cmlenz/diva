@@ -227,12 +227,17 @@ class Application(object):
         self.ctxt.response = Response()
 
         # Assemble the list of request filters to apply
-        filters = self.get_filters(environ)
-        for cls in type(self).__bases__:
-            if hasattr(cls, 'contribute_filters'):
-                filters += list(cls.contribute_filters(self, environ))
-        filters = self.get_filters(environ)
-        filters.sort(compare_filters)
+        filters = set(self.get_filters(environ))
+        def collect_filters(cls):
+            for base in cls.__bases__:
+                if base is Application or base is ApplicationMixIn:
+                    continue
+                if issubclass(base, ApplicationMixIn):
+                    filters.update(base.contribute_filters(self))
+                if base.__bases__:
+                    collect_filters(base)
+        collect_filters(type(self))
+        filters = list(sorted(filters, compare_filters))
         log.debug('Applying request filters %r', [f.__name__ for f in filters])
         self.ctxt.filters = filters
 
@@ -304,3 +309,9 @@ class Application(object):
 
         # Invoke the handler
         return function(request, response, **kwargs)
+
+
+class ApplicationMixIn(object):
+
+    def contribute_filters(self):
+        return []

@@ -53,16 +53,6 @@ class Geddit(Application, AuthMixIn):
         return self.ctxt.db
     db = property(db)
 
-    def get_filters(self, environ):
-        return [
-            error_filter,       # Catch exceptions and display error page
-            template_filter,    # Serialize template output
-            l10n_filter,        # Perform localization
-            authn_filter,       # Perform authentication
-            caching_filter,     # Apply cache-control headers
-            form_filter,        # Automatic CSRF protection
-        ]
-
 
 @output('index.html')
 def index(request, response):
