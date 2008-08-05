@@ -140,11 +140,16 @@ def _extract_traceback(tb):
             del frames[:]
             tb_hide = tb_hide[6:]
         if not tb_hide:
+            f_locals = tb.tb_frame.f_locals
+            f_code = tb.tb_frame.f_code
             frames.append({
-                'filename': tb.tb_frame.f_code.co_filename,
+                'filename': f_code.co_filename,
                 'lineno': tb.tb_lineno,
-                'locals': tb.tb_frame.f_locals,
-                'name': tb.tb_frame.f_code.co_name,
+                'locals': f_locals,
+                'name': f_code.co_name,
+                'args': [
+                    f_code.co_varnames[i] for i in range(f_code.co_argcount)
+                ]
             })
         tb = tb.tb_next
     return frames
