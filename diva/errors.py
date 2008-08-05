@@ -41,7 +41,7 @@ def error(request, response, exc_info):
         return render(error=exc_info[1])
 
 
-@filters.register(provides='error-handling')
+@filters.register('error-handling')
 def error_filter(request, response, chain):
     debug_enabled = parse_bool(app.config.get('debug'))
     try:

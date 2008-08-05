@@ -7,23 +7,28 @@
 # you should have received as part of this distribution.
 
 def compare_filters(filter1, filter2):
-    for feature in filter2.requires:
-        if feature in filter1.provides:
-            return -1
-    for feature in filter1.requires:
-        if feature in filter2.provides:
-            return 1
+    if any(req for req in filter2.requires if req == filter1.provides):
+        return -1
+    if any(req for req in filter1.requires if req == filter2.provides):
+        return 1
     return cmp(len(filter1.requires), len(filter2.requires))
 
-def register(requires=(), provides=()):
+def register(provides, requires=()):
+    """Decorator for registering a request filter.
+    
+    Request filter registration is used for determining the appropriate order
+    for request filters based on their dependencies.
+    
+    :param provides: a string identifying the service provided by the filter
+    :param requires: a string, or a sequence of strings, identifying services
+                     this filter depends on for proper operation
+    """
     if not isinstance(requires, (list, tuple)):
         requires = (requires,)
-    if not isinstance(provides, (list, tuple)):
-        provides = (provides,)
 
     def decorate(func):
         func.requires = tuple(requires)
-        func.provides = tuple(provides)
+        func.provides = provides
         return func
 
     return decorate

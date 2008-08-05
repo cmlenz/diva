@@ -185,7 +185,7 @@ def logout(request, response):
     redirect_to(back_url or request.application_url)
 
 
-@filters.register(requires='templating', provides='authentication')
+@filters.register('authentication', requires='templating')
 def authn_filter(request, response, chain):
     config = app.config
     remote_user = request.environ.get('REMOTE_USER')

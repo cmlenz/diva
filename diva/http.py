@@ -154,7 +154,7 @@ def match(etag=None, last_modified=None):
             abort(304)
 
 
-@filters.register(provides='caching')
+@filters.register('caching')
 def caching_filter(request, response, chain):
     """Request filter that adds standard cache disabling headers to responses
     that have no explicit cache control.

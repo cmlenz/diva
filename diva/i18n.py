@@ -73,7 +73,7 @@ def ngettext_noop(singular, plural, num, **kwargs):
     return retval
 
 
-@filters.register(requires='templating', provides='localization')
+@filters.register('localization', requires='templating')
 def l10n_filter(request, response, chain):
     """Request filter that handles locale negotiation and sets up various parts
     of the infrastructure for localization.

@@ -274,7 +274,7 @@ def serialize(stream):
     return output
 
 
-@filters.register(requires='error-handling', provides='templating')
+@filters.register('templating', requires='error-handling')
 def template_filter(request, response, chain):
     """Request filter that serializes a Genshi template output stream."""
     prepare_context(request=request, response=response)
