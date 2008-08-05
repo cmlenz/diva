@@ -221,19 +221,19 @@ class Application(object):
             from dummy_threading import local
             self.ctxt = local()
 
-        # Assemble the list of request filters to apply
-        filters = self.get_filters(environ)
-        for cls in type(self).__bases__:
-            if hasattr(cls, 'contribute_filters'):
-                filters += cls.contribute_filters(self, environ)
-        filters = self.get_filters(environ)
-        filters.sort(compare_filters)
-        log.debug('Applying request filters %r', [f.__name__ for f in filters])
-
         # Register request-local proxy variables
         self.ctxt.environ = environ
         self.ctxt.request = Request(environ, charset='utf-8')
         self.ctxt.response = Response()
+
+        # Assemble the list of request filters to apply
+        filters = self.get_filters(environ)
+        for cls in type(self).__bases__:
+            if hasattr(cls, 'contribute_filters'):
+                filters += list(cls.contribute_filters(self, environ))
+        filters = self.get_filters(environ)
+        filters.sort(compare_filters)
+        log.debug('Applying request filters %r', [f.__name__ for f in filters])
         self.ctxt.filters = filters
 
     def get_filters(self, environ):
