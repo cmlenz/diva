@@ -102,30 +102,17 @@ def debug(request, response, exc_info=None, path=None, token=None):
 
         tmpl_data['exception'] = True
         tmpl_data['exc_type'] = type(exc).__name__
+        tmpl_data['exc_value'] = exc_info[1]
         tmpl_data['get_source_lines'] = _get_source_lines
 
         frames = []
-        if isinstance(exc, (ParseError, TemplateSyntaxError)):
-            tmpl_data['exc_value'] = exc.msg
-            tmpl_data['template'] = {
-                'filename': exc.filename,
-                'lineno': exc.lineno
-            }
-
-        else:
-            tmpl_data['exc_value'] = exc_info[1]
-            tmpl_data['template'] = None
-
-            tb = exc_info[2]
-            tbid = str(id(tb))
-            frames = []
-            for frame in _extract_traceback(exc_info[2]):
-                flocals = ObjectTree(frame['locals'], tbid)
-                cache_key = token + ':' + tbid
-                _cache[cache_key] = flocals
-                _cache_bytime[datetime.now()] = cache_key
-                frames.append((frame, flocals))
-                tb = tb.tb_next
+        for frame in _extract_traceback(exc_info[2]):
+            tbid = str(id(frame))
+            flocals = ObjectTree(frame['locals'], tbid)
+            cache_key = token + ':' + tbid
+            _cache[cache_key] = flocals
+            _cache_bytime[datetime.now()] = cache_key
+            frames.append((frame, flocals))
 
         tmpl_data['frames'] = frames
 
@@ -134,11 +121,24 @@ def debug(request, response, exc_info=None, path=None, token=None):
 
 def _extract_traceback(tb):
     frames = []
+    hidden = False
     while tb:
         tb_hide = tb.tb_frame.f_locals.get('__traceback_hide__')
         if tb_hide in ('before', 'before_and_this'):
             del frames[:]
-            tb_hide = tb_hide[6:]
+            hidden = False
+            if tb_hide == 'before_and_this':
+                continue
+        elif tb_hide in ('reset', 'reset_and_this'):
+            hidden = False
+            if tb_hide == 'reset_and_this':
+                continue
+        elif tb_hide in ('after', 'after_and_this'):
+            hidden = True
+            if tb_hide == 'after_and_this':
+                continue
+        elif hidden:
+            continue
         if not tb_hide:
             f_locals = tb.tb_frame.f_locals
             f_code = tb.tb_frame.f_code

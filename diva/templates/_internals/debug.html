@@ -17,7 +17,7 @@
       div.vars dt { color: #666; margin: .3em 0; padding-left: 20px; }
       div.vars dt.highlight { background: #f4f4f4; }
       div.vars dt.highlight span.name { color: #000; font-weight: bold; }
-      div.vars dt :link, div.vars dt :visited { border: none; color: #333; text-decoration: none; }
+      div.vars dt a { border: none; color: #333; text-decoration: none; }
       div.vars dt .toggle { margin-left: -20px; }
       div.vars dt strong { background: #e9e9e9; }
       div.vars dd { margin-left: 2em; padding: 0; }
@@ -32,8 +32,9 @@
       .toggle { background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAsAAAALCAMAAACecocUAAAABGdBTUEAANbY1E9YMgAAABl0RVh0U29mdHdhcmUAQWRvYmUgSW1hZ2VSZWFkeXHJZTwAAAAYUExURXNzc5aWlvj4+NDQ0IWFha6urubm5v///wTD5k8AAAAIdFJOU/////////8A3oO9WQAAADRJREFUeNpiYGdmhwEGdkZGNjibgYGFlQnOBvKYmeBsCA/GZmBgxCKOUI8wB9l8hL0AAQYAg7oCBJiyXXMAAAAASUVORK5CYII=) no-repeat 0 50%; padding-left: 20px; }
       .expanded { background-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAsAAAALCAMAAACecocUAAAABGdBTUEAANbY1E9YMgAAABl0RVh0U29mdHdhcmUAQWRvYmUgSW1hZ2VSZWFkeXHJZTwAAAAYUExURXNzc5aWlvj4+NDQ0IWFha6urubm5v///wTD5k8AAAAIdFJOU/////////8A3oO9WQAAAD1JREFUeNpEyUkSADAIAkEUE/7/46jZOHUx0B9o2DNCz4JmNGOmNdpDZa8Q3hbT1HaGutsZqGs3fz5bAgwAcooCBMDS/94AAAAASUVORK5CYII=); }
 
+      #dependencies { margin: 2em 0 0; }
       #dependencies h3 { margin-bottom: .5em; }
-      #dependencies h3 :link, #dependencies h3 :visited { color: inherit; text-decoration: inherit; }
+      #dependencies h3 a { color: inherit; text-decoration: inherit; }
       #dependencies div { padding-left: 20px; }
       #dependencies table { border: 1px solid #eee; border-collapse: collapse; font-size: 90%; margin: 0; width: auto; }
       #dependencies thead th { background: #eee; color: #666; padding: .1em .5em; }
@@ -65,27 +66,27 @@
         });
       }
       $(document).ready(function() {
-        $("#dependencies div").hide();
-        $("#dependencies h2 a").click(function() {
-          $("#dependencies div").toggle();
+        $("div.vars").find("dl:first").initTree("${path_to('debug')}");
+        $("h2 a.toggle").not(".expanded").parent().next().hide();
+        $("h2 a.toggle").click(function() {
+          $(this).toggleClass("expanded").parent().next().toggle();
           return false;
         });
-        $("div.vars").initTree("${path_to('debug')}");
       });
     /*]]>*/</script>
 
     <style py:if="exception" type="text/css">
       #traceback { margin: 2em 0 0; }
-      #traceback h3 { margin: 0; }
-      #traceback h4 { font-size: 90%; margin: .5em 0 0; }
-      #traceback ul { list-style: none; margin: .5em 0; padding: 0; }
-      #traceback ul li { margin: .5em 0; }
+      #traceback h2 { margin: 0; }
+      #traceback h3 { font-size: 90%; margin: .5em 0 0; }
+      #traceback ul { list-style: none; margin: .5em 0 .5em 5px; padding: 0 0 0 20px; }
+      #traceback ul li { margin: .2em 0; text-indent: -20px; }
       #traceback ul li div { margin-left: 20px; }
-      #traceback :link var, #traceback :visited var { color: #000; font: normal bold 115% monospace; }
-      #traceback :link, #traceback :visited { color: #666; text-decoration: none; }
-      #traceback :link:active, #traceback :link:focus,
-      #traceback :visited:active, #traceback :visited:focus { outline: none; }
-      #traceback ol { background: #f9f9f9; color: #ccc; font-size: 85%; line-height: 1; margin: .5em 2em; padding: 5px; }
+      #traceback ul a { color: #666; text-decoration: none; }
+      #traceback ul a tt { color: #999; }
+      #traceback ul a var { background: #e4e4e4; color: #000; font: normal bold 115% monospace; }
+      #traceback ul a:active, #traceback ul a:focus { outline: none; }
+      #traceback ol { background: #f9f9f9; color: #ccc; font-size: 85%; line-height: 1; margin: .5em 2em; padding: 5px; overflow: auto; }
       #traceback ol li { margin: 0; white-space: pre; }
       #traceback ol li code { font-size: 120%; color: #333; }
       #traceback ol li.current { background: #d7d7d7; color: #c66; font-weight: bold; }
@@ -114,25 +115,12 @@
     </h1>
 
     <div py:if="exception and frames" id="traceback">
-      <h2>Python Traceback</h2>
+      <h2><a class="expanded toggle" href="#">Python Traceback</a></h2>
       <xi:include href="debug_tb.html" />
     </div>
 
-    <div py:if="exception and template" id="traceback">
-      <h2>Template</h2>
-      <div py:if="template.filename and template.lineno"
-           py:with="before, line, after = get_source_lines(template.filename,
-                                                           template.lineno)">
-        <ol start="${template.lineno - len(before)}">
-          <li py:for="line in before"><code>${line or u'\xa0'}</code></li>
-          <li class="current"><code>${line or u'\xa0'}</code></li>
-          <li py:for="line in after"><code>${line or u'\xa0'}</code></li>
-        </ol>
-      </div>
-    </div>
-
     <div py:if="context" class="vars" id="context">
-      <h2>Template Context</h2>
+      <h2><a class="${classes('toggle', expanded=not exception)}" href="#">Template Context</a></h2>
       <xi:include href="debug_node.html" py:with="node=context" />
     </div>
 
