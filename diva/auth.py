@@ -58,14 +58,17 @@ log = logging.getLogger('diva.auth')
 
 
 class AuthenticationRequired(Exception):
-    pass
+    """Exception raised when authorization fails for an anonymous user."""
 
 
 class NotAuthorized(Exception):
-    pass
+    """Exception raised when authorization fails for an authenticated user."""
 
 
 class Principal(object):
+    """Base for classes that represent a remote user. This can be subclasses
+    and extended to accustom application-specific requirements.
+    """
 
     def __init__(self, name):
         self.name = name
@@ -80,6 +83,11 @@ class Principal(object):
         return self.name
 
     def can(self, action=None, resource=None):
+        """Check whether this principal is allowed to perform the given action
+        on some resource.
+        
+        :rtype: `bool`
+        """
         return app.is_authorized(self, action=action, resource=resource)
 
     @property
@@ -88,9 +96,16 @@ class Principal(object):
 
 
 class Anonymous(Principal):
+    """Singleton object representing not authenticated users."""
 
     def __init__(self):
         Principal.__init__(self, None)
+
+    def __repr__(self):
+        return '<%s>' % (type(self).__name__)
+
+    def __unicode__(self):
+        return 'anonymous'
 
 
 Anonymous = Anonymous()
@@ -109,8 +124,16 @@ class AuthMixIn(ApplicationMixIn):
         argument. For external authentication, only the username is provided,
         as the actual authentication has already been performed successfully.
 
-        :param name: 
-        :param kwargs: 
+        In general, this method should perform a mapping of the login name to
+        a domain object representing the user for the purposes of the
+        application. This object is expected to be an instance of the
+        `Principal` class, or some other class with a compatible interface.
+
+        :param name: the login name
+        :type name: `basestring`
+        :param password: the password in clear text if form-based
+                         authentication is used, otherwise `None`
+        :type password: `basestring`
         """
         return None
 
@@ -127,12 +150,21 @@ class AuthMixIn(ApplicationMixIn):
         return True
 
     def contribute_filters(self):
+        """Contribute the authentication filter to the default set of request
+        filters.
+        """
         return [authn_filter]
 
 
 def require(action=None, resource=None):
-    """Determine if the current principal is allowed to perform the given
+    """Ensure that the current principal is allowed to perform the given
     action of the specified resource.
+    
+    :raise AuthenticationRequired: if the user is not authenticated, and
+                                   anonymous users are not allowed to perform
+                                   the action
+    :raise NotAuthorized: if the user is authenticated but not allowed to
+                          perform the action
     """
     principal = getattr(app.ctxt, 'principal', None)
     log.debug('Is %r authorized for %r on %r?', principal, action, resource)
@@ -144,6 +176,7 @@ def require(action=None, resource=None):
 
 
 class LoginForm(Form):
+    """Basic login form."""
     username = TextValidator(required=True)
     password = TextValidator(required=True)
 
@@ -153,7 +186,9 @@ class LoginForm(Form):
 
 
 @output('login.html')
-def login(request, response):
+def login(request, response, form=LoginForm):
+    """Request handler that provides a form to allow users to log in."""
+
     auth_secret = app.config.get('auth_secret')
     if not auth_secret:
         log.warn('No auth_secret configured, cookie-based authentication '
@@ -178,6 +213,7 @@ def login(request, response):
 
 
 def logout(request, response):
+    """Request handler that logs the user out of an authenticated session."""
     if 'auth_ticket' in request.cookies:
         response.delete_cookie('auth_ticket')
 
@@ -187,6 +223,7 @@ def logout(request, response):
 
 @filters.register('authentication', requires='templating')
 def authn_filter(request, response, chain):
+    """Request filter providing authentication support."""
     config = app.config
     remote_user = request.environ.get('REMOTE_USER')
 

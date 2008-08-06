@@ -312,6 +312,15 @@ class Application(object):
 
 
 class ApplicationMixIn(object):
+    """Abstract base for classes that add functionality at the application
+    level.
+    """
 
     def contribute_filters(self):
+        """Return a set of request filters that should be applied in addition
+        to the default filters.
+        
+        :return: the set of filter functions
+        :rtype: ``iterable``
+        """
         return []
