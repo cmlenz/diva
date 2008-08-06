@@ -304,8 +304,6 @@ class Application(object):
                 param = param[:-1]
             if param in params:
                 kwargs[varname] = params[param]
-            elif param in request.GET:
-                kwargs[varname] = request.GET.getone(param)
 
         # Invoke the handler
         return function(request, response, **kwargs)
