@@ -59,12 +59,7 @@ class FirePHPHandler(logging.Handler):
                     'Trace': list(reversed([{
                         'function': frame['name'],
                         'line': frame['lineno'],
-                        'file': frame['filename'],
-                        'args': [
-                            self._obj_to_json(arg) for arg in [
-                                frame['locals'][argname] for argname in frame['args']
-                            ]
-                        ]
+                        'file': frame['filename']
                     } for frame in frames]))
                 }
             ]) + ','
@@ -77,8 +72,3 @@ class FirePHPHandler(logging.Handler):
 
         counter += 1
         request.environ['diva.firephp_counter'] = counter
-
-    def _obj_to_json(self, obj):
-        if isinstance(obj, (dict, list, tuple, basestring, int, long, float)):
-            return obj
-        return repr(obj)
