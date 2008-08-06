@@ -35,7 +35,7 @@ _cache_bytime = {}
 
 
 @output('_internals/debug.html')
-def debug(request, response, exc_info=None, path=None, token=None):
+def debug(request, response, exc_info=None, path=None):
     """Debugging request handler.
     
     Can take an exception and present a friendly, browsable traceback. If there
@@ -51,7 +51,6 @@ def debug(request, response, exc_info=None, path=None, token=None):
     :param exc_info: the exception type, value, and traceback as tuple
                      (optional)
     :param path: the object node path (only for AJAX requests)
-    :param token: the object graph cache token (only for AJAX requests)
     """
     global _cache, _cache_bytime
     request.environ['diva.debugging'] = True
@@ -63,6 +62,7 @@ def debug(request, response, exc_info=None, path=None, token=None):
         del _cache_bytime[time]
 
     if request.is_xhr:
+        token = request.GET.get('token')
         if path is not None and token is not None:
             key = token + ':' + path.split(':', 1)[0]
             data = _cache.get(key)
