@@ -47,7 +47,7 @@ from diva.http import abort
 from diva.i18n import gettext
 from diva.routing import redirect_to
 from diva.templating import output, render
-from diva.util import parse_bool, hex_digest
+from diva.util import hex_digest, import_string, parse_bool
 
 __all__ = ['require', 'AuthenticationRequired', 'NotAuthorized']
 __docformat__ = 'restructuredtext en'
@@ -254,7 +254,7 @@ class LoginForm(Form):
 
 
 @output('login.html')
-def login(request, response, form=LoginForm):
+def login(request, response, form_class=LoginForm):
     """Request handler that provides a form to allow users to log in."""
     auth_secret = app.config.get('auth_secret')
     if request.remote_user:
@@ -272,7 +272,9 @@ def login(request, response, form=LoginForm):
                  'disabled.')
         abort(501)
 
-    form = LoginForm()
+    if isinstance(form_class, basestring):
+        form_class = import_string(form_class)
+    form = form_class()
     if request.method == 'POST':
         back_url = request.POST.get('back', request.application_url)
         if form.validate(request.POST):
