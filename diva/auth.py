@@ -47,6 +47,7 @@ from diva.forms import Form, TextValidator, ValidationError
 from diva.http import abort
 from diva.i18n import gettext
 from diva.routing import redirect_to
+from diva.server import watch_file
 from diva.templating import output, render
 from diva.util import hex_digest, import_string, parse_bool
 
@@ -157,7 +158,7 @@ class AuthMixIn(ApplicationMixIn):
 
 def require(action=None, resource=None):
     """Ensure that the current principal is allowed to perform the given
-    action of the specified resource.
+    action on the specified resource.
 
     :raise AuthenticationRequired: if the user is not authenticated, and
                                    anonymous users are not allowed to perform
@@ -270,7 +271,13 @@ class LoginForm(Form):
 
 @output('login.html')
 def login(request, response, form_class=LoginForm):
-    """Request handler that provides a form to allow users to log in."""
+    """Request handler that provides a form to allow users to log in, or just
+    sets an cookie if authentication information is already present.
+    
+    :param request: the HTTP request
+    :param response: the HTTP response
+    :param form_class: the `Form` subclass to use for validating user input
+    """
     auth_secret = app.config.get('auth_secret')
     if request.remote_user:
         set_auth_ticket(request.remote_user)
@@ -295,7 +302,16 @@ def login(request, response, form_class=LoginForm):
 
 
 def logout(request, response):
-    """Request handler that logs the user out of an authenticated session."""
+    """Request handler that logs the user out of an authenticated session.
+    
+    Note that for HTTP authentication, this does not actual clear the
+    authentication session, but rather only removes the cookie. Unfortunately
+    there is no robust way to clear an HTTP authentication session that works
+    across browsers.
+    
+    :param request: the HTTP request
+    :param response: the HTTP response
+    """
     if 'auth_ticket' in request.cookies:
         response.delete_cookie('auth_ticket')
 
@@ -353,7 +369,7 @@ def authn_filter(request, response, chain):
             return chain.next()(request, response, chain)
         finally:
             if hasattr(app.ctxt, 'context'):
-                app.ctxt.context['principal'] = principal
+                app.ctxt.context['user'] = principal
     except AuthenticationRequired, e:
         redirect_to('login', back=request.url)
     except NotAuthorized, e:
@@ -405,7 +421,9 @@ def generate_password(digits=True, lower=True, upper=False, length=8):
 # WSGI middleware for HTTP authentication
 
 class DigestAuthMiddleware(object):
-    """A simple HTTP digest authentication implementation (RFC 2617)."""
+    """A simple HTTP digest authentication implementation (RFC 2617) usable
+    as WSGI middleware.
+    """
 
     MAX_NONCES = 100
 
@@ -426,6 +444,7 @@ class DigestAuthMiddleware(object):
         """
         fileobj = open(filename, 'r')
         try:
+            watch_file(filename)
             for line in fileobj.readlines():
                 line = line.strip()
                 if not line:

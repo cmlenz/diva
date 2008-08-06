@@ -17,10 +17,11 @@
   <py:match path="body" once="true">
     <body py:attrs="select('@*')"><div id="wrap">
       <div id="header">
-        <a href="/"><img src="${path_to('media', 'logo.gif')}" width="201" height="79" alt="geddit?" xml:lang="en" /></a>
-        <div id="auth" py:choose="principal">
+        <a href="/"><img src="${path_to('media', 'logo.gif')}" width="201"
+            height="79" alt="geddit?" xml:lang="en" /></a>
+        <div id="auth" py:choose="user">
           <py:when>
-            <span i18n:msg="name">Logged in as ${app.ctxt.principal}</span> |
+            <span i18n:msg="name">Logged in as ${user}</span> |
             <a href="${path_to('logout')}">Log out</a>
           </py:when>
           <py:otherwise>
