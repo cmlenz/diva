@@ -13,12 +13,10 @@ except ImportError:
 from diva import app
 from diva.auth import AuthMixIn, Principal, require
 from diva.core import Application
-from diva.errors import error_filter
-from diva.forms import Form, TextValidator, form_filter
-from diva.http import abort, caching_filter
-from diva.i18n import l10n_filter
+from diva.forms import Form, TextValidator
+from diva.http import abort
 from diva.routing import redirect_to
-from diva.templating import output, render, template_filter
+from diva.templating import output, render
 from genshi.input import HTML
 from genshi.filters import HTMLSanitizer
 

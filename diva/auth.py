@@ -37,6 +37,7 @@ from base64 import b64decode
 from datetime import datetime, timedelta
 import logging
 import random
+import struct
 from time import time
 from urllib2 import parse_http_list
 
@@ -198,14 +199,8 @@ class AuthTicket(object):
         return value
 
     def digest(self):
-        timestamp = [
-            (self.timestamp & 0xff000000) >> 24,
-            (self.timestamp & 0xff0000) >> 16,
-            (self.timestamp & 0xff00) >> 8,
-            (self.timestamp & 0xff)
-        ]
         iptstamp = ''.join(map(chr, map(int, self.ip.split('.'))) +
-                           map(chr, timestamp))
+                           list(struct.pack('!I', self.timestamp)))
         def _encode(string, encoding='utf8'):
             if isinstance(string, unicode):
                 string = string.encode(encoding)
@@ -243,6 +238,26 @@ class AuthTicket(object):
         return obj
 
 
+def set_auth_ticket(username, tokens=(), user_data=''):
+    """Set a response cookie containing a generated authentication cookie for
+    the given username.
+    """
+    config = app.config
+    request = app.ctxt.request
+    auth_secret = config.get('auth_secret')
+
+    if auth_secret and 'auth_ticket' not in request.headers:
+        # Ignore the IP address?
+        if parse_bool(config.get('auth_ticket_ignoreip')):
+            ip = '0.0.0.0'
+        else:
+            ip = request.remote_addr
+
+        auth_ticket = AuthTicket(username, ip, tokens, user_data,
+                                 secret=auth_secret)
+        app.ctxt.response.set_cookie('auth_ticket', str(auth_ticket))
+
+
 class LoginForm(Form):
     """Basic login form."""
     username = TextValidator(required=True)
@@ -258,14 +273,7 @@ def login(request, response, form_class=LoginForm):
     """Request handler that provides a form to allow users to log in."""
     auth_secret = app.config.get('auth_secret')
     if request.remote_user:
-        if auth_secret and 'auth_ticket' not in request.headers:
-            if parse_bool(app.config.get('auth_ticket_ignoreip')):
-                ip = '0.0.0.0'
-            else:
-                ip = request.remote_addr
-            auth_ticket = AuthTicket(request.remote_user, ip,
-                                     secret=auth_secret)
-            response.set_cookie('auth_ticket', str(auth_ticket))
+        set_auth_ticket(request.remote_user)
         redirect_to(request.GET.get('back', request.referer))
     elif not auth_secret:
         log.warn('No auth_secret configured, cookie-based authentication '
@@ -278,12 +286,7 @@ def login(request, response, form_class=LoginForm):
     if request.method == 'POST':
         back_url = request.POST.get('back', request.application_url)
         if form.validate(request.POST):
-            if parse_bool(app.config.get('auth_ticket_ignoreip')):
-                ip = '0.0.0.0'
-            else:
-                ip = request.remote_addr
-            auth_ticket = AuthTicket(form['username'], ip, secret=auth_secret)
-            response.set_cookie('auth_ticket', str(auth_ticket))
+            set_auth_ticket(form['username'])
             redirect_to(back_url)
     else:
         back_url = request.GET.get('back', request.referer)
@@ -318,8 +321,7 @@ def authn_filter(request, response, chain):
             # Parse the authentication ticket
             try:
                 ticket = AuthTicket.parse(request.cookies['auth_ticket'],
-                                          request.remote_addr,
-                                          secret=auth_secret)
+                                          ip, secret=auth_secret)
             except ValueError, e:
                 log.warn('Invalid authentication ticket: %s', e)
             else:
@@ -374,7 +376,7 @@ def check_password(password, encrypted):
 
 def encrypt_password(password, algo='sha1'):
     """Encrypt the given raw password."""
-    salt = hex_digest(str(random.random()), algo=algo)[:5]
+    salt = hex_digest(random.random(), algo=algo)[:5]
     digest = hex_digest(salt + password, algo=algo)
     return '%s$%s$%s' % (algo, salt, digest)
 
@@ -388,7 +390,7 @@ def generate_password(digits=True, lower=True, upper=False, length=8):
 
     :param digits: whether to include digits
     :param lower: whether to include lower-case alphabetic characters
-    :param lower: whether to include upper-case alphabetic characters
+    :param upper: whether to include upper-case alphabetic characters
     :param length: the length of the password to generate
     :return: the generated password
     :rtype: `str`
