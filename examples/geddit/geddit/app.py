@@ -11,7 +11,7 @@ except ImportError:
     import sqlite3
 
 from diva import app
-from diva.auth import AuthMixIn, Principal, make_ticket, require, authn_filter
+from diva.auth import AuthMixIn, Principal, require
 from diva.core import Application
 from diva.errors import error_filter
 from diva.forms import Form, TextValidator, form_filter

@@ -6,9 +6,15 @@
 # This software is licensed as described in the file COPYING, which
 # you should have received as part of this distribution.
 
+try:
+    from hashlib import md5, sha
+except ImportError:
+    from md5 import new as md5
+    from sha import new as sha
 import os
+import random
 
-__all__ = ['import_string', 'parse_bool', 'truncate']
+__all__ = ['hex_digest', 'import_string', 'parse_bool', 'truncate']
 __docformat__ = 'restructuredtext en'
 
 
@@ -55,6 +61,14 @@ def get_decorated_function(func):
     while hasattr(func, '_wrapped'):
         func = func._wrapped
     return getattr(func, '_wrapped', func)
+
+
+def hex_digest(string, algo='sha1'):
+    if algo == 'sha1':
+        return sha(str(string)).hexdigest()
+    elif algo == 'md5':
+        return md5(str(string)).hexdigest()
+    raise ValueError('Unknown hash algorithm %r' % algo)
 
 
 def import_string(string):

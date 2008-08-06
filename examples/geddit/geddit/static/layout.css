@@ -1,5 +1,7 @@
 html, body { margin: 0; padding: 0; }
-body { background: #ddd; color: #333; font: normal 90%/1.3 Arial,Helvetica,sans-serif; }
+body { background: #ddd; color: #333;
+  font: normal 90%/1.3 Arial,Helvetica,sans-serif;
+}
 :link, :visited { color: #c10000; text-decoration: none; }
 :link:hover, :visited:hover { text-decoration: underline; }
 :link img, :visited img { border: none; }

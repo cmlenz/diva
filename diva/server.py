@@ -73,13 +73,25 @@ def main(app, host='127.0.0.1', port=8080, auto_reload=False,
                       action='store_true',
                       help='automatically restart after code changes '
                            '(default off)')
-    parser.add_option('-v', '--verbose', action='store_const', dest='log_level',
-                      const=logging.DEBUG,
-                      help='print as much as possible')
-    parser.add_option('-q', '--quiet', action='store_const', dest='log_level',
-                      const=logging.WARN,
-                      help='print as little as possible')
+
+    group = parser.add_option_group('Authentication')
+    group.add_option('-D', '--digest', dest='digest_file', metavar='FILE',
+                     help='path to a htdigest file to use for authentication')
+    group.add_option('--realm', dest='realm',
+                     help='name of the authentication realm '
+                          '(default "%default")')
+    group.add_option('--protect', dest='protect_paths', metavar='PATH',
+                     action='append',
+                     help='path(s) to protect by authentication')
+
+    group = parser.add_option_group('Logging')
+    group.add_option('-v', '--verbose', action='store_const', dest='log_level',
+                     const=logging.DEBUG, help='print as much as possible')
+    group.add_option('-q', '--quiet', action='store_const', dest='log_level',
+                     const=logging.WARN, help='print as little as possible')
+
     parser.set_defaults(host=host, port=port, auto_reload=auto_reload,
+                        protect_paths=[], realm=type(app).__name__,
                         log_level=log_level, config=[])
     options, args = parser.parse_args()
     if args:
@@ -92,11 +104,13 @@ def main(app, host='127.0.0.1', port=8080, auto_reload=False,
 
     serve(app, host=options.host, port=options.port,
           auto_reload=options.auto_reload, log_level=options.log_level,
-          **config)
+          digest_file=options.digest_file, realm=options.realm,
+          protect_paths=options.protect_paths, **config)
 
 
 def serve(app, host='127.0.0.1', port=8080, auto_reload=False,
-          log_level=logging.INFO, **config):
+          log_level=logging.INFO, digest_file=None, realm=None,
+          protect_paths=None, **config):
     """Run an application on the standalone development server.
     
     :param app: the application object to run
@@ -124,10 +138,16 @@ def serve(app, host='127.0.0.1', port=8080, auto_reload=False,
         pass
 
     app.config.update(config)
+    outer = app
+
+    if digest_file:
+        from diva.auth import DigestAuthMiddleware
+        outer = DigestAuthMiddleware(outer, digest_file, realm,
+                                     paths=protect_paths)
 
     def _serve():
         log.info('Serving %r on %s:%s', app, host, port)
-        server = make_server(host, port, app, server_class=DevServer,
+        server = make_server(host, port, outer, server_class=DevServer,
                              handler_class=DevRequestHandler)
         try:
             server.serve_forever()
