@@ -28,17 +28,19 @@ log = logging.getLogger('diva.errors')
 
 
 @output('error.html')
-def error(request, response, exc_info):
+def error(request, response, exc_info, safe=False):
     """Display friendly error pages.
     
     :param request: the HTTP request
     :param response: the HTTP response
     :param exc_info: the exception type, value, and traceback as a tuple
+    :param safe: whether the error page should exclude the layout template
     """
+    data = dict(error=exc_info[1], safe=safe)
     try:
-        return render('error/%s.html' % response.status_int, error=exc_info[1])
+        return render('error/%s.html' % response.status_int, **data)
     except TemplateNotFound, e:
-        return render(error=exc_info[1])
+        return render(**data)
 
 
 @filters.register('error-handling')
@@ -49,7 +51,10 @@ def error_filter(request, response, chain):
             retval = chain.next()(request, response, chain)
             if debug_enabled and 'debug' in request.GET:
                 from diva.debugging import debug
-                return serialize(debug(request, response))
+                try:
+                    return serialize(debug(request, response))
+                except:
+                    return serialize(debug(request, response, safe=True))
             return retval
 
         except Exception, e:
@@ -63,9 +68,14 @@ def error_filter(request, response, chain):
                     try:
                         from diva.debugging import debug
                         output = debug(request, response, exc_info)
-                        if not isinstance(output, Stream):
-                            return output
-                        return serialize(Stream(list(output)))
+                        if isinstance(output, Stream):
+                            try:
+                                output = serialize(output)
+                            except:
+                                stream = debug(request, response, exc_info,
+                                               safe=True)
+                                output = serialize(stream)
+                        return output
                     except:
                         log.error('Error occurred when trying to generate '
                                   'debug page', exc_info=True)
@@ -76,10 +86,17 @@ def error_filter(request, response, chain):
     except HTTPException, e:
         response.status_int = e.code
         response.headers.update(e.headers)
-        if e.code >= 400:
-            return serialize(error(request, response, sys.exc_info()))
-        else:
+        if e.code < 400:
             return []
+        return _render_error_page(request, response)
+
+
+def _render_error_page(request, response):
+    exc_info = sys.exc_info()
+    try:
+        return serialize(error(request, response, exc_info))
+    except:
+        return serialize(error(request, response, exc_info, safe=True))
 
 
 def _send_error_mail(exc_info, environ):
