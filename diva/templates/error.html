@@ -1,7 +1,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:py="http://genshi.edgewall.org/"
       xmlns:xi="http://www.w3.org/2001/XInclude">
-  <xi:include href="layout.html" />
+  <xi:include href="layout.html" py:if="not value_of('safe')" />
   <head>
     <title>${error.title}</title>
   </head>

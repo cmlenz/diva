@@ -35,7 +35,7 @@ _cache_bytime = {}
 
 
 @output('_internals/debug.html')
-def debug(request, response, exc_info=None, path=None):
+def debug(request, response, exc_info=None, path=None, safe=False):
     """Debugging request handler.
     
     Can take an exception and present a friendly, browsable traceback. If there
@@ -51,6 +51,7 @@ def debug(request, response, exc_info=None, path=None):
     :param exc_info: the exception type, value, and traceback as tuple
                      (optional)
     :param path: the object node path (only for AJAX requests)
+    :param safe: whether the debug page should exclude the layout template
     """
     global _cache, _cache_bytime
     request.environ['diva.debugging'] = True
@@ -69,7 +70,7 @@ def debug(request, response, exc_info=None, path=None):
             if not data:
                 abort(404)
             node = data.lookup(path)
-            return render('_internals/debug_node.html', node=node,
+            return render('_internals/debug_node.html', node=node, safe=safe,
                           drillable=True)
 
         # This is a user XHR, so the best thing we can do here is render a
@@ -85,6 +86,7 @@ def debug(request, response, exc_info=None, path=None):
         'context': None,
         'drillable': _is_drillable(request.environ),
         'exception': False,
+        'safe': safe,
         'token': token
     }
 
