@@ -131,3 +131,5 @@ def l10n_filter(request, response, chain):
             tzinfo = app.ctxt.timezone # might have been changed
             log.debug('Using %r and timezone %r', locale, tzinfo)
             app.ctxt.context['format'] = Format(locale, tzinfo=tzinfo)
+            app.ctxt.context['locale'] = locale
+            app.ctxt.context['timezone'] = tzinfo
