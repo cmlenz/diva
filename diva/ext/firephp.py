@@ -15,7 +15,7 @@ import logging
 import re
 
 from diva import app
-from diva.debugging import _extract_traceback
+from diva.debugging import _extract_traceback, _filter_traceback
 from simplejson import dumps
 
 __all__ = ['FirePHPHandler']
@@ -47,7 +47,7 @@ class FirePHPHandler(logging.Handler):
         msgid = '3' + secs + ('%08d' % counter)
         if record.exc_info:
             exc_type, exc_value, exc_tb = record.exc_info
-            frames = _extract_traceback(exc_tb)
+            frames = _filter_traceback(_extract_traceback(exc_tb))
             response.headers[prefix + msgid] = dumps([
                 'EXCEPTION', {
                     'Type': 'throw',

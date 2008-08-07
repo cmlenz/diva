@@ -108,7 +108,7 @@ def debug(request, response, exc_info=None, path=None, safe=False):
         tmpl_data['get_source_lines'] = _get_source_lines
 
         frames = []
-        for frame in _extract_traceback(exc_info[2]):
+        for frame in _filter_traceback(_extract_traceback(exc_info[2])):
             tbid = str(id(frame))
             flocals = ObjectTree(frame['locals'], tbid)
             cache_key = token + ':' + tbid
@@ -123,38 +123,47 @@ def debug(request, response, exc_info=None, path=None, safe=False):
 
 def _extract_traceback(tb):
     frames = []
-    hidden = False
     while tb:
-        tb_hide = tb.tb_frame.f_locals.get('__traceback_hide__')
-        if tb_hide in ('before', 'before_and_this'):
-            del frames[:]
+        tb_frame = tb.tb_frame
+        f_locals = tb_frame.f_locals
+        f_code = tb_frame.f_code
+        frames.append({
+            'filename': f_code.co_filename,
+            'lineno': tb.tb_lineno,
+            'locals': f_locals,
+            'name': f_code.co_name,
+            'args': [
+                f_code.co_varnames[i] for i in range(f_code.co_argcount)
+            ],
+            'hide': tb_frame.f_locals.get('__traceback_hide__')
+        })
+        tb = tb.tb_next
+    return frames
+
+
+def _filter_traceback(frames):
+    hidden = False
+    retval = []
+    for idx, frame in enumerate(frames):
+        hide = frame['hide']
+        if hide in ('before', 'before_and_this'):
+            del retval[:]
             hidden = False
-            if tb_hide == 'before_and_this':
+            if hide == 'before_and_this':
                 continue
-        elif tb_hide in ('reset', 'reset_and_this'):
+        elif hide in ('reset', 'reset_and_this'):
             hidden = False
-            if tb_hide == 'reset_and_this':
+            if hide == 'reset_and_this':
                 continue
-        elif tb_hide in ('after', 'after_and_this'):
+        elif hide in ('after', 'after_and_this'):
             hidden = True
-            if tb_hide == 'after_and_this':
+            if hide == 'after_and_this':
                 continue
         elif hidden:
             continue
-        if not tb_hide:
-            f_locals = tb.tb_frame.f_locals
-            f_code = tb.tb_frame.f_code
-            frames.append({
-                'filename': f_code.co_filename,
-                'lineno': tb.tb_lineno,
-                'locals': f_locals,
-                'name': f_code.co_name,
-                'args': [
-                    f_code.co_varnames[i] for i in range(f_code.co_argcount)
-                ]
-            })
-        tb = tb.tb_next
-    return frames
+        if not hide:
+            retval.append(frame)
+    return retval
 
 
 def _get_source_lines(filename, lineno, context=3):
