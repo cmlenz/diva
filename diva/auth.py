@@ -176,6 +176,9 @@ def require(action=None, resource=None):
 
 
 class AuthTicket(object):
+    """Support for generating and parsing cookie values compatible with the
+    ``mod_auth_tkt`` mechanism.
+    """
 
     def __init__(self, user_id, ip, tokens=(), user_data='', secret=None,
                  timestamp=None):
@@ -200,8 +203,8 @@ class AuthTicket(object):
         return value
 
     def digest(self):
-        iptstamp = ''.join(map(chr, map(int, self.ip.split('.'))) +
-                           list(struct.pack('!I', self.timestamp)))
+        iptstamp = ''.join(map(chr, map(int, self.ip.split('.')))) + \
+                   struct.pack('!I', self.timestamp)
         def _encode(string, encoding='utf8'):
             if isinstance(string, unicode):
                 string = string.encode(encoding)
@@ -261,8 +264,8 @@ def set_auth_ticket(username, tokens=(), user_data=''):
 
 class LoginForm(Form):
     """Basic login form."""
-    username = TextValidator(required=True)
-    password = TextValidator(required=True)
+    username = TextValidator(required=True, min_length=4)
+    password = TextValidator(required=True, min_length=6)
 
     def validate_password(self, data):
         if not app.authenticate(data['username'], password=data['password']):
@@ -291,14 +294,14 @@ def login(request, response, form_class=LoginForm):
         form_class = import_string(form_class)
     form = form_class()
     if request.method == 'POST':
-        back_url = request.POST.get('back', request.application_url)
+        back = request.POST.get('back', request.application_url)
         if form.validate(request.POST):
             set_auth_ticket(form['username'])
-            redirect_to(back_url)
+            redirect_to(back)
     else:
-        back_url = request.GET.get('back', request.referer)
+        back = request.GET.get('back', request.referer)
 
-    return render(errors=form.errors, back_url=back_url)
+    return render(errors=form.errors, back=back)
 
 
 def logout(request, response):
@@ -315,8 +318,8 @@ def logout(request, response):
     if 'auth_ticket' in request.cookies:
         response.delete_cookie('auth_ticket')
 
-    back_url = request.GET.get('back', request.referer)
-    redirect_to(back_url or request.application_url)
+    back = request.GET.get('back', request.referer)
+    redirect_to(back or request.application_url)
 
 
 @filters.register('authentication', requires='templating')

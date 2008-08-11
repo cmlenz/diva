@@ -11,16 +11,19 @@ except ImportError:
     import sqlite3
 
 from diva import app
-from diva.auth import AuthMixIn, Principal, require
+from diva.auth import AuthMixIn, Principal, require, check_password, \
+                      encrypt_password, generate_password
 from diva.core import Application
 from diva.forms import Form, TextValidator
 from diva.http import abort
+from diva.i18n import _
+from diva.mail import send_mail
 from diva.routing import redirect_to
 from diva.templating import output, render
 from genshi.input import HTML
 from genshi.filters import HTMLSanitizer
 
-from geddit.model import Link, Comment
+from geddit.model import Link, Comment, User
 
 log = logging.getLogger('geddit.app')
 
@@ -37,14 +40,23 @@ class Geddit(Application, AuthMixIn):
         self.config['db_path'] = db_path
 
     def authenticate(self, username, password=None):
-        return Principal(username)
+        user = User.get(username)
+        if user and (password is None or
+                     check_password(password, user.password)):
+            return Principal(user.name)
 
     def is_authorized(self, principal, action=None, resource=None):
+        if action in ('create_user', 'delete_user'):
+            return principal.is_admin
+        elif action in ('delete_comment',):
+            return principal.is_moderator
         return not principal.is_anonymous
 
     def db(self):
         if not hasattr(self.ctxt, 'db'):
-            con = sqlite3.connect(self.config['db_path'])
+            db_path = self.config['db_path']
+            log.debug('Using SQLite database at %s', os.path.abspath(db_path))
+            con = sqlite3.connect(db_path)
             con.isolation_level = None
             con.row_factory = sqlite3.Row
             self.ctxt.db = con
@@ -117,6 +129,33 @@ def feed(request, response, id=None):
         return render('info.xml', link=link)
     else:
         return render(links=list(Link.all()))
+
+
+class RegistrationForm(Form):
+    username = TextValidator(required=True, min_length=4)
+    email = TextValidator(required=True)
+
+
+@output('register.html')
+def register(request, response):
+    form = RegistrationForm()
+    if request.method == 'POST':
+        back = request.POST.get('back', request.application_url)
+        if form.validate(request.POST):
+            password = generate_password()
+            user = User(form['username'], encrypt_password(password),
+                        form['email'])
+            user.insert()
+            send_mail(
+                subject = _('Your registration at Geddit'),
+                body = 'Your password is %s' % password,
+                from_address = 'noreply@cmlenz.net',
+                to_addresses = [user.email]
+            )
+            redirect_to(back)
+    else:
+        back = request.GET.get('back', request.referer)
+    return render(errors=form.errors, back=back)
 
 
 if __name__ == '__main__':

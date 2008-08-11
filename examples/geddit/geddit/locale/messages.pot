@@ -8,14 +8,18 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Geddit 1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2008-07-31 18:21+0200\n"
+"POT-Creation-Date: 2008-08-12 00:21+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 1.0dev-r431\n"
+"Generated-By: Babel 1.0dev-r442\n"
+
+#: geddit/app.py:150
+msgid "Your registration at Geddit"
+msgstr ""
 
 #: geddit/templates/_comment.html:2
 #, python-format
@@ -86,21 +90,34 @@ msgstr ""
 msgid "Add comment"
 msgstr ""
 
-#: geddit/templates/layout.html:23
+#: geddit/templates/layout.html:24
 #, python-format
 msgid "Logged in as %(name)s"
 msgstr ""
 
-#: geddit/templates/layout.html:24
+#: geddit/templates/layout.html:25
 msgid "Log out"
 msgstr ""
 
-#: geddit/templates/layout.html:27
+#: geddit/templates/layout.html:28 geddit/templates/register.html:25
 msgid "Log in"
 msgstr ""
 
-#: geddit/templates/layout.html:36
+#: geddit/templates/layout.html:29 geddit/templates/register.html:6
+#: geddit/templates/register.html:9
+msgid "Register"
+msgstr ""
+
+#: geddit/templates/layout.html:38
 msgid "© 2007-2008 Christopher Lenz"
+msgstr ""
+
+#: geddit/templates/register.html:13
+msgid "User name:"
+msgstr ""
+
+#: geddit/templates/register.html:18
+msgid "Email address:"
 msgstr ""
 
 #: geddit/templates/submit.html:19
