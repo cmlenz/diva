@@ -29,8 +29,7 @@ except ImportError:
 from diva.routing import Routing, redirect_to
 from diva.server import watch_file
 from diva.util import any, builtin_resource, get_decorated_function, \
-                      import_string, parse_bool
-from genshi.template import TemplateLoader
+                      import_string, parse_bool, unique
 from webob import Request, Response
 from webob.exc import HTTPNotFound
 
@@ -39,8 +38,6 @@ __all__ = ['Application']
 __docformat__ = 'restructuredtext en'
 
 log = logging.getLogger('diva.core')
-
-RESERVED_NAMES = keyword.kwlist + dir(__builtin__)
 
 
 class Application(object):
@@ -168,6 +165,7 @@ class Application(object):
                 def template_loaded(tmpl):
                     tmpl.filters.insert(0, Translator(gettext))
 
+            from genshi.template import TemplateLoader
             self._templates = TemplateLoader(path, callback=template_loaded,
                 auto_reload = parse_bool(
                     self.config.get('reload_templates', True)
@@ -223,24 +221,25 @@ class Application(object):
         self.ctxt.response = Response()
 
         # Assemble the list of request filters to apply
-        filters = set(self.get_filters(environ))
+        filters = self.get_filters(environ)
         def _collect_filters(cls):
             for base in cls.__bases__:
                 if base is Application or base is ApplicationMixIn:
                     continue
                 if issubclass(base, ApplicationMixIn):
-                    filters.update(base.contribute_filters(self))
+                    filters.extend(base.contribute_filters(self))
                 if base.__bases__:
                     _collect_filters(base)
         _collect_filters(type(self))
+        filters = list(unique(filters))
 
         def _compare_filters(filter1, filter2):
             if any(x for x in filter2.requires if x == filter1.provides):
                 return -1 # filter2 requires filter1
             if any(x for x in filter1.requires if x == filter2.provides):
                 return 1 # filter1 requires filter2
-            return cmp(len(filter1.requires), len(filter2.requires))
-        filters = list(sorted(filters, _compare_filters))
+            return 0
+        filters.sort(_compare_filters)
 
         log.debug('Applying request filters %r', [f.__name__ for f in filters])
         self.ctxt.filters = filters
@@ -259,10 +258,10 @@ class Application(object):
         from diva.templating import template_filter
 
         return [
+            caching_filter,     # Apply cache-control headers
             error_filter,       # Catch exceptions and display error page
             template_filter,    # Serialize template output
             l10n_filter,        # Perform localization
-            caching_filter,     # Apply cache-control headers
             form_filter,        # Automatic CSRF protection
         ]
 
@@ -310,7 +309,7 @@ class Application(object):
             kwargc = len(handler.func_defaults)
         for varname in handler.func_code.co_varnames[:argc]:
             param = varname
-            if varname.endswith('_') and varname[:-1] in RESERVED_NAMES:
+            if varname.endswith('_') and varname[:-1] in keyword.kwlist:
                 param = param[:-1]
             if param in params:
                 kwargs[varname] = params[param]
@@ -327,7 +326,7 @@ class ApplicationMixIn(object):
     def contribute_filters(self):
         """Return a set of request filters that should be applied in addition
         to the default filters.
-        
+
         :return: the set of filter functions
         :rtype: ``iterable``
         """
@@ -336,10 +335,10 @@ class ApplicationMixIn(object):
 
 def register_filter(provides, requires=()):
     """Decorator for registering a request filter.
-    
-    Request filter registration is used for determining the appropriate order
-    for request filters based on their dependencies.
-    
+
+    Request filter registration is used to determine the appropriate order for
+    request filters based on their dependencies.
+
     :param provides: a string identifying the service provided by the filter
     :param requires: a string, or a sequence of strings, identifying services
                      this filter depends on for proper operation

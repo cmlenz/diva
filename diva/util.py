@@ -175,3 +175,21 @@ def truncate(text, maxlen=75):
     cut_at = truncated.rfind(' ') + 1 or truncated.rfind('\n') + 1 or maxlen
     shortline = text[:cut_at].rstrip() + u' …'
     return shortline
+
+def unique(iterable):
+    """Return only unique items from the given iterable.
+
+    >>> l = [1, 2, 2, 3, 1]
+    >>> list(unique(l))
+    [1, 2, 3]
+
+    Note that the items in the iterator need to be hashable.
+
+    :param iterable: the iterable
+    :return: generator producing only the unique items from the iterable
+    """
+    seen = set()
+    for elem in iterable:
+        if elem not in seen:
+            seen.add(elem)
+            yield elem
