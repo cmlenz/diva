@@ -41,15 +41,15 @@ import struct
 from time import time
 from urllib2 import parse_http_list
 
-from diva import app, filters
-from diva.core import ApplicationMixIn
+from diva import app
+from diva.core import ApplicationMixIn, register_filter
 from diva.forms import Form, TextValidator, ValidationError
 from diva.http import abort
 from diva.i18n import gettext
 from diva.routing import redirect_to
 from diva.server import watch_file
 from diva.templating import output, render
-from diva.util import hex_digest, import_string, parse_bool
+from diva.util import any, hex_digest, import_string, parse_bool
 
 __all__ = ['require', 'AuthenticationRequired', 'NotAuthorized']
 __docformat__ = 'restructuredtext en'
@@ -322,7 +322,7 @@ def logout(request, response):
     redirect_to(back or request.application_url)
 
 
-@filters.register('authentication', requires='templating')
+@register_filter('authentication', requires='templating')
 def authn_filter(request, response, chain):
     """Request filter providing authentication support."""
     config = app.config
@@ -364,7 +364,7 @@ def authn_filter(request, response, chain):
     if remote_user:
         principal = app.authenticate(remote_user)
         if principal:
-            log.info('Remote user identified as %r', principal)
+            log.debug('Remote user identified as %r', principal)
     app.ctxt.principal = principal
 
     try:

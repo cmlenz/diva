@@ -26,19 +26,13 @@ try:
 except ImportError:
     from dummy_threading import local
 
-from diva.errors import error_filter
-from diva.filters import compare_filters
-from diva.http import abort, caching_filter
-from diva.i18n import gettext, l10n_filter
-from diva.forms import form_filter
 from diva.routing import Routing, redirect_to
 from diva.server import watch_file
-from diva.templating import template_filter
-from diva.util import builtin_resource, get_decorated_function, \
+from diva.util import any, builtin_resource, get_decorated_function, \
                       import_string, parse_bool
-from genshi.filters.i18n import Translator
 from genshi.template import TemplateLoader
 from webob import Request, Response
+from webob.exc import HTTPNotFound
 
 
 __all__ = ['Application']
@@ -169,6 +163,8 @@ class Application(object):
 
             template_loaded = None
             if self.locale_dir:
+                from diva.i18n import gettext
+                from genshi.filters.i18n import Translator
                 def template_loaded(tmpl):
                     tmpl.filters.insert(0, Translator(gettext))
 
@@ -228,16 +224,24 @@ class Application(object):
 
         # Assemble the list of request filters to apply
         filters = set(self.get_filters(environ))
-        def collect_filters(cls):
+        def _collect_filters(cls):
             for base in cls.__bases__:
                 if base is Application or base is ApplicationMixIn:
                     continue
                 if issubclass(base, ApplicationMixIn):
                     filters.update(base.contribute_filters(self))
                 if base.__bases__:
-                    collect_filters(base)
-        collect_filters(type(self))
-        filters = list(sorted(filters, compare_filters))
+                    _collect_filters(base)
+        _collect_filters(type(self))
+
+        def _compare_filters(filter1, filter2):
+            if any(x for x in filter2.requires if x == filter1.provides):
+                return -1 # filter2 requires filter1
+            if any(x for x in filter1.requires if x == filter2.provides):
+                return 1 # filter1 requires filter2
+            return cmp(len(filter1.requires), len(filter2.requires))
+        filters = list(sorted(filters, _compare_filters))
+
         log.debug('Applying request filters %r', [f.__name__ for f in filters])
         self.ctxt.filters = filters
 
@@ -248,6 +252,12 @@ class Application(object):
         :return: list of filters to apply
         :rtype: `list`
         """
+        from diva.errors import error_filter
+        from diva.http import caching_filter
+        from diva.forms import form_filter
+        from diva.i18n import l10n_filter
+        from diva.templating import template_filter
+
         return [
             error_filter,       # Catch exceptions and display error page
             template_filter,    # Serialize template output
@@ -288,7 +298,7 @@ class Application(object):
             if not request.path_info.endswith('/') and \
                     self.routing.match(request.path_info + '/'):
                 redirect_to(request.path_info + '/')
-            abort(404)
+            raise HTTPNotFound().exception
 
         # Populate the handler function parameters from the dynamic parts of
         # the path and any provided query string parameters
@@ -322,3 +332,24 @@ class ApplicationMixIn(object):
         :rtype: ``iterable``
         """
         return []
+
+
+def register_filter(provides, requires=()):
+    """Decorator for registering a request filter.
+    
+    Request filter registration is used for determining the appropriate order
+    for request filters based on their dependencies.
+    
+    :param provides: a string identifying the service provided by the filter
+    :param requires: a string, or a sequence of strings, identifying services
+                     this filter depends on for proper operation
+    """
+    if not isinstance(requires, (list, tuple)):
+        requires = (requires,)
+
+    def decorate(func):
+        func.requires = tuple(requires)
+        func.provides = provides
+        return func
+
+    return decorate

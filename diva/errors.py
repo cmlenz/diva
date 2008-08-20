@@ -12,7 +12,8 @@ import logging
 import sys
 import traceback
 
-from diva import app, filters
+from diva import app
+from diva.core import register_filter
 from diva.http import abort
 from diva.mail import send_mail, smtp_configured
 from diva.templating import output, render, serialize
@@ -43,7 +44,7 @@ def error(request, response, exc_info, safe=False):
         return render(**data)
 
 
-@filters.register('error-handling')
+@register_filter('error-handling')
 def error_filter(request, response, chain):
     debug_enabled = parse_bool(app.config.get('debug'))
     try:
