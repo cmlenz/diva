@@ -12,7 +12,7 @@ import logging
 import os
 
 from diva import app
-from diva.http import abort, match
+from diva.http import abort, allow, match
 from diva.util import relpath
 
 __all__ = ['directory', 'file']
@@ -21,6 +21,7 @@ __docformat__ = 'restructuredtext en'
 log = logging.getLogger('diva.static')
 
 
+@allow('GET')
 def directory(request, response, path, filename):
     """Serve static files from a given directory.
     
@@ -35,6 +36,7 @@ def directory(request, response, path, filename):
     return file(request, response, filepath)
 
 
+@allow('GET')
 def file(request, response, path):
     """Serve a static files from a given path.
     

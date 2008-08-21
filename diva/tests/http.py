@@ -13,7 +13,8 @@ import unittest
 from babel.util import UTC
 from diva import app, http
 from diva.testing import with_environ
-from webob.exc import HTTPNotModified, HTTPPreconditionFailed
+from webob.exc import HTTPMethodNotAllowed, HTTPNotModified, \
+                      HTTPPreconditionFailed
 
 
 class FakeDatetime(object):
@@ -21,6 +22,40 @@ class FakeDatetime(object):
         self.now = now
     def utcnow(self):
         return self.now
+
+
+class AllowTestCase(unittest.TestCase):
+
+    @with_environ(method='GET')
+    def test_allow_get(self):
+        @http.allow('GET')
+        def handler(request, response):
+            return 'Yo'
+        handler(app.ctxt.request, app.ctxt.response)
+
+    @with_environ(method='GET')
+    def test_allow_post(self):
+        @http.allow('POST')
+        def handler(request, response):
+            return 'Yo'
+        try:
+            handler(app.ctxt.request, app.ctxt.response)
+            self.fail('Expected HTTPMethodNotAllowed exception')
+        except HTTPMethodNotAllowed, e:
+            response = app.ctxt.response
+            self.assertEqual('POST', e.headers['Allow'])
+
+    @with_environ(method='PUT')
+    def test_allow_get_and_head(self):
+        @http.allow('GET')
+        def handler(request, response):
+            return 'Yo'
+        try:
+            handler(app.ctxt.request, app.ctxt.response)
+            self.fail('Expected HTTPMethodNotAllowed exception')
+        except HTTPMethodNotAllowed, e:
+            response = app.ctxt.response
+            self.assertEqual('GET,HEAD', e.headers['Allow'])
 
 
 class CachingTestCase(unittest.TestCase):
@@ -132,6 +167,7 @@ class MatchTestCase(unittest.TestCase):
 def suite():
     suite = unittest.TestSuite()
     suite.addTest(doctest.DocTestSuite(http))
+    suite.addTest(unittest.makeSuite(AllowTestCase, 'test'))
     suite.addTest(unittest.makeSuite(CachingTestCase, 'test'))
     suite.addTest(unittest.makeSuite(MatchTestCase, 'test'))
     return suite

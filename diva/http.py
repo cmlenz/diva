@@ -17,7 +17,7 @@ from diva import app
 from diva.util import decorator
 from webob.exc import status_map
 
-__all__ = ['caching', 'match', 'request', 'response', 'redirect_to']
+__all__ = ['abort', 'allow', 'caching', 'match']
 __docformat__ = 'restructuredtext en'
 
 log = logging.getLogger('diva.http')
@@ -54,6 +54,31 @@ def abort(status, message='', headers=None):
     """
     log.debug('Abort with status %d (%r)', status, message)
     raise status_map[status]('', headers, message).exception
+
+
+def allow(*methods):
+    """Decorator for request handlers that handle only requests using the
+    specified methods.
+
+    Requests using a method not in the allowed list result in a ``405 Method
+    Not Allowed`` error response.
+
+    Note that allowing ``GET`` implies allowing ``HEAD``.
+
+    :param methods: the allowed request methods as strings
+    """
+    methods = [m.upper() for m in methods]
+    if 'GET' in methods and 'HEAD' not in methods:
+        methods.append('HEAD')
+    def decorate(func):
+        @decorator(func)
+        def wrapper(*args, **kwargs):
+            __traceback_hide__ = True
+            if app.ctxt.request.method.upper() not in methods:
+                abort(405, headers=[('Allow', ','.join(methods))])
+            return func(*args, **kwargs)
+        return wrapper
+    return decorate
 
 
 def _add_caching_headers(response, max_age=None, vary_on=None, **options):

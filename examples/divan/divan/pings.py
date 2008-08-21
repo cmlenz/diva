@@ -14,7 +14,7 @@ from xmlrpclib import ServerProxy, Error, Fault
 
 from BeautifulSoup import BeautifulSoup
 from diva import app
-from diva.http import abort
+from diva.http import abort, allow
 from diva.routing import abs_url, path_to
 from diva.templating import output
 from diva.util import truncate
@@ -173,10 +173,9 @@ def pingback_received(request, src_uri, dst_uri):
     return 'Thanks'
 
 
+@allow('POST')
 @output(mimetype='application/xml')
 def xmlrpc(request, response):
-    if request.method != 'POST':
-        abort(405, headers=[('Allow', 'POST')])
     if sys.version_info[:2] < (2, 5):
         dispatcher = SimpleXMLRPCDispatcher()
     else:
