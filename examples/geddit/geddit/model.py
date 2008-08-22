@@ -78,28 +78,27 @@ class User(Principal):
     MODERATOR = 0x01
     ADMIN = 0x02
 
-    def __init__(self, login, password, email, role=0, id=None):
+    def __init__(self, login, password, role=0, id=None):
         Principal.__init__(self, login)
         self.password = password
-        self.email = email
         self.role = role
         self.id = id
 
     @classmethod
     def get(cls, login):
-        rows = app.db.execute('SELECT id, password, email, role '
+        rows = app.db.execute('SELECT id, password, role '
                               'FROM user WHERE login=?', [login])
         rows = list(rows)
         if not rows:
             return None
         row = rows[0]
-        return cls(login, row[1], row[2], row[3], id=row[0])
+        return cls(login, row[1], row[2], id=row[0])
 
     def insert(self):
         cursor = app.db.cursor()
-        cursor.execute('INSERT INTO user (login, password, email, role) '
-                       'VALUES (?, ?, ?, ?)', [
-            self.name, self.password, self.email, self.role
+        cursor.execute('INSERT INTO user (login, password, role) '
+                       'VALUES (?, ?, ?)', [
+            self.name, self.password, self.role
         ])
         self.id = cursor.lastrowid
 

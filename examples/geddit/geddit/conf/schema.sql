@@ -18,7 +18,6 @@ CREATE TABLE user (
   id INTEGER PRIMARY KEY,
   login TEXT,
   password TEXT,
-  email TEXT,
   role INTEGER DEFAULT 0
 );
 CREATE UNIQUE INDEX user_login_idx ON user (login);

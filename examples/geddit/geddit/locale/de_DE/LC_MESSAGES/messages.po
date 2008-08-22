@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: Geddit 1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
 "POT-Creation-Date: 2008-06-17 16:00+0200\n"
-"PO-Revision-Date: 2008-08-12 00:21+0200\n"
+"PO-Revision-Date: 2008-08-22 13:53+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: de_DE <LL@li.org>\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
@@ -17,9 +17,15 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 1.0dev-r442\n"
 
-#: geddit/app.py:150
-msgid "Your registration at Geddit"
+#: geddit/app.py:142
+msgid "The username you entered is already taken. Please try a different name."
 msgstr ""
+"Der angegebene Benutzername ist bereits in Verwendung. Versuchen Sie bitte "
+"einen anderen Namen."
+
+#: geddit/app.py:148
+msgid "The two passwords you entered did not match."
+msgstr "Die beiden angegebenen Passwörter stimmen nicht überein."
 
 #: geddit/templates/_comment.html:2
 #, python-format
@@ -57,7 +63,8 @@ msgstr "Du kannst hier HTML Tags zur Formatierung verwenden."
 msgid "Submit"
 msgstr "Senden"
 
-#: geddit/templates/comment.html:32 geddit/templates/submit.html:34
+#: geddit/templates/comment.html:32 geddit/templates/register.html:39
+#: geddit/templates/submit.html:34
 msgid "Cancel"
 msgstr "Abbrechen"
 
@@ -99,26 +106,35 @@ msgstr "Angemeldet als %(name)s"
 msgid "Log out"
 msgstr "Abmelden"
 
-#: geddit/templates/layout.html:28 geddit/templates/register.html:25
+#: geddit/templates/layout.html:28
 msgid "Log in"
 msgstr "Anmelden"
 
 #: geddit/templates/layout.html:29 geddit/templates/register.html:6
-#: geddit/templates/register.html:9
+#: geddit/templates/register.html:9 geddit/templates/register.html:38
 msgid "Register"
 msgstr "Registrieren"
 
-#: geddit/templates/layout.html:38
-msgid "© 2007-2008 Christopher Lenz"
+#: geddit/templates/register.html:10
+msgid ""
+"To create a user account at this site, please choose the user name and\n"
+"      password you'll use for logging in."
 msgstr ""
+"Um ein Benutzerkonto auf dieser Site einzurichten, wählen Sie bitte den "
+"Benutzernamen und das Passwort, mit dem Sie sich zukünftig anmelden "
+"möchten."
 
-#: geddit/templates/register.html:13
+#: geddit/templates/register.html:17
 msgid "User name:"
 msgstr "Benutzername:"
 
-#: geddit/templates/register.html:18
-msgid "Email address:"
-msgstr "E-Mail-Adresse:"
+#: geddit/templates/register.html:23
+msgid "Password:"
+msgstr "Passwort:"
+
+#: geddit/templates/register.html:29
+msgid "Confirm password:"
+msgstr "Passwort bestätigen:"
 
 #: geddit/templates/submit.html:19
 msgid "Link URL:"
@@ -127,4 +143,3 @@ msgstr "Link URL:"
 #: geddit/templates/submit.html:25
 msgid "Title:"
 msgstr "Titel:"
-

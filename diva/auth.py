@@ -51,7 +51,7 @@ from diva.server import watch_file
 from diva.templating import output, render
 from diva.util import any, hex_digest, import_string, parse_bool
 
-__all__ = ['require', 'AuthenticationRequired', 'NotAuthorized']
+__all__ = ['assert_authorized', 'AuthenticationRequired', 'NotAuthorized']
 __docformat__ = 'restructuredtext en'
 
 log = logging.getLogger('diva.auth')
@@ -156,7 +156,7 @@ class AuthMixIn(ApplicationMixIn):
         return [authn_filter]
 
 
-def require(action=None, resource=None):
+def assert_authorized(action=None, resource=None):
     """Ensure that the current principal is allowed to perform the given
     action on the specified resource.
 
@@ -205,9 +205,9 @@ class AuthTicket(object):
     def digest(self):
         iptstamp = ''.join(map(chr, map(int, self.ip.split('.')))) + \
                    struct.pack('!I', self.timestamp)
-        def _encode(string, encoding='utf8'):
+        def _encode(string):
             if isinstance(string, unicode):
-                string = string.encode(encoding)
+                string = string.encode('utf8')
             return string
         digest = hex_digest(
             iptstamp + _encode(self.secret) + _encode(self.user_id) +
@@ -282,8 +282,8 @@ def login(request, response, form_class=LoginForm):
     :param form_class: the `Form` subclass to use for validating user input
     """
     auth_secret = app.config.get('auth_secret')
-    if request.remote_user:
-        set_auth_ticket(request.remote_user)
+    if app.ctxt.principal:
+        set_auth_ticket(app.ctxt.principal.name)
         redirect_to(request.GET.get('back', request.referer))
     elif not auth_secret:
         log.warn('No auth_secret configured, cookie-based authentication '
@@ -360,11 +360,13 @@ def authn_filter(request, response, chain):
             log.warn('No auth_secret configured, cookie-based '
                      'authentication disabled.')
 
-    principal = Anonymous
+    principal = None
     if remote_user:
         principal = app.authenticate(remote_user)
         if principal:
             log.debug('Remote user identified as %r', principal)
+    if principal is None:
+        principal = Anonymous
     app.ctxt.principal = principal
 
     try:

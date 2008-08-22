@@ -11,10 +11,10 @@ except ImportError:
     import sqlite3
 
 from diva import app
-from diva.auth import AuthMixIn, Principal, require, check_password, \
-                      encrypt_password, generate_password
+from diva.auth import AuthMixIn, Principal, assert_authorized, \
+                      check_password, encrypt_password, generate_password
 from diva.core import Application
-from diva.forms import Form, TextValidator
+from diva.forms import Form, TextValidator, ValidationError
 from diva.http import abort
 from diva.i18n import _
 from diva.mail import send_mail
@@ -48,7 +48,7 @@ class Geddit(Application, AuthMixIn):
     def is_authorized(self, principal, action=None, resource=None):
         if action in ('create_user', 'delete_user'):
             return principal.is_admin
-        elif action in ('delete_comment',):
+        elif action in ('delete_link', 'delete_comment'):
             return principal.is_moderator
         return not principal.is_anonymous
 
@@ -77,7 +77,7 @@ class LinkForm(Form):
 
 @output('submit.html')
 def submit(request, response):
-    require(action='submit_link')
+    assert_authorized(action='submit_link')
     form = LinkForm()
     if request.method == 'POST':
         if 'cancel' in request.POST:
@@ -133,25 +133,35 @@ def feed(request, response, id=None):
 
 class RegistrationForm(Form):
     username = TextValidator(required=True, min_length=4)
-    email = TextValidator(required=True)
+    password = TextValidator(required=True, min_length=4)
+    password2 = TextValidator(required=True, min_length=4)
+
+    def validate_username(self, data):
+        username = data['username']
+        if User.get(username) is not None:
+            raise ValidationError(_('The username you entered is already '
+                                    'taken. Please try a different name.'))
+
+    def validate_password(self, data):
+        password, confirmation = data['password'], data['password2']
+        if confirmation != password:
+            raise ValidationError(_('The two passwords you entered did not '
+                                    'match.'))
 
 
 @output('register.html')
 def register(request, response):
+    if app.ctxt.principal:
+        redirect_to(index)
+
     form = RegistrationForm()
     if request.method == 'POST':
         back = request.POST.get('back', request.application_url)
+        if 'cancel' in request.POST:
+            redirect_to(back)
         if form.validate(request.POST):
-            password = generate_password()
-            user = User(form['username'], encrypt_password(password),
-                        form['email'])
+            user = User(form['username'], encrypt_password(form['password']))
             user.insert()
-            send_mail(
-                subject = _('Your registration at Geddit'),
-                body = 'Your password is %s' % password,
-                from_address = 'noreply@cmlenz.net',
-                to_addresses = [user.email]
-            )
             redirect_to(back)
     else:
         back = request.GET.get('back', request.referer)
