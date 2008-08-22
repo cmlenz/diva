@@ -104,6 +104,7 @@ def _send_error_mail(exc_info, environ):
         log.warn('"error_email_to" or SMTP not configured, not sending '
                  'error mail')
         return
+    recipients = [a.strip() for a in recipients.split(',')]
 
     request = app.ctxt.request
 
