@@ -101,11 +101,12 @@ def _render_error_page(request, response):
 
 
 def _send_error_mail(exc_info, environ):
-    from_address = app.config.get('error_email_from')
-    if not from_address or not smtp_configured():
-        log.warn('"error_email_from" or SMTP not configured, not sending '
+    recipients = app.config.get('error_email_to')
+    if not recipients or not smtp_configured():
+        log.warn('"error_email_to" or SMTP not configured, not sending '
                  'error mail')
         return
+    recipients = [a.strip() for a in recipients.split(',')]
 
     request = app.ctxt.request
 
@@ -124,6 +125,6 @@ def _send_error_mail(exc_info, environ):
             'host': request.host,
             'type': exc_info[0].__name__,
             'value': exc_info[1]
-        }, text, from_address)
+        }, text, recipients)
     except Exception, e:
         log.exception(e)
