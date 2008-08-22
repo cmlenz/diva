@@ -3,6 +3,7 @@
 import textwrap
 
 from diva import app
+from diva.http import allow
 from diva.i18n import ngettext
 from diva.mail import send_mail, smtp_configured
 from diva.routing import abs_url, path_to, redirect_to
@@ -12,6 +13,7 @@ from genshi.template.text import NewTextTemplate
 from divan.model import Post, Ping, Comment
 
 
+@allow('GET', 'POST')
 @output('moderation/index.html')
 def index(request, response):
     if request.method == 'POST':
