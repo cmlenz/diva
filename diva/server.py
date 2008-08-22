@@ -75,6 +75,9 @@ def main(app, host='127.0.0.1', port=8080, auto_reload=False,
                            '(default off)')
 
     group = parser.add_option_group('Authentication')
+    group.add_option('-B', '--basic', dest='basic_file', metavar='FILE',
+                     help='path to an unencrypted password file to use for '
+                          'basic authentication')
     group.add_option('-D', '--digest', dest='digest_file', metavar='FILE',
                      help='path to a htdigest file to use for authentication')
     group.add_option('--realm', dest='realm',
@@ -104,13 +107,13 @@ def main(app, host='127.0.0.1', port=8080, auto_reload=False,
 
     serve(app, host=options.host, port=options.port,
           auto_reload=options.auto_reload, log_level=options.log_level,
-          digest_file=options.digest_file, realm=options.realm,
-          protect_paths=options.protect_paths, **config)
+          basic_file=options.basic_file, digest_file=options.digest_file,
+          realm=options.realm, protect_paths=options.protect_paths, **config)
 
 
 def serve(app, host='127.0.0.1', port=8080, auto_reload=False,
-          log_level=logging.INFO, digest_file=None, realm=None,
-          protect_paths=None, **config):
+          log_level=logging.INFO, basic_file=None, digest_file=None,
+          realm=None, protect_paths=None, **config):
     """Run an application on the standalone development server.
     
     :param app: the application object to run
@@ -119,6 +122,10 @@ def serve(app, host='127.0.0.1', port=8080, auto_reload=False,
     :param auto_reload: whether the server should be automatically restarted
                         when a source file is modified
     :param log_level: the log level
+    :param basic_file: path to basic auth file
+    :param digest_file: path to digest auth file
+    :param realm: the authentication realm
+    :param protect_paths: the paths to protected by authentication
     :param config: configuration variables to set on the application
     """
     # Set up logging
@@ -138,16 +145,22 @@ def serve(app, host='127.0.0.1', port=8080, auto_reload=False,
         pass
 
     app.config.update(config)
-    outer = app
-
-    if digest_file:
-        from diva.auth import DigestAuthMiddleware
-        outer = DigestAuthMiddleware(outer, digest_file, realm,
-                                     paths=protect_paths)
 
     def _serve():
         log.info('Serving %r on %s:%s', app, host, port)
-        server = make_server(host, port, outer, server_class=DevServer,
+
+        if basic_file:
+            from diva.ext.wsgiauth import BasicAuthMiddleware
+            wrapper = BasicAuthMiddleware(app, basic_file, realm,
+                                          paths=protect_paths)
+        elif digest_file:
+            from diva.ext.wsgiauth import DigestAuthMiddleware
+            wrapper = DigestAuthMiddleware(app, digest_file, realm,
+                                           paths=protect_paths)
+        else:
+            wrapper = app
+
+        server = make_server(host, port, wrapper, server_class=DevServer,
                              handler_class=DevRequestHandler)
         try:
             server.serve_forever()

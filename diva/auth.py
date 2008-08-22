@@ -12,9 +12,9 @@ To use this, an Application sub-class would inherit from `AuthMixIn` in
 addition to `Application`, and override any of the methods it needs to
 implement custom behavior.
 
-The application code can then use the `require` function provided by this
-module to check whether the remote user can perform some action on a given
-resource. Actions and resources are opaque to the framework and can be
+The application code can then use the `assert_authorized` function provided by
+this module to check whether the remote user can perform some action on a
+given resource. Actions and resources are opaque to the framework and can be
 implemented by a given application as needed, for example by using strings for
 actions and URIs for objects, or by not using resource-level authorization at
 all, etc.
@@ -33,13 +33,11 @@ information to parts of the application that are not protected by external
 authentication.
 """
 
-from base64 import b64decode
 from datetime import datetime, timedelta
 import logging
 import random
 import struct
 from time import time
-from urllib2 import parse_http_list
 
 from diva import app
 from diva.core import ApplicationMixIn, register_filter
@@ -47,9 +45,8 @@ from diva.forms import Form, TextValidator, ValidationError
 from diva.http import abort
 from diva.i18n import gettext
 from diva.routing import redirect_to
-from diva.server import watch_file
 from diva.templating import output, render
-from diva.util import any, hex_digest, import_string, parse_bool
+from diva.util import hex_digest, import_string, parse_bool
 
 __all__ = ['assert_authorized', 'AuthenticationRequired', 'NotAuthorized']
 __docformat__ = 'restructuredtext en'
@@ -71,6 +68,10 @@ class Principal(object):
     """
 
     def __init__(self, name):
+        """Initialize the principal object with the given name.
+        
+        :param name: the name of the user
+        """
         self.name = name
 
     def __nonzero__(self):
@@ -92,6 +93,7 @@ class Principal(object):
 
     @property
     def is_anonymous(self):
+        """Whether the user is not authenticated."""
         return self.name is None
 
 
@@ -150,7 +152,7 @@ class AuthMixIn(ApplicationMixIn):
         return True
 
     def contribute_filters(self):
-        """Contribute the authentication filter to the default set of request
+        """Add the authentication filter to the default set of request
         filters.
         """
         return [authn_filter]
@@ -160,6 +162,12 @@ def assert_authorized(action=None, resource=None):
     """Ensure that the current principal is allowed to perform the given
     action on the specified resource.
 
+    This function simply asks the application for authorization via the
+    `is_authorized` method. The `action` and `resource` objects can be
+    whatever the application needs them to be.
+
+    :param action: an opaque identifier for the action that should be checked
+    :param resource: an opaque identifier for the affected resource
     :raise AuthenticationRequired: if the user is not authenticated, and
                                    anonymous users are not allowed to perform
                                    the action
@@ -167,12 +175,14 @@ def assert_authorized(action=None, resource=None):
                           perform the action
     """
     principal = getattr(app.ctxt, 'principal', None)
-    log.debug('Is %r authorized for %r on %r?', principal, action, resource)
+    log.debug('Check authorization of %r on (%r, %r)', principal, action,
+              resource)
     if not app.is_authorized(principal, action=action, resource=resource):
-        log.debug('%r not authorized for %r on %r', principal, action, resource)
+        log.warn('%r not authorized to %r on %r', principal, action, resource)
         if not principal:
             raise AuthenticationRequired()
         raise NotAuthorized()
+    log.info('%r authorized to %r on %r', principal, action, resource)
 
 
 class AuthTicket(object):
@@ -421,112 +431,3 @@ def generate_password(digits=True, lower=True, upper=False, length=8):
     right = (digits and '789' or '') + (lower and 'uiophjknm' or '') + \
             (upper and 'ZUPHJKLNM' or '')
     return ''.join([random.choice((left, right)[i % 2]) for i in range(length)])
-
-
-# WSGI middleware for HTTP authentication
-
-class DigestAuthMiddleware(object):
-    """A simple HTTP digest authentication implementation (RFC 2617) usable
-    as WSGI middleware.
-    """
-
-    MAX_NONCES = 100
-
-    def __init__(self, application, filename, realm, paths=None):
-        self.application = application
-        self.filename = filename
-        self.realm = realm
-        if not paths:
-            paths = ['/']
-        self.paths = paths
-        self.hash = {}
-        self.active_nonces = []
-        self.load(filename)
-
-    def load(self, filename):
-        """Load account information from apache style htdigest files, only
-        users from the specified realm are used
-        """
-        fileobj = open(filename, 'r')
-        try:
-            watch_file(filename)
-            for line in fileobj.readlines():
-                line = line.strip()
-                if not line:
-                    continue
-                try:
-                    username, realm, a1 = line.split(':')
-                except ValueError:
-                    log.warn('Invalid digest line in %s: %s', filename, line)
-                    continue
-                if realm == self.realm:
-                    self.hash[username] = a1
-            if not self.hash:
-                log.warn('Found no users in realm %s', self.realm)
-        finally:
-            fileobj.close()
-
-    def parse_header(self, authorization):
-        params = {}
-        for param in parse_http_list(authorization):
-            name, value = param.split('=', 1)
-            if value.startswith('"') and value.endswith('"'):
-                value = value[1:-1]
-            params[name] = value
-        return params
-
-    def send_challenge(self, environ, start_response, stale='false'):
-        """Send a digest challange to the browser. Record used nonces
-        to avoid replay attacks.
-        """
-        nonce = hex_digest(random.random())[:32]
-        self.active_nonces.append(nonce)
-        if len(self.active_nonces) > self.MAX_NONCES:
-            self.active_nonces = self.active_nonces[-self.MAX_NONCES:]
-
-        start_response('401 Unauthorized', [
-            ('WWW-Authenticate',
-             'Digest realm="%s", nonce="%s", qop="auth", stale="%s"' % (
-                self.realm, nonce, stale
-            ))
-        ])
-        return ['']
-
-    def __call__(self, environ, start_response):
-        path = environ.get('PATH_INFO')
-        if path not in self.paths:
-            return self.application(environ, start_response)
-
-        header = environ.get('HTTP_AUTHORIZATION')
-        if not header or not header.startswith('Digest'):
-            return self.send_challenge(environ, start_response)
-
-        # Invalid response?
-        auth = self.parse_header(header[7:])
-        if any(key for key in ('username', 'realm', 'nonce', 'uri', 'response',
-                               'nc', 'cnonce') if key not in auth):
-            self.send_challenge(environ, start_response)
-
-        # Unknown user?
-        if auth['username'] not in self.hash:
-            log.warn('Unknown user %r', auth['username'])
-            return self.send_challenge(environ, start_response)
-
-        kd = lambda *args: hex_digest(':'.join(args), algo='md5')
-        a1 = self.hash[auth['username']]
-        a2 = kd(environ['REQUEST_METHOD'], auth['uri'])
-
-        # Is the response correct?
-        expected = kd(a1, auth['nonce'], auth['nc'], auth['cnonce'],
-                      auth['qop'], a2)
-        if auth['response'] != expected:
-            return self.send_challenge(environ, start_response)
-
-        # Is the nonce active, if not ask the client to use a new one
-        if auth['nonce'] not in self.active_nonces:
-            return self.send_challenge(environ, start_response, stale='true')
-        self.active_nonces.remove(auth['nonce'])
-
-        environ['AUTH_TYPE'] = 'Digest'
-        environ['REMOTE_USER'] = auth['username']
-        return self.application(environ, start_response)

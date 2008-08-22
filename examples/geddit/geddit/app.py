@@ -77,7 +77,8 @@ class LinkForm(Form):
 
 @output('submit.html')
 def submit(request, response):
-    assert_authorized(action='submit_link')
+    assert_authorized(action='create_link')
+
     form = LinkForm()
     if request.method == 'POST':
         if 'cancel' in request.POST:
@@ -102,6 +103,8 @@ class CommentForm(Form):
 
 @output('comment.html')
 def comment(request, response, id):
+    assert_authorized(action='create_comment')
+
     link = Link.get(id) or abort(404)
     comment = None
     form = CommentForm()
