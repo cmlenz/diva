@@ -410,7 +410,7 @@ def redirect(request, response, target):
     return redirect_to(target)
 
 
-def delegate(request, response, application):
+def delegate(request, response, application, path='', environ=None):
     """Request handler that can delegate request handling to a given WSGI
     application.
     
@@ -419,7 +419,22 @@ def delegate(request, response, application):
     :param application: a callable object or a string of the form
                         ``package.module:attrname`` that defines where to
                         import the application from
+    :param path: the part of the URL that should be considered the
+                 ``PATH_INFO`` of the target application
+    :param environ: a dictionary containing variables that should be set for
+                    the WSGI environ of the application, potentially
+                    overwriting already existing values
     """
     if isinstance(application, basestring):
         application = import_string(application)
-    return request.call_application(application)
+    log.debug('Delegate to WSGI application %r', application)
+
+    if environ:
+        request.environ.update(environ)
+    while path != request.path_info:
+        request.path_info_pop()
+
+    status, headers, app_iter = request.call_application(application)
+    response.status_int = status
+    response.headers = headers
+    return app_iter

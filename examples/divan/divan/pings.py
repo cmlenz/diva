@@ -5,17 +5,14 @@ from cgi import parse_header
 import logging
 import re
 from SimpleXMLRPCServer import SimpleXMLRPCDispatcher
-from StringIO import StringIO
 import sys
-import textwrap
 from urllib import unquote
 from urlparse import urlsplit
 from xmlrpclib import ServerProxy, Error, Fault
 
 from BeautifulSoup import BeautifulSoup
 from diva import app
-from diva.http import abort
-from diva.routing import abs_url, path_to
+from diva.http import abort, allow
 from diva.templating import output
 from diva.util import truncate
 from genshi.util import striptags
@@ -27,83 +24,27 @@ from divan.model import Post, Ping
 log = logging.getLogger('divan.pings')
 
 
-def collect_links(html):
-    """Collect any links contained in the given HTML string."""
-    soup = BeautifulSoup(html)
-    for link in soup.findAll('a', href=True):
-        href = link.get('href')
-        if href and (href.startswith('http://') or
-                     href.startswith('https://')):
-            yield unquote(href)
-    for blockquote in soup.findAll('blockquote', cite=True):
-        cite = blockquote.get('cite')
-        if cite and (cite.startswith('http://') or
-                     cite.startswith('https://')):
-            yield unquote(cite)
-    for q in soup.findAll('q', cite=True):
-        cite = q.get('cite')
-        if cite and (cite.startswith('http://') or
-                     cite.startswith('https://')):
-            yield unquote(cite)
+@allow('POST')
+@output(mimetype='application/xml')
+def xmlrpc(request, response):
+    if sys.version_info[:2] < (2, 5):
+        dispatcher = SimpleXMLRPCDispatcher()
+    else:
+        dispatcher = SimpleXMLRPCDispatcher(False, 'utf-8')
+    dispatcher.register_introspection_functions()
 
-
-def find_rpc_uri(html):
-    """Find the pingback URL in the given HTML document."""
-    soup = BeautifulSoup(html)
-    link = soup.findAll('link', rel='pingback')
-    if link:
-        return link[0]['href']
-
-
-def collect_pingbacks(html):
-    """Collect all links in the given HTML snippet, and find the associated
-    pingback URL by retrieving the linked document via HTTP.
-    """
-    http = Http()
-    for dst_uri in set(collect_links(html)):
+    def handle_ping(src_uri, dst_uri):
         try:
-            resp, body = http.request(dst_uri, method='HEAD')
-            if resp.status != 200:
-                log.warn('Could not retrieve URL for pingback: %d %s',
-                         resp.status, resp.reason)
-                continue
-            rpc_uri = resp.get('x-pingback')
-            if not rpc_uri:
-                mimetype = resp.get('content-type')
-                if mimetype:
-                    mimetype, _ = parse_header(mimetype)
-                if mimetype in ('application/xhtml+xml', 'text/html'):
-                    if not body:
-                        resp, body = http.request(dst_uri, method='GET')
-                        if resp.status != 200:
-                            log.warn('Could not retrieve URL for pingback: %d %s',
-                                     resp.status, resp.reason)
-                            continue
-                    rpc_uri = find_rpc_uri(body)
-            if not rpc_uri:
-                log.warn('No pingback URL found for %r', dst_uri)
-                continue
-
-            yield rpc_uri, dst_uri
+            return pingback_received(request, src_uri, dst_uri)
+        except Fault:
+            raise
         except Exception, e:
-            log.warn('Could not get pingback info for %r: %s', dst_uri, e,
-                     exc_info=True)
+            log.error('Error handling pingback: %s', e, exc_info=True)
+            raise Fault(0, 'Internal error')
 
-
-def send_pingbacks(src_uri, html):
-    """Notify all pingback-enabled sites that are linked to from the given HTML
-    snippet.
-    """
-    for rpc_uri, dst_uri in collect_pingbacks(html):
-        server = ServerProxy(rpc_uri)
-        try:
-            log.info('Attempting to send ping %r about %r via %r', dst_uri,
-                     src_uri, rpc_uri)
-            server.pingback.ping(src_uri, dst_uri)
-            yield dst_uri
-        except Error:
-            log.error('Failed to ping %r about %r via %r', dst_uri,
-                      src_uri, rpc_uri, exc_info=True)
+    dispatcher.register_function(handle_ping, 'pingback.ping')
+    clen = int(request.headers['content-length'])
+    return dispatcher._marshaled_dispatch(request.body.read(clen))
 
 
 def pingback_received(request, src_uri, dst_uri):
@@ -173,25 +114,80 @@ def pingback_received(request, src_uri, dst_uri):
     return 'Thanks'
 
 
-@output(mimetype='application/xml')
-def xmlrpc(request, response):
-    if request.method != 'POST':
-        abort(405, headers=[('Allow', 'POST')])
-    if sys.version_info[:2] < (2, 5):
-        dispatcher = SimpleXMLRPCDispatcher()
-    else:
-        dispatcher = SimpleXMLRPCDispatcher(False, 'utf-8')
-    dispatcher.register_introspection_functions()
+def _collect_links(html):
+    """Collect any links contained in the given HTML string."""
+    soup = BeautifulSoup(html)
+    for link in soup.findAll('a', href=True):
+        href = link.get('href')
+        if href and (href.startswith('http://') or
+                     href.startswith('https://')):
+            yield unquote(href)
+    for blockquote in soup.findAll('blockquote', cite=True):
+        cite = blockquote.get('cite')
+        if cite and (cite.startswith('http://') or
+                     cite.startswith('https://')):
+            yield unquote(cite)
+    for q in soup.findAll('q', cite=True):
+        cite = q.get('cite')
+        if cite and (cite.startswith('http://') or
+                     cite.startswith('https://')):
+            yield unquote(cite)
 
-    def handle_ping(src_uri, dst_uri):
+
+def _collect_pingbacks(html):
+    """Collect all links in the given HTML snippet, and find the associated
+    pingback URL by retrieving the linked document via HTTP.
+    """
+    http = Http()
+    for dst_uri in set(_collect_links(html)):
         try:
-            return pingback_received(request, src_uri, dst_uri)
-        except Fault:
-            raise
-        except Exception, e:
-            log.error('Error handling pingback: %s', e, exc_info=True)
-            raise Fault(0, 'Internal error')
+            resp, body = http.request(dst_uri, method='HEAD')
+            if resp.status != 200:
+                log.warn('Could not retrieve URL for pingback: %d %s',
+                         resp.status, resp.reason)
+                continue
+            rpc_uri = resp.get('x-pingback')
+            if not rpc_uri:
+                mimetype = resp.get('content-type')
+                if mimetype:
+                    mimetype, _ = parse_header(mimetype)
+                if mimetype in ('application/xhtml+xml', 'text/html'):
+                    if not body:
+                        resp, body = http.request(dst_uri, method='GET')
+                        if resp.status != 200:
+                            log.warn('Could not retrieve URL for pingback: '
+                                     '%d %s', resp.status, resp.reason)
+                            continue
+                    rpc_uri = find_rpc_uri(body)
+            if not rpc_uri:
+                log.warn('No pingback URL found for %r', dst_uri)
+                continue
 
-    dispatcher.register_function(handle_ping, 'pingback.ping')
-    clen = int(request.headers['content-length'])
-    return dispatcher._marshaled_dispatch(request.body.read(clen))
+            yield rpc_uri, dst_uri
+        except Exception, e:
+            log.warn('Could not get pingback info for %r: %s', dst_uri, e,
+                     exc_info=True)
+
+
+def _find_rpc_uri(html):
+    """Find the pingback URL in the given HTML document."""
+    soup = BeautifulSoup(html)
+    link = soup.findAll('link', rel='pingback')
+    if link:
+        return link[0]['href']
+
+
+def send_pingbacks(src_uri, html):
+    """Notify all pingback-enabled sites that are linked to from the given HTML
+    snippet.
+    """
+    for rpc_uri, dst_uri in collect_pingbacks(html):
+        server = ServerProxy(rpc_uri)
+        try:
+            log.info('Attempting to send ping %r about %r via %r', dst_uri,
+                     src_uri, rpc_uri)
+            server.pingback.ping(src_uri, dst_uri)
+            yield dst_uri
+        except Error:
+            log.error('Failed to ping %r about %r via %r', dst_uri,
+                      src_uri, rpc_uri, exc_info=True)

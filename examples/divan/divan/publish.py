@@ -9,7 +9,7 @@ except ImportError:
     from elementtree import ElementTree as et
 
 from diva import app
-from diva.http import abort, match
+from diva.http import abort, allow, match
 from diva.routing import abs_url, path_to
 from diva.templating import output, render
 from genshi.core import Stream, START, END
@@ -21,11 +21,14 @@ from divan.model import Post
 
 log = logging.getLogger('divan.publish')
 
+
+@allow('GET')
 @output('publish/service.xml', mimetype='application/atomsvc+xml')
 def service(request, response):
     return render()
 
 
+@allow('GET')
 @output('publish/categories.xml', mimetype='application/atom+xml')
 def categories(request, response):
     return render(
@@ -33,6 +36,7 @@ def categories(request, response):
     )
 
 
+@allow('GET', 'POST')
 @output('publish/collection.xml', mimetype='application/atom+xml')
 def collection(request, response, collection):
     if collection == 'entries':
@@ -73,6 +77,7 @@ def collection(request, response, collection):
     abort(404)
 
 
+@allow('DELETE', 'GET', 'PUT')
 @output('publish/member.xml', mimetype='application/atom+xml;type=entry')
 def member(request, response, collection, id):
     if collection == 'entries':
@@ -181,7 +186,7 @@ def _split_body_extended(stream):
         parts[idx] = Stream(part).render('xhtml', strip_whitespace=False,
                                          encoding=None).strip()
     if len(parts) == 1:
-        parts.append(None)
+        parts.append('')
 
     return tuple(parts[:2])
 

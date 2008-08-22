@@ -55,7 +55,9 @@ def send_mail(subject, body, from_address, to_addresses=None, quiet=True):
     ``smtp_tls``
         whether to use TLS for the SMTP connection
 
-    Exceptions raised by the underlying ``smtplib`` module are passed up as-is.
+    Exceptions raised by the underlying ``smtplib`` module are by default
+    caught and logged, unless the `quiet` parameter is set to ``False``, which
+    causes exceptions to be propagate outside this function.
 
     :param subject: the subject of the mail
     :param body: the body of the mail; either a string or a ``MIMEBase`` object
@@ -63,6 +65,8 @@ def send_mail(subject, body, from_address, to_addresses=None, quiet=True):
     :param to_addresses: one or more email addresses (either as a list of
                          strings, or a comma-separated string) that represent
                          the main recipients of the mail
+    :param quiet: whether exceptions should be caught and logged, instead of
+                  being propagated up.
     """
     config = app.config
 
