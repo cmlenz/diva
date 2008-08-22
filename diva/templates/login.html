@@ -1,0 +1,29 @@
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:py="http://genshi.edgewall.org/"
+      xmlns:xi="http://www.w3.org/2001/XInclude">
+  <xi:include href="layout.html" />
+  <head>
+    <title>Log in</title>
+  </head>
+  <body class="diva.login">
+    <h1>Log in</h1>
+    <form method="post" action="${path_to('login')}">
+      <p py:if="None in errors" class="error">${errors[None]}</p>
+      <p>
+        <label>
+          User name: <input type="text" name="username" />
+        </label>
+        <span py:if="'username' in errors" class="error">${errors.username}</span>
+        <br />
+        <label>
+          Password: <input type="password" name="password" />
+        </label>
+        <span py:if="'password' in errors" class="error">${errors.password}</span>
+      </p>
+      <p>
+        <input type="hidden" name="back" value="${back}" />
+        <input type="submit" value="${_('Log in')}" />
+      </p>
+    </form>
+  </body>
+</html>

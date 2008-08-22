@@ -3,6 +3,7 @@
 from time import time as now
 
 from diva import app
+from diva.auth import Principal
 
 
 class Link(object):
@@ -26,7 +27,8 @@ class Link(object):
         if self._comments is None:
             self._comments = []
             rows = app.db.execute('SELECT id, username, content, time '
-                                  'FROM comment WHERE link_id=?', [self.id])
+                                  'FROM comment WHERE link_id=?',
+                                  [self.id])
             for row in rows:
                 comment = Comment(row[1], row[2], row[3], link_id=self.id,
                                   id=row[0])
@@ -35,7 +37,7 @@ class Link(object):
 
     @classmethod
     def get(cls, id):
-        rows = app.db.execute('SELECT id, username, title, url,time '
+        rows = app.db.execute('SELECT id, username, title, url, time '
                               'FROM link WHERE id=?', [id])
         rows = list(rows)
         if not rows:
@@ -68,3 +70,52 @@ class Comment(object):
             self.username, self.content, self.time, self.link_id
         ])
         self.id = cursor.lastrowid
+
+
+class User(Principal):
+
+    NORMAL = 0x00
+    MODERATOR = 0x01
+    ADMIN = 0x02
+
+    def __init__(self, login, password, role=0, id=None):
+        Principal.__init__(self, login)
+        self.password = password
+        self.role = role
+        self.id = id
+
+    @classmethod
+    def get(cls, login):
+        rows = app.db.execute('SELECT id, password, role '
+                              'FROM user WHERE login=?', [login])
+        rows = list(rows)
+        if not rows:
+            return None
+        row = rows[0]
+        return cls(login, row[1], row[2], id=row[0])
+
+    def insert(self):
+        cursor = app.db.cursor()
+        cursor.execute('INSERT INTO user (login, password, role) '
+                       'VALUES (?, ?, ?)', [
+            self.name, self.password, self.role
+        ])
+        self.id = cursor.lastrowid
+
+    def _get_is_admin(self):
+        return self.role >= self.ADMIN
+    def _set_is_admin(self, value):
+        if value:
+            self.role ^= self.ADMIN
+        else:
+            self.role |= self.ADMIN
+    is_admin = property(_get_is_admin, _set_is_admin)
+
+    def _get_is_moderator(self):
+        return self.role >= self.MODERATOR
+    def _set_is_moderator(self):
+        if value:
+            self.role ^= self.MODERATOR
+        else:
+            self.role |= self.MODERATOR
+    is_moderator = property(_get_is_moderator, _set_is_moderator)

@@ -26,26 +26,18 @@ try:
 except ImportError:
     from dummy_threading import local
 
-from diva.errors import error_filter
-from diva.http import abort, caching_filter
-from diva.i18n import gettext, l10n_filter
-from diva.forms import form_filter
 from diva.routing import Routing, redirect_to
 from diva.server import watch_file
-from diva.templating import template_filter
-from diva.util import builtin_resource, get_decorated_function, \
-                      import_string, parse_bool
-from genshi.filters.i18n import Translator
-from genshi.template import TemplateLoader
+from diva.util import any, builtin_resource, get_decorated_function, \
+                      import_string, parse_bool, unique
 from webob import Request, Response
+from webob.exc import HTTPNotFound
 
 
 __all__ = ['Application']
 __docformat__ = 'restructuredtext en'
 
 log = logging.getLogger('diva.core')
-
-RESERVED_NAMES = keyword.kwlist + dir(__builtin__)
 
 
 class Application(object):
@@ -168,9 +160,12 @@ class Application(object):
 
             template_loaded = None
             if self.locale_dir:
+                from diva.i18n import gettext
+                from genshi.filters.i18n import Translator
                 def template_loaded(tmpl):
                     tmpl.filters.insert(0, Translator(gettext))
 
+            from genshi.template import TemplateLoader
             self._templates = TemplateLoader(path, callback=template_loaded,
                 auto_reload = parse_bool(
                     self.config.get('reload_templates', True)
@@ -224,7 +219,30 @@ class Application(object):
         self.ctxt.environ = environ
         self.ctxt.request = Request(environ, charset='utf-8')
         self.ctxt.response = Response()
-        self.ctxt.filters = self.get_filters(environ)
+
+        # Assemble the list of request filters to apply
+        filters = self.get_filters(environ)
+        def _collect_filters(cls):
+            for base in cls.__bases__:
+                if base is Application or base is ApplicationMixIn:
+                    continue
+                if issubclass(base, ApplicationMixIn):
+                    filters.extend(base.contribute_filters(self))
+                if base.__bases__:
+                    _collect_filters(base)
+        _collect_filters(type(self))
+        filters = list(unique(filters))
+
+        def _compare_filters(filter1, filter2):
+            if any(x for x in filter2.requires if x == filter1.provides):
+                return -1 # filter2 requires filter1
+            if any(x for x in filter1.requires if x == filter2.provides):
+                return 1 # filter1 requires filter2
+            return 0
+        filters.sort(_compare_filters)
+
+        log.debug('Applying request filters %r', [f.__name__ for f in filters])
+        self.ctxt.filters = filters
 
     def get_filters(self, environ):
         """Return the list of request filters for the given request.
@@ -233,11 +251,17 @@ class Application(object):
         :return: list of filters to apply
         :rtype: `list`
         """
+        from diva.errors import error_filter
+        from diva.http import caching_filter
+        from diva.forms import form_filter
+        from diva.i18n import l10n_filter
+        from diva.templating import template_filter
+
         return [
+            caching_filter,     # Apply cache-control headers
             error_filter,       # Catch exceptions and display error page
             template_filter,    # Serialize template output
             l10n_filter,        # Perform localization
-            caching_filter,     # Apply cache-control headers
             form_filter,        # Automatic CSRF protection
         ]
 
@@ -273,7 +297,7 @@ class Application(object):
             if not request.path_info.endswith('/') and \
                     self.routing.match(request.path_info + '/'):
                 redirect_to(request.path_info + '/')
-            abort(404)
+            raise HTTPNotFound().exception
 
         # Populate the handler function parameters from the dynamic parts of
         # the path and any provided query string parameters
@@ -285,10 +309,46 @@ class Application(object):
             kwargc = len(handler.func_defaults)
         for varname in handler.func_code.co_varnames[:argc]:
             param = varname
-            if varname.endswith('_') and varname[:-1] in RESERVED_NAMES:
+            if varname.endswith('_') and varname[:-1] in keyword.kwlist:
                 param = param[:-1]
             if param in params:
                 kwargs[varname] = params[param]
 
         # Invoke the handler
         return function(request, response, **kwargs)
+
+
+class ApplicationMixIn(object):
+    """Abstract base for classes that add functionality at the application
+    level.
+    """
+
+    def contribute_filters(self):
+        """Return a set of request filters that should be applied in addition
+        to the default filters.
+
+        :return: the set of filter functions
+        :rtype: ``iterable``
+        """
+        return []
+
+
+def register_filter(provides, requires=()):
+    """Decorator for registering a request filter.
+
+    Request filter registration is used to determine the appropriate order for
+    request filters based on their dependencies.
+
+    :param provides: a string identifying the service provided by the filter
+    :param requires: a string, or a sequence of strings, identifying services
+                     this filter depends on for proper operation
+    """
+    if not isinstance(requires, (list, tuple)):
+        requires = (requires,)
+
+    def decorate(func):
+        func.requires = tuple(requires)
+        func.provides = provides
+        return func
+
+    return decorate

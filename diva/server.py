@@ -73,13 +73,28 @@ def main(app, host='127.0.0.1', port=8080, auto_reload=False,
                       action='store_true',
                       help='automatically restart after code changes '
                            '(default off)')
-    parser.add_option('-v', '--verbose', action='store_const', dest='log_level',
-                      const=logging.DEBUG,
-                      help='print as much as possible')
-    parser.add_option('-q', '--quiet', action='store_const', dest='log_level',
-                      const=logging.WARN,
-                      help='print as little as possible')
+
+    group = parser.add_option_group('Authentication')
+    group.add_option('-B', '--basic', dest='basic_file', metavar='FILE',
+                     help='path to an unencrypted password file to use for '
+                          'basic authentication')
+    group.add_option('-D', '--digest', dest='digest_file', metavar='FILE',
+                     help='path to a htdigest file to use for authentication')
+    group.add_option('--realm', dest='realm',
+                     help='name of the authentication realm '
+                          '(default "%default")')
+    group.add_option('--protect', dest='protect_paths', metavar='PATH',
+                     action='append',
+                     help='path(s) to protect by authentication')
+
+    group = parser.add_option_group('Logging')
+    group.add_option('-v', '--verbose', action='store_const', dest='log_level',
+                     const=logging.DEBUG, help='print as much as possible')
+    group.add_option('-q', '--quiet', action='store_const', dest='log_level',
+                     const=logging.WARN, help='print as little as possible')
+
     parser.set_defaults(host=host, port=port, auto_reload=auto_reload,
+                        protect_paths=[], realm=type(app).__name__,
                         log_level=log_level, config=[])
     options, args = parser.parse_args()
     if args:
@@ -92,11 +107,13 @@ def main(app, host='127.0.0.1', port=8080, auto_reload=False,
 
     serve(app, host=options.host, port=options.port,
           auto_reload=options.auto_reload, log_level=options.log_level,
-          **config)
+          basic_file=options.basic_file, digest_file=options.digest_file,
+          realm=options.realm, protect_paths=options.protect_paths, **config)
 
 
 def serve(app, host='127.0.0.1', port=8080, auto_reload=False,
-          log_level=logging.INFO, **config):
+          log_level=logging.INFO, basic_file=None, digest_file=None,
+          realm=None, protect_paths=None, **config):
     """Run an application on the standalone development server.
     
     :param app: the application object to run
@@ -105,6 +122,10 @@ def serve(app, host='127.0.0.1', port=8080, auto_reload=False,
     :param auto_reload: whether the server should be automatically restarted
                         when a source file is modified
     :param log_level: the log level
+    :param basic_file: path to basic auth file
+    :param digest_file: path to digest auth file
+    :param realm: the authentication realm
+    :param protect_paths: the paths to protected by authentication
     :param config: configuration variables to set on the application
     """
     # Set up logging
@@ -127,7 +148,19 @@ def serve(app, host='127.0.0.1', port=8080, auto_reload=False,
 
     def _serve():
         log.info('Serving %r on %s:%s', app, host, port)
-        server = make_server(host, port, app, server_class=DevServer,
+
+        if basic_file:
+            from diva.ext.wsgiauth import BasicAuthMiddleware
+            wrapper = BasicAuthMiddleware(app, basic_file, realm,
+                                          paths=protect_paths)
+        elif digest_file:
+            from diva.ext.wsgiauth import DigestAuthMiddleware
+            wrapper = DigestAuthMiddleware(app, digest_file, realm,
+                                           paths=protect_paths)
+        else:
+            wrapper = app
+
+        server = make_server(host, port, wrapper, server_class=DevServer,
                              handler_class=DevRequestHandler)
         try:
             server.serve_forever()

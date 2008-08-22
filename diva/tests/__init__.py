@@ -10,11 +10,13 @@ import logging
 import unittest
 
 def suite():
-    from diva.tests import core, errors, forms, http, routing, templating, util
+    from diva.tests import auth, core, errors, forms, http, routing, \
+                           templating, util
 
     logging.basicConfig()
 
     suite = unittest.TestSuite()
+    suite.addTest(auth.suite())
     suite.addTest(core.suite())
     suite.addTest(errors.suite())
     suite.addTest(forms.suite())

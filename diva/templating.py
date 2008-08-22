@@ -16,6 +16,7 @@ import logging
 from operator import attrgetter, itemgetter
 
 from diva import app
+from diva.core import register_filter
 from diva.http import abort
 from diva.i18n import gettext, ngettext
 from diva.routing import abs_url, path_to
@@ -243,15 +244,24 @@ def render(*args, **kwargs):
         app.ctxt.template = app.templates.load(args[0])
     log.debug('Render with variables %r', kwargs.keys())
 
-    data = defaults.copy()
-    data.update(request=app.ctxt.request, response=app.ctxt.response, **kwargs)
-    ctxt = Context(**data)
-    app.ctxt.context = ctxt
+    ctxt = getattr(app.ctxt, 'context', None)
+    if ctxt is None:
+        ctxt = prepare_context(request=app.ctxt.request,
+                               response=app.ctxt.response)
+    ctxt.push(kwargs)
 
     template = app.ctxt.template
     assert template, 'No template specified'
     log.debug('Render using template %r', relpath(template.filepath))
     return template.generate(ctxt)
+
+
+def prepare_context(**kwargs):
+    data = defaults.copy() 
+    data.update(kwargs) 
+    ctxt = Context(**data)
+    app.ctxt.context = ctxt
+    return ctxt
 
 
 def serialize(stream):
@@ -265,8 +275,10 @@ def serialize(stream):
     return output
 
 
+@register_filter('templating', requires='error-handling')
 def template_filter(request, response, chain):
     """Request filter that serializes a Genshi template output stream."""
+    prepare_context(request=request, response=response)
     return serialize(chain.next()(request, response, chain))
 
 

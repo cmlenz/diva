@@ -6,10 +6,33 @@
 # This software is licensed as described in the file COPYING, which
 # you should have received as part of this distribution.
 
+try:
+    from hashlib import md5, sha
+except ImportError:
+    from md5 import new as md5
+    from sha import new as sha
 import os
+import random
 
-__all__ = ['import_string', 'parse_bool', 'truncate']
+__all__ = ['hex_digest', 'import_string', 'parse_bool', 'truncate']
 __docformat__ = 'restructuredtext en'
+
+
+try:
+    all = all
+    any = any
+except NameError:
+    def any(S):
+        for x in S:
+            if x:
+               return True
+        return False
+
+    def all(S):
+        for x in S:
+            if not x:
+               return False
+        return True
 
 
 try:
@@ -55,6 +78,14 @@ def get_decorated_function(func):
     while hasattr(func, '_wrapped'):
         func = func._wrapped
     return getattr(func, '_wrapped', func)
+
+
+def hex_digest(string, algo='sha1'):
+    if algo == 'sha1':
+        return sha(str(string)).hexdigest()
+    elif algo == 'md5':
+        return md5(str(string)).hexdigest()
+    raise ValueError('Unknown hash algorithm %r' % algo)
 
 
 def import_string(string):
@@ -144,3 +175,21 @@ def truncate(text, maxlen=75):
     cut_at = truncated.rfind(' ') + 1 or truncated.rfind('\n') + 1 or maxlen
     shortline = text[:cut_at].rstrip() + u' …'
     return shortline
+
+def unique(iterable):
+    """Return only unique items from the given iterable.
+
+    >>> l = [1, 2, 2, 3, 1]
+    >>> list(unique(l))
+    [1, 2, 3]
+
+    Note that the items in the iterator need to be hashable.
+
+    :param iterable: the iterable
+    :return: generator producing only the unique items from the iterable
+    """
+    seen = set()
+    for elem in iterable:
+        if elem not in seen:
+            seen.add(elem)
+            yield elem

@@ -20,14 +20,18 @@
           py:for="num, comment in enumerate(link.comments)" />
     </ul>
 
-    <p><a class="action" href="${path_to('comment', link.id)}">Add comment</a></p>
-    <script type="text/javascript">
-      $(document).ready(function() {
-        $("a.action").click(function() {
-          loadCommentForm($(this), "${path_to('comment', link.id)}");
-          return false;
+    <py:if test="user.can('create_comment')">
+      <p>
+        <a class="action" href="${path_to('comment', link.id)}">Add comment</a>
+      </p>
+      <script type="text/javascript">
+        $(document).ready(function() {
+          $("a.action").click(function() {
+            loadCommentForm($(this), "${path_to('comment', link.id)}");
+            return false;
+          });
         });
-      });
-    </script>
+      </script>
+    </py:if>
   </body>
 </html>

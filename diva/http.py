@@ -14,6 +14,7 @@ from email.Utils import formatdate
 import logging
 
 from diva import app
+from diva.core import register_filter
 from diva.util import decorator
 from webob.exc import status_map
 
@@ -53,7 +54,7 @@ def abort(status, message='', headers=None):
                     that should be included with the response
     """
     log.debug('Abort with status %d (%r)', status, message)
-    raise status_map[status]('', headers, message).exception
+    raise status_map[status](headers=headers, detail=message).exception
 
 
 def allow(*methods):
@@ -179,6 +180,7 @@ def match(etag=None, last_modified=None):
             abort(304)
 
 
+@register_filter('caching')
 def caching_filter(request, response, chain):
     """Request filter that adds standard cache disabling headers to responses
     that have no explicit cache control.

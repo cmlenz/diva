@@ -17,9 +17,9 @@ from urllib import urlencode, quote
 from urlparse import urlsplit, urlunsplit
 
 from diva import app
-from diva.http import abort
 from diva.server import watch_file
 from diva.util import import_string, relpath
+from webob.exc import HTTPMovedPermanently
 
 __all__ = ['Routing', 'path_to', 'abs_url', 'redirect_to']
 __docformat__ = 'restructuredtext en'
@@ -396,7 +396,7 @@ def redirect_to(target, *args, **kwargs):
         if kwargs:
             target += ['?', '&'][int('?' in target)] + urlencode(kwargs)
     log.debug('Redirect to %r', target)
-    abort(301, headers=[('Location', str(target))]) # FIXME: WebOb #251
+    raise HTTPMovedPermanently(headers=[('Location', str(target))]) # FIXME: WebOb #251
 
 
 def redirect(request, response, target):

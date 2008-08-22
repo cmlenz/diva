@@ -1,0 +1,44 @@
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:py="http://genshi.edgewall.org/"
+      xmlns:xi="http://www.w3.org/2001/XInclude">
+  <xi:include href="layout.html" />
+  <head>
+    <title>Register</title>
+  </head>
+  <body>
+    <h1>Register</h1>
+    <p>
+      To create a user account at this site, please choose the user name and
+      password you'll use for logging in.
+    </p>
+    <form method="post" action="${path_to('register')}">
+      <p py:if="None in errors" class="error">${errors[None]}</p>
+      <table summary=""><tbody><tr>
+        <th><label for="username">User name:</label></th>
+        <td>
+          <input type="text" id="username" name="username" />
+          <span py:if="'username' in errors" class="error">${errors.username}</span>
+        </td>
+      </tr><tr>
+        <th><label for="password">Password:</label></th>
+        <td>
+          <input type="password" name="password" size="30"/>
+          <span py:if="'password' in errors" class="error">${errors.password}</span>
+        </td>
+      </tr><tr>
+        <th><label for="password">Confirm password:</label></th>
+        <td>
+          <input type="password" name="password2" size="30"/>
+          <span py:if="'password2' in errors" class="error">${errors.password2}</span>
+        </td>
+      </tr><tr>
+        <td></td>
+        <td>
+          <input type="hidden" name="back" value="${back}" />
+          <input type="submit" value="${_('Register')}" />
+          <input type="submit" name="cancel" value="${_('Cancel')}" />
+        </td>
+      </tr></tbody></table>
+    </form>
+  </body>
+</html>
