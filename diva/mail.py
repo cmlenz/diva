@@ -16,6 +16,7 @@ from random import getrandbits
 import smtplib
 import socket
 from time import time
+from urlparse import urlsplit
 
 from diva import app
 from diva.util import parse_bool
@@ -37,7 +38,7 @@ class CachedDNSName(object):
 DNS_NAME = CachedDNSName()
 
 
-def send_mail(subject, body, from_address, to_addresses=None, quiet=True):
+def send_mail(subject, body, recipients, sender=None, quiet=True):
     """Send an email with the specified `subject` and `body` to a set of
     recipients.
 
@@ -55,29 +56,37 @@ def send_mail(subject, body, from_address, to_addresses=None, quiet=True):
     ``smtp_tls``
         whether to use TLS for the SMTP connection
 
+    ``email_from``
+        the email address to use by default in the "From" header
+
     Exceptions raised by the underlying ``smtplib`` module are by default
     caught and logged, unless the `quiet` parameter is set to ``False``, which
     causes exceptions to be propagate outside this function.
 
     :param subject: the subject of the mail
     :param body: the body of the mail; either a string or a ``MIMEBase`` object
-    :param from_address: the email address to use for the sender
-    :param to_addresses: one or more email addresses (either as a list of
-                         strings, or a comma-separated string) that represent
-                         the main recipients of the mail
+    :param recipients: one or more email addresses (either as a list of
+                       strings, or a comma-separated string) that represent
+                       the main recipients of the mail
+    :param sender: the email address to use for the "From" header
     :param quiet: whether exceptions should be caught and logged, instead of
                   being propagated up.
     """
     config = app.config
 
-    if not to_addresses:
-        to_addresses = [a.strip() for a in
-                        config.get('email_to', '').split(',')]
+    if not sender:
+        sender = config.get('email_from', '').strip()
+        if not sender:
+            if hasattr(app.ctxt, 'request'):
+                host = urlsplit(app.ctxt.request.host_url)[1]
+                sender = 'noreply@%s' % host
+            else:
+                log.warn('No from address configured, email %r not sent',
+                         subject)
 
-    log.debug('Send email %r from %r to %r', subject, from_address,
-              to_addresses)
-    if isinstance(to_addresses, (list, tuple)):
-        to_addresses = ', '.join(to_addresses)
+    log.debug('Send email %r from %r to %r', subject, sender, recipients)
+    if isinstance(recipients, (list, tuple)):
+        recipients = ', '.join(recipients)
 
     if isinstance(body, basestring):
         if not isinstance(body, unicode):
@@ -90,8 +99,8 @@ def send_mail(subject, body, from_address, to_addresses=None, quiet=True):
         message = body
 
     message['Subject'] = subject
-    message['From'] = from_address
-    message['To'] = to_addresses
+    message['From'] = sender
+    message['To'] = recipients
     message['Date'] = formatdate()
     message['Message-ID'] = '<%d.%s@%s>' % (
         time(), str(getrandbits(64)), DNS_NAME
@@ -119,7 +128,7 @@ def send_mail(subject, body, from_address, to_addresses=None, quiet=True):
         else:
             log.debug('Using SMTP server %r', hostname)
 
-        server.sendmail(from_address, to_addresses, message.as_string())
+        server.sendmail(sender, recipients, message.as_string())
         server.quit()
     except Exception, e:
         if not quiet:
