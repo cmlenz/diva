@@ -28,8 +28,8 @@ except ImportError:
 
 from diva.routing import Routing, redirect_to
 from diva.server import watch_file
-from diva.util import any, builtin_resource, get_decorated_function, \
-                      import_string, parse_bool, unique
+from diva.util import any, builtin_resource, distinct,
+                      get_decorated_function, import_string, parse_bool
 from webob import Request, Response
 from webob.exc import HTTPNotFound
 
@@ -231,7 +231,7 @@ class Application(object):
                 if base.__bases__:
                     _collect_filters(base)
         _collect_filters(type(self))
-        filters = list(unique(filters))
+        filters = list(distinct(filters))
 
         def _compare_filters(filter1, filter2):
             if any(x for x in filter2.requires if x == filter1.provides):

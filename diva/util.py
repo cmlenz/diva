@@ -14,7 +14,7 @@ except ImportError:
 import os
 import random
 
-__all__ = ['hex_digest', 'import_string', 'parse_bool', 'truncate']
+__all__ = ['distinct', 'hex_digest', 'import_string', 'parse_bool', 'truncate']
 __docformat__ = 'restructuredtext en'
 
 
@@ -33,24 +33,6 @@ except NameError:
             if not x:
                return False
         return True
-
-
-try:
-    from functools import partial
-except:
-    class partial(object):
-
-        def __init__(*args, **kw):
-            self = args[0]
-            self.fn, self.args, self.kw = (args[1], args[2:], kw)
-
-        def __call__(self, *args, **kw):
-            if kw and self.kw:
-                d = self.kw.copy()
-                d.update(kw)
-            else:
-                d = kw or self.kw
-            return self.fn(*(self.args + args), **d)
 
 
 def builtin_resource(path):
@@ -78,6 +60,28 @@ def get_decorated_function(func):
     while hasattr(func, '_wrapped'):
         func = func._wrapped
     return getattr(func, '_wrapped', func)
+
+
+def distinct(iterable):
+    """Yield all items in an iterable collection that are distinct.
+
+    Unlike when using sets for a similar effect, the original ordering of the
+    items in the collection is preserved by this function.
+
+    >>> list(distinct([1, 2, 1, 3, 4, 4]))
+    [1, 2, 3, 4]
+    >>> list(distinct('foobar'))
+    ['f', 'o', 'b', 'a', 'r']
+
+    :param iterable: the iterable collection providing the data
+    :return: the distinct items in the collection
+    :rtype: ``iterator``
+    """
+    seen = set()
+    for item in iter(iterable):
+        if item not in seen:
+            yield item
+            seen.add(item)
 
 
 def hex_digest(string, algo='sha1'):
@@ -144,6 +148,24 @@ def parse_bool(value):
 
 
 try:
+    from functools import partial
+except:
+    class partial(object):
+
+        def __init__(*args, **kw):
+            self = args[0]
+            self.fn, self.args, self.kw = (args[1], args[2:], kw)
+
+        def __call__(self, *args, **kw):
+            if kw and self.kw:
+                d = self.kw.copy()
+                d.update(kw)
+            else:
+                d = kw or self.kw
+            return self.fn(*(self.args + args), **d)
+
+
+try:
     from os.path import relpath
 except ImportError:
     def relpath(path, start='.'):
@@ -175,21 +197,3 @@ def truncate(text, maxlen=75):
     cut_at = truncated.rfind(' ') + 1 or truncated.rfind('\n') + 1 or maxlen
     shortline = text[:cut_at].rstrip() + u' …'
     return shortline
-
-def unique(iterable):
-    """Return only unique items from the given iterable.
-
-    >>> l = [1, 2, 2, 3, 1]
-    >>> list(unique(l))
-    [1, 2, 3]
-
-    Note that the items in the iterator need to be hashable.
-
-    :param iterable: the iterable
-    :return: generator producing only the unique items from the iterable
-    """
-    seen = set()
-    for elem in iterable:
-        if elem not in seen:
-            seen.add(elem)
-            yield elem
