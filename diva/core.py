@@ -28,7 +28,7 @@ except ImportError:
 
 from diva.routing import Routing, redirect_to
 from diva.server import watch_file
-from diva.util import any, builtin_resource, distinct,
+from diva.util import any, builtin_resource, distinct, \
                       get_decorated_function, import_string, parse_bool
 from webob import Request, Response
 from webob.exc import HTTPNotFound
