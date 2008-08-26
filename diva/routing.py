@@ -395,8 +395,9 @@ def redirect_to(target, *args, **kwargs):
                 del kwargs[name]
         if kwargs:
             target += ['?', '&'][int('?' in target)] + urlencode(kwargs)
+
     log.debug('Redirect to %r', target)
-    raise HTTPMovedPermanently(headers=[('Location', str(target))]) # FIXME: WebOb #251
+    raise HTTPMovedPermanently(headers=[('Location', str(target))]).exception
 
 
 def redirect(request, response, target):
