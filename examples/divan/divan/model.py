@@ -122,3 +122,8 @@ class Comment(Document):
     openid_identity = TextField()
     authenticated = BooleanField(default=False)
     published = BooleanField(default=False)
+
+    @classmethod
+    def is_whitelisted(cls, openid):
+        rows = app.db.view('comments/whitelist', group=True)[openid]
+        return len(rows) > 0

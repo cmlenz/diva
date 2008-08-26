@@ -30,5 +30,5 @@ if __name__ == '__main__':
         blog_author = 'Joe',
         blog_author_email = 'joe@example.org',
         blog_title = 'Some Blog',
-        db_uri = 'http://localhost:5984/blog/',
+        db_uri = 'http://localhost:5984/divan/',
     ))

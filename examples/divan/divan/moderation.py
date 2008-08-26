@@ -26,11 +26,8 @@ def index(request, response):
                     post.num_pings += 1
                 elif doc['type'] == "Comment":
                     post.num_comments += 1
-                post.store(app.db)
-                # FIXME: retry in case of conflict?
-
                 doc['published'] = True
-                app.db[doc_id] = doc
+                app.db.update([post._data, doc])
 
             elif 'delete' in request.POST:
                 del app.db[doc_id]

@@ -96,10 +96,22 @@ def authenticate(request, response, id):
             log.info('OpenID authentication for %r validated by %r',
                      comment.openid, comment.openid_server)
             comment.authenticated = True
+
+            if Comment.is_whitelisted(comment.openid):
+                # OpenID of commenter is on the whitelist, no moderation needed
+                comment.published = True
+                post.num_comments += 1
+                app.db.update([comment._data, post._data])
+                log.info('Published comment by %r <%s>', comment.author,
+                         comment.openid)
+                redirect_to('post', *post.path())
+
             comment.store(app.db)
             moderation.notify(post, comment)
-
+            log.info('Comment by %r <%s> awaiting moderation', comment.author,
+                     comment.openid)
             return render('thanks.html', post=post, comment=comment)
+
         else:
             log.warning('Validation of OpenID authentication for %r by %r '
                         'failed: %r', comment.openid, comment.openid_server,
@@ -108,7 +120,7 @@ def authenticate(request, response, id):
     elif mode == 'cancel':
         del app.db[comment.id]
 
-    redirect_to(path_to('post', *post.path()))
+    redirect_to('post', *post.path())
 
 
 @output('comment.html')
