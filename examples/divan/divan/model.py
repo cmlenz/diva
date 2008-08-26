@@ -56,16 +56,13 @@ class Post(Document):
 
     @classmethod
     def all_months(cls):
-        return [dt for dt, _ in groupby([
-            datetime(row.key[0], row.key[1], 1)
-            for row in app.db.view('_view/posts/by_month')
-        ])]
+        return [datetime(row.key[0], row.key[1], 1) for row in
+                app.db.view('_view/posts/months', group=True)]
 
     @classmethod
     def all_tags(cls):
-        return sorted(set([
-            row.key[0] for row in app.db.view('_view/posts/by_tag')
-        ]))
+        return [row.key for row in
+                app.db.view('_view/posts/tags', group=True)]
 
     @classmethod
     def by_month(cls, **options):
