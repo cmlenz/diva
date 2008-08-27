@@ -13,7 +13,8 @@ import logging
 import os
 
 from babel import Locale, UnknownLocaleError
-from babel.support import Format, LazyProxy, Translations, UTC
+from babel.support import Format, LazyProxy, Translations
+from babel.util import UTC
 from diva import app
 from diva.core import register_filter
 from diva.server import watch_file

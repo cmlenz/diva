@@ -271,6 +271,9 @@ class Routing(object):
     def _parse(self, fileobj, match_route=_ROUTE_RE.match,
                match_default=_DEFAULT_RE.match):
         route = None
+        subst = app.config.copy()
+        if hasattr(fileobj, 'name'):
+            subst['here'] = os.path.abspath(os.path.dirname(fileobj.name))
         for line in fileobj:
             line = line.rstrip('\n')
             if line and not line.lstrip().startswith('#'):
@@ -278,12 +281,10 @@ class Routing(object):
                     match = match_default(line)
                     if match:
                         name, value = match.group(1, 2)
-                        if hasattr(fileobj, 'name'):
-                            dirname = os.path.abspath(
-                                os.path.dirname(fileobj.name)
-                            )
-                            value %= {'here': dirname}
-                        route[3][name] = eval(value)
+                        value = eval(value)
+                        if isinstance(value, basestring):
+                            value %= subst
+                        route[3][name] = value
                         continue
                     else:
                         self.add(*route)

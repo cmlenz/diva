@@ -8,7 +8,8 @@
       <app:accept>application/atom+xml;type=entry</app:accept>
       <app:categories href="${abs_url(path_to('atom_categories'))}"/>
     </app:collection>
-    <app:collection href="${abs_url(path_to('atom_collection', 'media'))}" >
+    <app:collection href="${abs_url(path_to('atom_collection', 'media'))}"
+                    py:if="have_media">
       <title>Media</title>
       <app:accept>audio/*</app:accept>
       <app:accept>image/*</app:accept>

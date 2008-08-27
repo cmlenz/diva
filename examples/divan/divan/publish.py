@@ -30,7 +30,9 @@ log = logging.getLogger('divan.publish')
 @allow('GET')
 @output('publish/service.xml', mimetype='application/atomsvc+xml')
 def service(request, response):
-    return render()
+    return render(
+        have_media = app.config.get('media_dir') is not None
+    )
 
 
 @allow('GET')
@@ -44,8 +46,12 @@ def categories(request, response):
 @allow('GET', 'POST')
 @output('publish/collection.xml', mimetype='application/atom+xml')
 def collection(request, response, collection):
+    media_dir = app.config.get('media_dir')
     if collection not in ('entries', 'media'):
         # No collections outside the hardcoded 'entries' and 'media' right now
+        abort(404)
+    if not media_dir and collection == 'media':
+        # No media dir configured
         abort(404)
 
     if request.method == 'POST':
@@ -59,12 +65,12 @@ def collection(request, response, collection):
             entry.store(app.db)
             log.info('Created entry %r', entry.title)
             location = abs_url(path_to('atom_member', 'entries', entry.id))
+            response.etag = str(post.rev)
 
         else:
-            dirname = app.config.get('media_dir')
             stem, ext = os.path.splitext(slug)
             filename = _make_slug(stem) + ext.lower()
-            filepath = os.path.normpath(os.path.join(dirname, filename))
+            filepath = os.path.normpath(os.path.join(media_dir, filename))
             log.info('Storing media resource to %r', filepath)
             fileobj = open(filepath, 'wb')
             try:
@@ -77,7 +83,6 @@ def collection(request, response, collection):
         response.status_int = 201
         response.headers['Location'] = str(location)
         response.headers['Content-Location'] = str(location)
-        #response.etag = str(post.rev)
         return render('publish/member.xml',
             collection_name = collection,
             entry = entry,
@@ -92,9 +97,8 @@ def collection(request, response, collection):
                                  skip=offset)
         num_entries = results.total_rows
     else:
-        dirname = app.config.get('media_dir')
-        filenames = os.listdir(dirname)
-        entries = [_wrap_media_entry(os.path.join(dirname, filename))
+        filenames = os.listdir(media_dir)
+        entries = [_wrap_media_entry(os.path.join(media_dir, filename))
                    for filename in filenames[offset:offset + 10]]
         num_entries = len(filenames)
 
@@ -111,8 +115,12 @@ def collection(request, response, collection):
 @allow('DELETE', 'GET', 'PUT')
 @output('publish/member.xml', mimetype='application/atom+xml;type=entry')
 def member(request, response, collection, id):
+    media_dir = app.config.get('media_dir')
     if collection not in ('entries', 'media'):
         # No collections outside the hardcoded 'entries' and 'media' right now
+        abort(404)
+    if not media_dir and collection == 'media':
+        # No media dir configured
         abort(404)
 
     if collection == 'entries':
@@ -140,8 +148,8 @@ def member(request, response, collection, id):
         )
 
     else:
-        dirname = app.config.get('media_dir')
-        filepath = os.path.join(dirname, id)
+        
+        filepath = os.path.join(media_dir, id)
         if not os.path.isfile(filepath):
             abort(404)
 
@@ -169,12 +177,13 @@ def member(request, response, collection, id):
 
 @allow('GET', 'PUT')
 def media(request, response, collection, id):
-    if collection != 'media':
-        # No media collections outside the hardcoded 'media' right now
+    media_dir = app.config.get('media_dir')
+    if not media_dir or collection != 'media':
+        # No media collections outside the hardcoded 'media' right now, or no
+        # media dir configured
         abort(404)
 
-    dirname = app.config.get('media_dir')
-    filepath = os.path.join(dirname, id)
+    filepath = os.path.join(media_dir, id)
 
     if request.method == 'PUT':
         log.info('Updating media resource at %r', filepath)
