@@ -21,6 +21,13 @@ class UtilsTestCase(unittest.TestCase):
         self.assertEqual('Here we go again.',
                          publish._extract_summary(body))
 
+    def test_make_slug_with_whitespace(self):
+        self.assertEqual('foo-bar', publish._make_slug('Foo bar'))
+
+    def test_make_slug_with_nonascii(self):
+        self.assertEqual('internationalization',
+                         publish._make_slug(u'Iñtërnâtiônàlizätiön'))
+
     def test_parse_entry(self):
         body = '''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
         <entry xmlns="http://www.w3.org/2005/Atom">
@@ -50,7 +57,7 @@ class UtilsTestCase(unittest.TestCase):
 
     def test_split_body_extended_no_separator(self):
         body = '<p>Foo bar</p>'
-        self.assertEqual(('<p>Foo bar</p>', None),
+        self.assertEqual(('<p>Foo bar</p>', ''),
                           publish._split_body_extended(HTML(body)))
 
 

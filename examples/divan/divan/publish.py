@@ -3,12 +3,17 @@
 from datetime import datetime
 import logging
 from math import ceil
+import os
+import re
+import shutil
+import unicodedata
 try:
     from xml.etree import ElementTree as et
 except ImportError:
     from elementtree import ElementTree as et
 
-from diva import app
+from babel.util import UTC
+from diva import app, static
 from diva.http import abort, allow, match
 from diva.routing import abs_url, path_to
 from diva.templating import output, render
@@ -39,47 +44,77 @@ def categories(request, response):
 @allow('GET', 'POST')
 @output('publish/collection.xml', mimetype='application/atom+xml')
 def collection(request, response, collection):
-    if collection == 'entries':
-        if request.method in ('GET', 'HEAD'):
-            page = int(request.GET.get('p', '1'))
-            offset = (page - 1) * 10
-            results = Post.by_update(eager=True, descending=True, count=10,
-                                     skip=offset)
-            return render(
-                entries = list(results),
-                num_pages = int(ceil(results.total_rows / 10)),
-                page = page,
-                per_page = 10,
-                name = collection,
-                is_media = False
-            )
+    if collection not in ('entries', 'media'):
+        # No collections outside the hardcoded 'entries' and 'media' right now
+        abort(404)
 
-        elif request.method == 'POST':
-            post = Post(slug=request.headers.get('Slug'), time=datetime.now())
-            _update_post(post, request.body)
-            post.store(app.db)
-            log.info('Created entry %r', post.title)
+    if request.method == 'POST':
+        slug = request.headers.get('Slug')
+        entry = None
 
-            response.status_int = 201
-            location = abs_url(path_to('atom_member', 'entries', post.id))
-            response.headers['Location'] = str(location)
-            response.headers['Content-Location'] = str(location)
-            response.etag = str(post.rev)
-            return render('publish/member.xml',
-                collection_name = collection,
-                entry = post
-            )
+        if collection == 'entries':
+            entry = Post(time=datetime.now())
+            _update_post(entry, request.body)
+            entry.slug = _make_slug(slug and slug or entry.title)
+            entry.store(app.db)
+            log.info('Created entry %r', entry.title)
+            location = abs_url(path_to('atom_member', 'entries', entry.id))
 
         else:
-            abort(405)
+            dirname = app.config.get('media_dir')
+            stem, ext = os.path.splitext(slug)
+            filename = _make_slug(stem) + ext.lower()
+            filepath = os.path.normpath(os.path.join(dirname, filename))
+            log.info('Storing media resource to %r', filepath)
+            fileobj = open(filepath, 'wb')
+            try:
+                fileobj.write(request.body_file.read(request.content_length))
+            finally:
+                fileobj.close()
+            entry = _wrap_media_entry(filepath)
+            location = abs_url(path_to('atom_member', 'media', filename))
 
-    # No collections outside the hardcoded 'entries' right now
-    abort(404)
+        response.status_int = 201
+        response.headers['Location'] = str(location)
+        response.headers['Content-Location'] = str(location)
+        #response.etag = str(post.rev)
+        return render('publish/member.xml',
+            collection_name = collection,
+            entry = entry,
+            is_media = collection == 'media'
+        )
+
+    page = int(request.GET.get('p', '1'))
+    offset = (page - 1) * 10
+
+    if collection == 'entries':
+        entries = Post.by_update(eager=True, descending=True, count=10,
+                                 skip=offset)
+        num_entries = results.total_rows
+    else:
+        dirname = app.config.get('media_dir')
+        filenames = os.listdir(dirname)
+        entries = [_wrap_media_entry(os.path.join(dirname, filename))
+                   for filename in filenames[offset:offset + 10]]
+        num_entries = len(filenames)
+
+    return render(
+        entries = list(entries),
+        num_pages = int(ceil(num_entries / 10)),
+        page = page,
+        per_page = 10,
+        name = collection,
+        is_media = collection == 'media'
+    )
 
 
 @allow('DELETE', 'GET', 'PUT')
 @output('publish/member.xml', mimetype='application/atom+xml;type=entry')
 def member(request, response, collection, id):
+    if collection not in ('entries', 'media'):
+        # No collections outside the hardcoded 'entries' and 'media' right now
+        abort(404)
+
     if collection == 'entries':
         post = Post.load(app.db, id) or abort(404)
         match(etag=post.rev)
@@ -87,12 +122,6 @@ def member(request, response, collection, id):
         if request.method == 'DELETE':
             del app.db[post.id]
             return []
-
-        elif request.method in ('GET', 'HEAD'):
-            return render(
-                collection_name = collection,
-                entry = post
-            )
 
         elif request.method == 'PUT':
             _update_post(post, request.body)
@@ -104,16 +133,75 @@ def member(request, response, collection, id):
                 entry = post
             )
 
-        else:
-            abort(405)
+        return render(
+            collection_name = collection,
+            entry = post,
+            is_media = False
+        )
 
-    # No collections outside the hardcoded 'entries' right now
-    abort(404)
+    else:
+        dirname = app.config.get('media_dir')
+        filepath = os.path.join(dirname, id)
+        if not os.path.isfile(filepath):
+            abort(404)
+
+        if request.method == 'DELETE':
+            os.remove(filepath)
+            return []
+
+        elif request.method == 'PUT':
+            # FIXME: media metadata update... as we currently don't store meta
+            #        (beyond the file name), the only thing we might be able
+            #        to do here is renaming
+            return render('publish/member.xml',
+                collection_name = collection,
+                entry = post,
+                is_media = True
+            )
+
+        else:
+            return render(
+                collection_name = collection,
+                entry = _wrap_media_entry(filepath),
+                is_media = True
+            )
+
+
+@allow('GET', 'PUT')
+def media(request, response, collection, id):
+    if collection != 'media':
+        # No media collections outside the hardcoded 'media' right now
+        abort(404)
+
+    dirname = app.config.get('media_dir')
+    filepath = os.path.join(dirname, id)
+
+    if request.method == 'PUT':
+        log.info('Updating media resource at %r', filepath)
+        fileobj = open(filepath, 'wb')
+        try:
+            fileobj.write(request.body_file.read(request.content_length))
+        finally:
+            fileobj.close()
+        return []
+
+    return static.file(request, response, filepath)
 
 
 def _extract_summary(body):
     html = HTML('<div>' + body + '</div>')
     return html.select("p[1]//text()").render('text', encoding=None)
+
+
+def _make_slug(string, sep=u'-'):
+    if not isinstance(string, unicode):
+        try:
+            string = string.decode('utf-8')
+        except UnicodeDecodeError:
+            string = string.decode('iso-8859-15')
+    slug = unicodedata.normalize('NFKD', string).encode('ascii', 'ignore')
+    slug = re.sub('[^\w\s-]', '', slug).strip().lower()
+    return re.sub('[-\s]+', sep, slug)
 
 
 def _parse_entry(data):
@@ -206,3 +294,30 @@ def _update_post(post, data):
         post.summary = entry['summary']
     elif not post.summary:
         post.summary = _extract_summary(post.body)
+
+
+def _wrap_media_entry(filepath):
+    filename = os.path.basename(filepath)
+    pubdate = datetime.fromtimestamp(os.path.getctime(filepath)) \
+                      .replace(tzinfo=UTC)
+    content_type, _ = app.mime_types.guess_type(filepath)
+
+    def _atom_id():
+        host = app.ctxt.request.host
+        if ':' in host:
+            host = host.split(':', 1)[0]
+        return 'tag:%s,%04d-%02d-%02d:%s' % (
+            host, pubdate.year, pubdate.month, pubdate.day, filename
+        )
+
+    return {
+        'id': filename,
+        'filename': filename,
+        'title': filename,
+        'summary': filename,
+        'published': pubdate,
+        'updated': pubdate,
+        'content_type': content_type,
+        'tags': [],
+        'atom_id': _atom_id
+    }

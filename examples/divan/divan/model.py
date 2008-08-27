@@ -2,8 +2,6 @@
 
 from datetime import datetime
 from itertools import groupby
-import re
-import unicodedata
 
 from couchdb.schema import Document, Schema, BooleanField, DateTimeField, \
                            IntegerField, TextField, DictField, ListField
@@ -46,8 +44,6 @@ class Post(Document):
                 self.slug)
 
     def store(self, db, update_timestamp=True):
-        if not self.slug:
-            self.slug = self._make_slug()
         if not self.published and not self.draft:
             self.published = datetime.now()
         if update_timestamp or not self.updated:
@@ -91,12 +87,6 @@ class Post(Document):
                 yield Ping.wrap(row.value)
             if row.value['type'] == 'Comment':
                 yield Comment.wrap(row.value)
-
-    def _make_slug(self, sep=u'-'):
-        title = unicodedata.normalize('NFKD', self.title)
-        slug = title.encode('ascii', 'ignore')
-        slug = re.sub('[^\w\s-]', '', slug).strip().lower()
-        return re.sub('[-\s]+', sep, slug)
 
 
 class Ping(Document):
