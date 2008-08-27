@@ -283,8 +283,14 @@ class Routing(object):
                         name, value = match.group(1, 2)
                         value = eval(value)
                         if isinstance(value, basestring):
-                            value %= subst
-                        route[3][name] = value
+                            try:
+                                route[3][name] = value % subst
+                            except KeyError, e:
+                                log.warn('Parameter %r of route %r references '
+                                         'undefined configuration option %r',
+                                         name, route[2], e.args[0])
+                        else:
+                            route[3][name] = value
                         continue
                     else:
                         self.add(*route)
