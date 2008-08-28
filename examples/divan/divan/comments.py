@@ -23,6 +23,8 @@ log = logging.getLogger('divan.comments')
 
 
 def to_xhtml(text):
+    if text is None:
+        text = ''
     try:
         from markdown2 import markdown
     except ImportError:
