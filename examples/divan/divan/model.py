@@ -44,7 +44,7 @@ class Post(Document):
                 self.slug)
 
     def store(self, db, update_timestamp=True):
-        if not self.published and not self.draft:
+        if not self.published:
             self.published = datetime.now()
         if update_timestamp or not self.updated:
             self.updated = datetime.now()
