@@ -65,7 +65,7 @@ def collection(request, response, collection):
             entry.store(app.db)
             log.info('Created entry %r', entry.title)
             location = abs_url(path_to('atom_member', 'entries', entry.id))
-            response.etag = str(post.rev)
+            response.etag = str(entry.rev)
 
         else:
             stem, ext = os.path.splitext(slug)
