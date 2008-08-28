@@ -95,7 +95,7 @@ def collection(request, response, collection):
     if collection == 'entries':
         entries = Post.by_update(eager=True, descending=True, count=10,
                                  skip=offset)
-        num_entries = results.total_rows
+        num_entries = entries.total_rows
     else:
         filenames = os.listdir(media_dir)
         entries = [_wrap_media_entry(os.path.join(media_dir, filename))
