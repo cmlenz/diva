@@ -50,12 +50,15 @@ class CommentForm(Form):
         try:
             log.info('Looking up OpenID URL %r', openid)
             while True: # resolve permanent redirectionss
-                resp, body = http.request(openid, method='HEAD')
+                resp, body = http.request(openid, method='HEAD', headers={
+                    'Host': get_hostname(openid)
+                })
                 if resp.status != 301:
                     break
                 openid = resp['location']
             if resp.status >= 400:
                 raise ValidationError(resp.reason)
+            log.info('OpenID resolved to URL %r', openid)
         except HttpLib2Error, e:
             raise ValidationError(e.args[0])
 
@@ -91,7 +94,8 @@ def authenticate(request, response, id):
         resp, body = http.request(comment.openid_server, method='POST',
                                   body=urlencode(params),
                                   headers={
-            'Content-Type': 'application/x-www-form-urlencoded'
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'Host': get_hostname(comment.openid_server)
         })
         result = body.strip().split(':', 1)
         if result == ['is_valid', 'true']:
@@ -182,6 +186,18 @@ def comment(request, response, refid):
     )
 
 
+def get_hostname(url):
+    scheme, netloc, path, query, fragment = list(urlsplit(url))
+    if ':' in netloc:
+        hostname, port = netloc.split(':')
+        if port == '80' and scheme == 'https':
+            port = None
+        elif port == '443' and scheme == 'https':
+            port = None
+        return ':'.join(filter(None, [hostname, port]))
+    return netloc
+
+
 def normalize_openid(url):
     if '://' not in url:
         url = 'http://%s' % url
@@ -193,7 +209,9 @@ def normalize_openid(url):
 
 def resolve_openid(url):
     http = Http()
-    resp, body = http.request(url, method='GET')
+    resp, body = http.request(url, method='GET', headers={
+        'Host': get_hostname(url)
+    })
     if resp.status != 200:
         raise AuthenticationError('Could not retrieve OpenID URL: %d %s' %
                                   (resp.status, resp.reason))
