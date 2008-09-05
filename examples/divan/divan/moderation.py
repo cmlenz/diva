@@ -48,7 +48,9 @@ def index(request, response):
 
 def notify(post, reaction):
     # Send an email to someone who can review and maybe publish the comment
-    if smtp_configured():
+    recipients = [addr.strip() for addr in
+                  app.config.get('moderation_email_to', '').split(',')]
+    if recipients and smtp_configured():
         template = app.templates.load('moderation/notification.txt',
                                       cls=NewTextTemplate)
         body = template.generate(post=post, reaction=reaction,
@@ -60,7 +62,7 @@ def notify(post, reaction):
                 post.title
             ),
             body = body,
-            from_address = 'noreply@cmlenz.net'
+            recipients = recipients
         )
 
 
