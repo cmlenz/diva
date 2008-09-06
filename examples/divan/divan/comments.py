@@ -97,7 +97,7 @@ def authenticate(request, response, id):
             'Content-Type': 'application/x-www-form-urlencoded',
             'Host': get_hostname(comment.openid_server)
         })
-        result = parse_kv_encoding(body.strip())
+        result = decode_kvform(body.strip())
         if result['is_valid'] == 'true':
             log.info('OpenID authentication for %r validated by %r',
                      comment.openid, comment.openid_server)
@@ -200,10 +200,23 @@ def comment(request, response, refid):
 
 
 def get_hostname(url):
+    """Extract the host name from the given URL, which does not include the
+    port for HTTP and HTTPS URLs using the respective default port.
+    
+    >>> get_hostname('http://me.yahoo.com/')
+    'me.yahoo.com'
+    >>> get_hostname('http://me.yahoo.com:80/')
+    'me.yahoo.com'
+    >>> get_hostname('https://me.yahoo.com:443/')
+    'me.yahoo.com'
+    
+    :param url: the URL from which to extract the host name
+    :return: the extracted host name
+    """
     scheme, netloc, path, query, fragment = list(urlsplit(url))
     if ':' in netloc:
         hostname, port = netloc.split(':')
-        if port == '80' and scheme == 'https':
+        if port == '80' and scheme == 'http':
             port = None
         elif port == '443' and scheme == 'https':
             port = None
@@ -212,6 +225,18 @@ def get_hostname(url):
 
 
 def normalize_openid(url):
+    """Normalize the given OpenID URL.
+    
+    >>> normalize_openid('me.yahoo.com')
+    'http://me.yahoo.com/'
+    >>> normalize_openid('https://me.yahoo.com')
+    'https://me.yahoo.com/'
+    >>> normalize_openid('https://me.yahoo.com/joe')
+    'https://me.yahoo.com/joe'
+    
+    :param url: the URL to normalize
+    :return: the normalized URL
+    """
     if '://' not in url:
         url = 'http://%s' % url
     scheme, netloc, path, query, fragment = list(urlsplit(url))
@@ -220,12 +245,27 @@ def normalize_openid(url):
     return urlunsplit((scheme, netloc, path, query, ''))
 
 
-def parse_kv_encoding(string):
-    lines = string.splitlines()
+def decode_kvform(string):
+    """Parse a key-value form encoded string as defined in the OpenID
+    specification, and return a dictionary mapping values to keys.
+    
+    >>> encoded = 'ns:http://specs.openid.net/auth/2.0\\nis_valid:true'
+    >>> parsed = decode_kvform(encoded)
+    >>> parsed['ns']
+    u'http://specs.openid.net/auth/2.0'
+    >>> parsed['is_valid']
+    u'true'
+    
+    :param string: the key-value form encoded string
+    :return: dictionary mapping values to keys
+    """
+    if not isinstance(string, unicode):
+        string = string.decode('utf-8')
+    string = string.strip()
     retval = {}
-    for line in lines:
+    for line in string.split('\n'):
         key, value = line.split(':', 1)
-        retval[key] = value
+        retval[key.strip()] = value.strip()
     return retval
 
 

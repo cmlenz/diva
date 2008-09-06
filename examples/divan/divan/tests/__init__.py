@@ -3,9 +3,10 @@
 import unittest
 
 def suite():
-    from divan.tests import model, publish
+    from divan.tests import comments, model, publish
 
     suite = unittest.TestSuite()
+    suite.addTest(comments.suite())
     suite.addTest(model.suite())
     suite.addTest(publish.suite())
     return suite
