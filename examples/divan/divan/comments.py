@@ -107,7 +107,7 @@ def authenticate(request, response, id):
                 # OpenID of commenter is on the whitelist, no moderation needed
                 comment.published = True
                 post.num_comments += 1
-                app.db.update([comment._data, post._data])
+                app.db.update([comment, post])
                 log.info('Published comment by %r <%s>', comment.author,
                          comment.openid)
                 redirect_to('post', *post.path())

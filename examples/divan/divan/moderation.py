@@ -27,7 +27,7 @@ def index(request, response):
                 elif doc['type'] == "Comment":
                     post.num_comments += 1
                 doc['published'] = True
-                app.db.update([post._data, doc])
+                app.db.update([post, doc])
 
             elif 'delete' in request.POST:
                 del app.db[doc_id]
