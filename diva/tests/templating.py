@@ -16,6 +16,7 @@ from diva.testing import with_environ
 
 class RenderOutputTestCase(unittest.TestCase):
 
+    @with_environ()
     def test_no_stream_mimetype(self):
         @output(mimetype='text/plain')
         def func():
@@ -24,6 +25,7 @@ class RenderOutputTestCase(unittest.TestCase):
         response = app.ctxt.response
         self.assertEqual('text/plain', response.content_type)
 
+    @with_environ()
     def test_no_stream_mimetype_encoding(self):
         @output(mimetype='text/plain', encoding='iso-8859-1')
         def func():
@@ -33,6 +35,17 @@ class RenderOutputTestCase(unittest.TestCase):
         self.assertEqual('text/plain', response.content_type)
         self.assertEqual('iso-8859-1', response.charset)
 
+    @with_environ()
+    def test_no_stream_mimetype_manual(self):
+        @output(encoding='utf-8')
+        def func(request, response):
+            response.content_type = 'text/xml'
+            return '<x>Foo</x>'
+        response = app.ctxt.response
+        self.assertEqual('<x>Foo</x>', func(app.ctxt.request, response))
+        self.assertEqual('text/xml', response.content_type)
+
+    @with_environ()
     def test_stream_without_template_name(self):
         @output()
         def func():

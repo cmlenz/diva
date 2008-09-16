@@ -30,10 +30,10 @@ NULL_TRANSLATIONS = NullTranslations()
 
 
 def gettext(message, **kwargs):
-    def _gettext():
+    def _gettext(trans=NULL_TRANSLATIONS):
         if hasattr(app, 'ctxt'):
             trans = getattr(app.ctxt, 'translations', None)
-        retval = (trans or NULL_TRANSLATIONS).ugettext(message)
+        retval = trans.ugettext(message)
         if kwargs:
             retval %= kwargs
         return retval
@@ -52,10 +52,10 @@ N_ = gettext_noop
 
 
 def ngettext(singular, plural, num, **kwargs):
-    def _ngettext():
+    def _ngettext(trans=NULL_TRANSLATIONS):
         if hasattr(app, 'ctxt'):
             trans = getattr(app.ctxt, 'translations', None)
-        retval = (trans or NULL_TRANSLATIONS).ungettext(singular, plural, num)
+        retval = trans.ungettext(singular, plural, num)
         if kwargs:
             retval %= kwargs
         return retval

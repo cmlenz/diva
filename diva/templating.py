@@ -55,6 +55,9 @@ def output(templatename=None, method=None, mimetype=None, encoding=None,
             else:
                 app.ctxt.template = None
 
+            response = app.ctxt.response
+            response.content_type = 'text/x-diva-temp'
+
             stream = func(*args, **kwargs)
             is_stream = isinstance(stream, Stream)
 
@@ -75,9 +78,9 @@ def output(templatename=None, method=None, mimetype=None, encoding=None,
                     'text/plain': 'plain'
                 }.get(mimetype_, 'xml')
 
-            app.ctxt.response.content_type = '%s;charset=%s' % (
-                mimetype_, encoding_
-            )
+            if response.content_type == 'text/x-diva-temp':
+                response.content_type = mimetype_
+            response.charset = encoding_
             if not is_stream:
                 return stream
 
@@ -85,6 +88,7 @@ def output(templatename=None, method=None, mimetype=None, encoding=None,
                     and mimetype_ in ('text/html', 'application/xhtml+xml'):
                 options_['doctype'] = app.config.get('doctype', 'html')
             app.ctxt.serializer = get_serializer(method_, **options_)
+
             return stream
 
         return wrapper

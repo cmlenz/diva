@@ -39,6 +39,8 @@ __docformat__ = 'restructuredtext en'
 
 log = logging.getLogger('diva.core')
 
+Response.default_content_type = 'text/plain'
+
 
 class Application(object):
     """WSGI application object that handles a specific project."""

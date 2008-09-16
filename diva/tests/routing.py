@@ -12,12 +12,13 @@ import unittest
 
 from diva import app, routing
 from diva.routing import Routing, abs_url, path_to, redirect_to, redirect
-from diva.testing import with_environ
+from diva.testing import with_app, with_environ
 from webob.exc import HTTPMovedPermanently
 
 
 class RoutingTestCase(unittest.TestCase):
 
+    @with_app()
     def test_multi_arg_match(self):
         def view_post(): pass
         routing = Routing()
@@ -28,6 +29,7 @@ class RoutingTestCase(unittest.TestCase):
         self.assertEqual({'year': 2007, 'month': 4, 'slug': 'routing-test'},
                          params)
 
+    @with_app()
     def test_multi_arg_generate(self):
         def view_post(): pass
         routing = Routing()
@@ -36,6 +38,7 @@ class RoutingTestCase(unittest.TestCase):
         path = routing.generate(view_post, 2007, '%02d' % 4, 'routing-test')
         self.assertEqual('/blog/2007/04/routing-test', path)
 
+    @with_app()
     def test_parse_unnamed_route(self):
         routing = Routing()
         routing._parse(StringIO('''\
@@ -46,6 +49,7 @@ class RoutingTestCase(unittest.TestCase):
         self.assertEqual(func, redirect)
         self.assertEqual({'target': '/foo'}, params)
 
+    @with_app()
     def test_parse_unnamed_route_indented(self):
         routing = Routing()
         routing._parse(StringIO('''\

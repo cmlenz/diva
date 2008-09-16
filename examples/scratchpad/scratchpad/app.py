@@ -204,9 +204,10 @@ def download(request, response, docid):
     else:
         extension = '.txt'
     match(etag=snippet.rev)
-    response.content_type = snippet.mimetype
-    response.headers['Content-Disposition'] = \
+    response.content_type = str(snippet.mimetype)
+    response.headers['Content-Disposition'] = str(
         'attachment;filename=%s%s' % (snippet.id, extension)
+    )
     return snippet.content
 
 

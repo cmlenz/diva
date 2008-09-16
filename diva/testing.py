@@ -61,11 +61,14 @@ def with_app(cls=Application, **config):
     :see: `with_environ` for a decorator to set up a request processing context
           for testing purposes
     """
-    app = cls(**config)
     def decorate(func):
         @decorator(func)
         def wrapper(*args, **kwargs):
-            return func(*args, **kwargs)
+            app = cls(**config)
+            try:
+                func(*args, **kwargs)
+            finally:
+                Application._instance = None
         return wrapper
     return decorate
 
@@ -93,7 +96,10 @@ def with_environ(**kwargs):
                 testapp = Application()
             environ = make_environ(**environ_kwargs)
             app.prepare(environ)
-            return func(*args, **kwargs)
-            app.cleanup(environ)
+            try:
+                return func(*args, **kwargs)
+            finally:
+                app.cleanup(environ)
+                Application._instance = None
         return wrapper
     return decorate
