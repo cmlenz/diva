@@ -8,10 +8,14 @@
 
 """Simple development server."""
 
+import atexit
 import logging
 from optparse import OptionParser
 import os
+import signal
+import socket
 from SocketServer import ThreadingMixIn
+from subprocess import Popen
 import sys
 try:
     import thread
@@ -64,15 +68,19 @@ def main(app, host='127.0.0.1', port=8080, auto_reload=False,
     parser = OptionParser('usage: %prog [options]')
     parser.add_option('-O', dest='config', action='append',
                       metavar='name=value', help='set a configuration option')
-    parser.add_option('-b', '--host', dest='host',
-                      help='hostname or IP address to bind to (default '
-                           '%default)')
-    parser.add_option('-p', '--port', dest='port', type='int',
-                      help='port number to listen to (default %default)')
     parser.add_option('-r', '--auto-reload', dest='auto_reload',
                       action='store_true',
                       help='automatically restart after code changes '
                            '(default off)')
+
+    group = parser.add_option_group('Network')
+    group.add_option('-b', '--host', dest='host',
+                     help='hostname or IP address to bind to (default '
+                          '%default)')
+    group.add_option('-p', '--port', dest='port', type='int',
+                     help='port number to listen to (default %default)')
+    group.add_option('-z', '--zeroconf', dest='zeroconf', action='store_true',
+                     help='advertise server over zeroconf (Bonjour or Avahi)')
 
     group = parser.add_option_group('Authentication')
     group.add_option('-B', '--basic', dest='basic_file', metavar='FILE',
@@ -95,7 +103,7 @@ def main(app, host='127.0.0.1', port=8080, auto_reload=False,
 
     parser.set_defaults(host=host, port=port, auto_reload=auto_reload,
                         protect_paths=[], realm=type(app).__name__,
-                        log_level=log_level, config=[])
+                        log_level=log_level, config=[], zerconf=False)
     options, args = parser.parse_args()
     if args:
         parser.error('incorrect number of arguments')
@@ -108,12 +116,13 @@ def main(app, host='127.0.0.1', port=8080, auto_reload=False,
     serve(app, host=options.host, port=options.port,
           auto_reload=options.auto_reload, log_level=options.log_level,
           basic_file=options.basic_file, digest_file=options.digest_file,
-          realm=options.realm, protect_paths=options.protect_paths, **config)
+          realm=options.realm, protect_paths=options.protect_paths,
+          zeroconf=options.zeroconf, **config)
 
 
 def serve(app, host='127.0.0.1', port=8080, auto_reload=False,
           log_level=logging.INFO, basic_file=None, digest_file=None,
-          realm=None, protect_paths=None, **config):
+          realm=None, protect_paths=None, zeroconf=False, **config):
     """Run an application on the standalone development server.
     
     :param app: the application object to run
@@ -126,6 +135,7 @@ def serve(app, host='127.0.0.1', port=8080, auto_reload=False,
     :param digest_file: path to digest auth file
     :param realm: the authentication realm
     :param protect_paths: the paths to protected by authentication
+    :param zerconf: whether the server should be advertised over Zeroconf
     :param config: configuration variables to set on the application
     """
     # Set up logging
@@ -148,6 +158,8 @@ def serve(app, host='127.0.0.1', port=8080, auto_reload=False,
 
     def _serve():
         log.info('Serving %r on %s:%s', app, host, port)
+        if zeroconf:
+            zeroconf_pid = _start_zeroconf(type(app).__name__, host, port)
 
         if basic_file:
             from diva.ext.wsgiauth import BasicAuthMiddleware
@@ -163,9 +175,13 @@ def serve(app, host='127.0.0.1', port=8080, auto_reload=False,
         server = make_server(host, port, wrapper, server_class=DevServer,
                              handler_class=DevRequestHandler)
         try:
-            server.serve_forever()
-        except KeyboardInterrupt:
-            log.info('Server stopped by keyboard interrupt.')
+            try:
+                server.serve_forever()
+            except KeyboardInterrupt:
+                log.info('Server stopped by keyboard interrupt.')
+        finally:
+            if zeroconf:
+                _stop_zeroconf(zeroconf_pid)
 
     if auto_reload:
         _start_with_reloader(_serve)
@@ -249,3 +265,22 @@ def _start_with_reloader(func, *args, **kwargs):
             sys.exit(_restart_with_reloader())
         except KeyboardInterrupt:
             pass
+
+
+def _start_zeroconf(name, host, port):
+    commands = [
+        ('/usr/bin/avahi-publish', ['-s', name, '_http._tcp', str(port)]),
+        ('/usr/bin/dns-sd', ['-R', name, '_http._tcp', '.', str(port)])
+    ]
+    for command, args in commands:
+        try:
+            return Popen([command] + args).pid
+        except OSError:
+            pass
+
+
+def _stop_zeroconf(pid):
+    try:
+        os.kill(pid, signal.SIGTERM)
+    except OSError:
+        pass
