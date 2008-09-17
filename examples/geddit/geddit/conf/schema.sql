@@ -1,4 +1,4 @@
-CREATE TABLE geddit_link (
+CREATE TABLE link (
   id INTEGER PRIMARY KEY,
   username TEXT,
   title TEXT,
@@ -6,7 +6,7 @@ CREATE TABLE geddit_link (
   time INTEGER
 );
 
-CREATE TABLE geddit_comment (
+CREATE TABLE comment (
   id INTEGER PRIMARY KEY,
   link_id INTEGER REFERENCES geddit_link (id),
   username TEXT,
