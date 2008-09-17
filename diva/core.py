@@ -297,7 +297,7 @@ class Application(object):
             # Check if trailing slash is missing from the URL, and if so,
             # redirect
             if not request.path_info.endswith('/') and \
-                    self.routing.match(request.path_info + '/'):
+                    self.routing.match(request.path_info + '/')[0]:
                 redirect_to(request.path_info + '/')
             raise HTTPNotFound().exception
 

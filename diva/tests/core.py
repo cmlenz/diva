@@ -9,7 +9,7 @@
 import doctest
 import unittest
 
-from webob.exc import HTTPMovedPermanently
+from webob.exc import HTTPMovedPermanently, HTTPNotFound
 
 from diva import app
 from diva.core import Application
@@ -20,10 +20,16 @@ class ApplicationTestCase(unittest.TestCase):
 
     @with_environ(path_info='/blog/2007')
     def test_redirect_trailing_slash(self):
-        def view_year_archive(): pass
-        app.routing.add('/blog/{year:\d+}/', view_year_archive,
-                        name='view_year_archive')
+        def test_handler(): pass
+        app.routing.add('/blog/{year:\d+}/', test_handler)
         self.assertRaises(HTTPMovedPermanently, app._dispatch,
+                          app.ctxt.request, app.ctxt.response)
+
+    @with_environ(path_info='/blog/2007')
+    def test_redirect_trailing_slash_nomatch(self):
+        def test_handler(): pass
+        app.routing.add('/blog/', test_handler)
+        self.assertRaises(HTTPNotFound, app._dispatch,
                           app.ctxt.request, app.ctxt.response)
 
 
