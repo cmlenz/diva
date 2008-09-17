@@ -362,7 +362,7 @@ def redirect_to(target, *args, **kwargs):
     
     If the `target` parameter is a string, and that string is an absolute URL
     (including scheme and host name), it will will be used as-is. If the URL
-    is relative (i.e. it doesn't start with ``http:// or ``https://``) but it
+    is relative (i.e. it doesn't start with ``http://`` or ``https://``) but it
     does start with a slash, it is made absolute by adding scheme and host
     name. In both cases any additional positional arguments are ignored.
     
