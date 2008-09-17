@@ -8,12 +8,10 @@
 
 """Simple development server."""
 
-import atexit
 import logging
 from optparse import OptionParser
 import os
 import signal
-import socket
 from SocketServer import ThreadingMixIn
 from subprocess import Popen
 import sys
