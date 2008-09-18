@@ -11,9 +11,8 @@
 import logging
 from optparse import OptionParser
 import os
-import signal
+import select
 from SocketServer import ThreadingMixIn
-from subprocess import Popen
 import sys
 try:
     import thread
@@ -157,7 +156,7 @@ def serve(app, host='127.0.0.1', port=8080, auto_reload=False,
     def _serve():
         log.info('Serving %r on %s:%s', app, host, port)
         if zeroconf:
-            zeroconf_pid = _start_zeroconf(type(app).__name__, host, port)
+            _start_zeroconf(type(app).__name__, port)
 
         if basic_file:
             from diva.ext.wsgiauth import BasicAuthMiddleware
@@ -173,13 +172,9 @@ def serve(app, host='127.0.0.1', port=8080, auto_reload=False,
         server = make_server(host, port, wrapper, server_class=DevServer,
                              handler_class=DevRequestHandler)
         try:
-            try:
-                server.serve_forever()
-            except KeyboardInterrupt:
-                log.info('Server stopped by keyboard interrupt.')
-        finally:
-            if zeroconf:
-                _stop_zeroconf(zeroconf_pid)
+            server.serve_forever()
+        except KeyboardInterrupt:
+            log.info('Server stopped by keyboard interrupt.')
 
     if auto_reload:
         _start_with_reloader(_serve)
@@ -265,20 +260,27 @@ def _start_with_reloader(func, *args, **kwargs):
             pass
 
 
-def _start_zeroconf(name, host, port):
-    commands = [
-        ('/usr/bin/avahi-publish', ['-s', name, '_http._tcp', str(port)]),
-        ('/usr/bin/dns-sd', ['-R', name, '_http._tcp', '.', str(port)])
-    ]
-    for command, args in commands:
-        try:
-            return Popen([command] + args).pid
-        except OSError:
-            pass
-
-
-def _stop_zeroconf(pid):
+def _start_zeroconf(name, port):
     try:
-        os.kill(pid, signal.SIGTERM)
-    except OSError:
-        pass
+        from pybonjour import DNSServiceConstructFullName, \
+                              DNSServiceRegister, DNSServiceProcessResult
+        def _register():
+            def _callback(sdref, flags, error, name, regtype, domain):
+                log.info('Registered service %s',
+                         DNSServiceConstructFullName(name, regtype, domain))
+            sdref = DNSServiceRegister(name=name, regtype='_http._tcp',
+                                       port=port, callBack=_callback)
+            try:
+                try:
+                    while 1:
+                        ready = select.select([sdref], [], [])
+                        if sdref in ready[0]:
+                            DNSServiceProcessResult(sdref)
+                except KeyboardInterrupt:
+                    pass
+            finally:
+                sdref.close()
+        thread.start_new_thread(_register, ())
+
+    except ImportError, e:
+        log.warn('pybonjour not found, zeroconf disabled', exc_info=True)
