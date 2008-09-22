@@ -69,6 +69,8 @@ def main(app, host='127.0.0.1', port=8080, auto_reload=False,
                       action='store_true',
                       help='automatically restart after code changes '
                            '(default off)')
+    parser.add_option('--validate', dest='validate', action='store_true',
+                      help='Enable validation checks for WSGI conformance')
 
     group = parser.add_option_group('Network')
     group.add_option('-b', '--host', dest='host',
@@ -97,10 +99,14 @@ def main(app, host='127.0.0.1', port=8080, auto_reload=False,
                      const=logging.DEBUG, help='print as much as possible')
     group.add_option('-q', '--quiet', action='store_const', dest='log_level',
                      const=logging.WARN, help='print as little as possible')
+    group.add_option('--dump-headers', action='store_true',
+                     dest='dump_headers',
+                     help='print HTTP request and response headers')
 
     parser.set_defaults(host=host, port=port, auto_reload=auto_reload,
                         protect_paths=[], realm=type(app).__name__,
-                        log_level=log_level, config=[], zerconf=False)
+                        log_level=log_level, config=[], dump_headers=False,
+                        validate=False, zerconf=False)
     options, args = parser.parse_args()
     if args:
         parser.error('incorrect number of arguments')
@@ -114,12 +120,14 @@ def main(app, host='127.0.0.1', port=8080, auto_reload=False,
           auto_reload=options.auto_reload, log_level=options.log_level,
           basic_file=options.basic_file, digest_file=options.digest_file,
           realm=options.realm, protect_paths=options.protect_paths,
+          dump_headers=options.dump_headers, validate=options.validate,
           zeroconf=options.zeroconf, **config)
 
 
 def serve(app, host='127.0.0.1', port=8080, auto_reload=False,
           log_level=logging.INFO, basic_file=None, digest_file=None,
-          realm=None, protect_paths=None, zeroconf=False, **config):
+          realm=None, protect_paths=None, dump_headers=False, validate=False,
+          zeroconf=False, **config):
     """Run an application on the standalone development server.
     
     :param app: the application object to run
@@ -132,6 +140,8 @@ def serve(app, host='127.0.0.1', port=8080, auto_reload=False,
     :param digest_file: path to digest auth file
     :param realm: the authentication realm
     :param protect_paths: the paths to protected by authentication
+    :param dump_headers: whether to log request and response headers
+    :param validate: whether WSGI conformance validation should be enabled
     :param zerconf: whether the server should be advertised over Zeroconf
     :param config: configuration variables to set on the application
     """
@@ -168,6 +178,14 @@ def serve(app, host='127.0.0.1', port=8080, auto_reload=False,
                                            paths=protect_paths)
         else:
             wrapper = app
+
+        if dump_headers:
+            from diva.ext.wsgidump import DumpHeadersMiddleware
+            wrapper = DumpHeadersMiddleware(wrapper)
+
+        if validate:
+            from wsgiref.validate import validator
+            wrapper = validator(wrapper)
 
         server = make_server(host, port, wrapper, server_class=DevServer,
                              handler_class=DevRequestHandler)

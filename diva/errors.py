@@ -87,6 +87,9 @@ def error_filter(request, response, chain):
     except HTTPException, e:
         response.status_int = e.code
         response.headers.update(e.headers)
+        if e.code in (204, 304):
+            # When there's no content, there should be no content-type
+            del response.headers['content-type']
         if e.code < 400:
             return []
         return _render_error_page(request, response)

@@ -19,7 +19,7 @@ from diva.util import any, hex_digest
 __all__ = ['BasicAuthMiddleware', 'DigestAuthMiddleware']
 __docformat__ = 'restructuredtext en'
 
-log = logging.getLogger('diva.ext.authmiddleware')
+log = logging.getLogger('diva.ext.wsgiauth')
 
 
 class BasicAuthMiddleware(object):
