@@ -70,21 +70,20 @@ def index(request, response):
 
 
 class LinkForm(Form):
-    username = TextValidator(required=True)
     url = TextValidator(required=True)
     title = TextValidator(required=True)
 
 
 @output('submit.html')
 def submit(request, response):
-    assert_authorized(action='create_link')
+    user = assert_authorized(action='create_link')
 
     form = LinkForm()
     if request.method == 'POST':
         if 'cancel' in request.POST:
             redirect_to(index)
         if form.validate(request.POST):
-            link = Link(**form.data)
+            link = Link(username=user.name, **form.data)
             link.insert()
             log.info('%r submitted link to %r', link.username, link.url)
             redirect_to(info, link.id)
@@ -97,13 +96,12 @@ def info(request, response, id):
 
 
 class CommentForm(Form):
-    username = TextValidator(required=True)
     content = TextValidator(required=True)
 
 
 @output('comment.html')
 def comment(request, response, id):
-    assert_authorized(action='create_comment')
+    user = assert_authorized(action='create_comment')
 
     link = Link.get(id) or abort(404)
     comment = None
@@ -114,7 +112,7 @@ def comment(request, response, id):
         if form.validate(request.POST):
             markup = HTML(form['content']) | HTMLSanitizer()
             form['content'] = markup.render('xhtml')
-            comment = Comment(link_id=link.id, **form.data)
+            comment = Comment(link_id=link.id, username=user.name, **form.data)
             comment.insert()
             log.info('%r submitted comment on %r', comment.username, link.url)
             if not request.is_xhr:

@@ -13,12 +13,6 @@
 
     <form class="comment" action="${path_to('comment', link.id)}" method="post">
       <table summary=""><tbody><tr>
-        <th><label for="username">Your name:</label></th>
-        <td>
-          <input type="text" id="username" name="username" />
-          <span py:if="'username' in errors" class="error">${errors.username}</span>
-        </td>
-      </tr><tr>
         <th><label for="comment">Comment:</label></th>
         <td>
           <textarea id="comment" name="content" rows="6" cols="50"></textarea>
