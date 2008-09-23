@@ -282,23 +282,25 @@ def _start_zeroconf(name, port):
     try:
         from pybonjour import DNSServiceConstructFullName, \
                               DNSServiceRegister, DNSServiceProcessResult
-        def _register():
-            def _callback(sdref, flags, error, name, regtype, domain):
-                log.info('Registered service %s',
-                         DNSServiceConstructFullName(name, regtype, domain))
-            sdref = DNSServiceRegister(name=name, regtype='_http._tcp',
-                                       port=port, callBack=_callback)
-            try:
-                try:
-                    while 1:
-                        ready = select.select([sdref], [], [])
-                        if sdref in ready[0]:
-                            DNSServiceProcessResult(sdref)
-                except KeyboardInterrupt:
-                    pass
-            finally:
-                sdref.close()
-        thread.start_new_thread(_register, ())
-
     except ImportError, e:
         log.warn('pybonjour not found, zeroconf disabled', exc_info=True)
+        return
+
+    def _register():
+        def _callback(sdref, flags, error, name, regtype, domain):
+            log.debug('Registered service %s',
+                      DNSServiceConstructFullName(name, regtype, domain))
+        sdref = DNSServiceRegister(name=name, regtype='_http._tcp',
+                                   port=port, callBack=_callback)
+        try:
+            try:
+                while 1:
+                    ready = select.select([sdref], [], [])
+                    if sdref in ready[0]:
+                        DNSServiceProcessResult(sdref)
+            except KeyboardInterrupt:
+                pass
+        finally:
+            sdref.close()
+
+    thread.start_new_thread(_register, ())

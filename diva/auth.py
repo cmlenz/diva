@@ -166,8 +166,12 @@ def assert_authorized(action=None, resource=None):
     `is_authorized` method. The `action` and `resource` objects can be
     whatever the application needs them to be.
 
+    For convenience, this function returns the `Principal` object representing
+    the user.
+
     :param action: an opaque identifier for the action that should be checked
     :param resource: an opaque identifier for the affected resource
+    :return: the `Principal` object representing the user
     :raise AuthenticationRequired: if the user is not authenticated, and
                                    anonymous users are not allowed to perform
                                    the action
@@ -183,6 +187,7 @@ def assert_authorized(action=None, resource=None):
             raise AuthenticationRequired()
         raise NotAuthorized()
     log.info('%r authorized to %r on %r', principal, action, resource)
+    return principal
 
 
 class AuthTicket(object):
