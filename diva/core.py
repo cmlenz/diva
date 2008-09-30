@@ -187,13 +187,18 @@ class Application(object):
                   environ['PATH_INFO'])
         self.prepare(environ)
         try:
+            response = self.ctxt.response
+            # Hack needed to preserve the value of the Content-Length header,
+            # potentially set by a handler or filter
+            del response.body
+
             # Set up the chain of request processors and invoke the first
             # element in the chain; the actual handler function is
             # always the last element on the chain
             filter_chain = chain(self.ctxt.filters, [self._dispatch])
-            response = self.ctxt.response
             output = filter_chain.next()(self.ctxt.request, response,
                                          filter_chain)
+
             if isinstance(output, unicode):
                 response.unicode_body = output
             elif isinstance(output, str):

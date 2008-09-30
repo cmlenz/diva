@@ -10,6 +10,7 @@
 
 import logging
 import os
+import stat
 
 from diva import app
 from diva.http import abort, allow, match
@@ -45,9 +46,13 @@ def file(request, response, path):
     :param path: the path to the file
     """
     filepath = os.path.normpath(path)
-    if not os.path.isfile(filepath):
+    try:
+        st = os.stat(filepath)
+    except (IOError, OSError):
         abort(404)
-    match(last_modified=os.path.getmtime(filepath))
+    if not stat.S_ISREG(st.st_mode): # not a file
+        abort(404)
+    match(last_modified=st.st_mtime)
 
     log.debug('Serving static file from %r', relpath(filepath))
     mimetype, encoding = app.mime_types.guess_type(filepath)
@@ -57,6 +62,7 @@ def file(request, response, path):
         mimetype or 'application/octet-stream',
         encoding
     ]))
+    response.content_length = st.st_size
 
     fileobj = open(filepath, 'rb')
     wrapper = request.environ.get('wsgi.file_wrapper', FileIter)
