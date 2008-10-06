@@ -8,11 +8,26 @@
 
 """Utilities for autmated testing."""
 
+from Cookie import BaseCookie as Cookie
 from StringIO import StringIO
 
 from diva import app
 from diva.core import Application
 from diva.util import decorator
+
+
+def get_response_cookies(response):
+    """Extract the cookie headers set in the ``Response`` object and return
+    them as a `Cookie.BaseCookie` instance. If no cookie header are found in
+    the response, return `None`.
+    """
+    buf = []
+    for name, value in response.headerlist:
+        if name.lower() == 'set-cookie':
+            buf.append(value)
+    if not buf:
+        return None
+    return Cookie('; '.join(buf))
 
 
 def make_environ(server_protocol='HTTP/1.0', server_name='127.0.0.1',

@@ -72,7 +72,6 @@ True
 
 from cgi import parse_header
 import logging
-from md5 import md5
 import os
 from random import random
 import re
@@ -83,7 +82,7 @@ from diva import app
 from diva.core import register_filter
 from diva.http import abort
 from diva.i18n import gettext, ngettext
-from diva.util import parse_bool
+from diva.util import parse_bool, hex_digest
 from genshi.builder import tag
 from genshi.core import Stream
 from genshi.filters import HTMLFormFiller, Transformer
@@ -622,7 +621,7 @@ def form_filter(request, response, chain):
         if 'form_token' in request.cookies:
             expected = request.cookies['form_token']
         else:
-            expected = md5(str(random())).hexdigest()[:24]
+            expected = hex_digest(random())[:24]
 
         if request.method == 'POST':
             content_type = request.content_type
@@ -638,17 +637,16 @@ def form_filter(request, response, chain):
     app.ctxt.forms = []
 
     stream = chain.next()(request, response, chain)
-    if isinstance(stream, Stream):
-        if response.content_type in ('application/xhtml+xml', 'text/html'):
-            if protect:
-                log.debug('Adding form token %r to response', expected)
-                response.set_cookie('form_token', expected)
-                stream |= Transformer('//form[@method="post"]').prepend(
-                    tag.div(tag.input(type='hidden', name='__token__',
-                                      value=expected),
-                            style='display: none'))
-            for form in app.ctxt.forms:
-                stream |= HTMLFormFiller(name=form.name, id=form.id,
-                                         data=encode(form.data))
+    if isinstance(stream, Stream) and \
+            response.content_type in ('application/xhtml+xml', 'text/html'):
+        if protect:
+            log.debug('Adding form token %r to response', expected)
+            response.set_cookie('form_token', expected)
+            stream |= Transformer('//form[@method="post"]').prepend(
+                tag.div(tag.input(type='hidden', name='__token__',
+                                  value=expected), style='display: none'))
+        for form in app.ctxt.forms:
+            stream |= HTMLFormFiller(name=form.name, id=form.id,
+                                     data=encode(form.data))
 
     return stream
