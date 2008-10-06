@@ -68,6 +68,15 @@ example given above could also be defined and used as follows:
 True
 >>> form['people']
 [{'age': 42, 'name': u'johnny'}, {'age': 23, 'name': u'anna'}]
+
+And here's an example with a validation error. Note that ``Form.validate()``
+decodes the data automatically.
+
+>>> form.validate({'people[0][name]': 'johnny', 'people[0][age]': '42',
+...                'people[1][name]': 'anna', 'people[1][age]': 'twenty-three'})
+False
+>>> print form.errors['people'][1]['age'][0]
+Please enter a whole number.
 """
 
 from cgi import parse_header
@@ -264,7 +273,8 @@ class ListValidator(Validator):
             return ', '.join([str(e) for e in self.errors])
 
         def unpack(self, key=None):
-            return {key: [e.unpack() for e in self.errors]}
+            return {key: [e is not None and e.unpack() or None
+                          for e in self.errors]}
 
 
     def __init__(self, validator, min_size=None, max_size=None):
@@ -273,26 +283,29 @@ class ListValidator(Validator):
         self.max_size = max_size
 
     def __call__(self, string):
-        errors = []
         if self.min_size is not None and len(string) < self.min_size:
-            errors.append(ValidationError(
+            raise ValidationError(
                 ngettext('Please provide at least %(num)s item.',
                          'Please provide at least %(num)s items.',
                          self.min_size)
-            ))
+            )
         if self.max_size is not None and len(string) > self.max_size:
-            errors.append(ValidationError(
+            raise ValidationError(
                 ngettext('Please provide no more than %(num)s item.',
                          'Please provide no more than %(num)s items.',
                          self.max_size)
-            ))
+            )
+        errors = []
+        has_errors = False
         result = []
-        for item in string:
+        for idx, item in enumerate(string):
             try:
                 result.append(self.validator(item))
+                errors.append(None)
             except ValidationError, e:
                 errors.append(e)
-        if errors:
+                has_errors = True
+        if has_errors:
             raise self.ValidationErrors(errors)
         return result
 
@@ -469,9 +482,7 @@ class FileValidator(Validator):
             size = fileobj.tell()
             fileobj.seek(0)
         if self.max_size is not None and size > self.max_size:
-            raise ValidationError(
-                gettext(gettext('The uploaded file is too large.'))
-            )
+            raise ValidationError(gettext('The uploaded file is too large.'))
 
         return FileUpload(filename, fileobj, size)
 
@@ -603,13 +614,13 @@ class Form(object):
         d.update(decode(data))
         errors = {}
         try:
-            data = self._validator(data)
+            d = self._validator(d)
             for f in self._validators:
-                f(self, data)
+                f(self, d)
         except ValidationError, e:
             errors = e.unpack()
             log.debug('Validation failed: %r', errors)
-        self.data.update(data)
+        self.data.update(d)
         self.errors = errors
         return not errors
 
