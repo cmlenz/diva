@@ -81,6 +81,31 @@ class FormFilterTestCase(unittest.TestCase):
         except HTTPForbidden:
             assert not called[0], 'Request handler invoked'
 
+    @with_environ(method='POST',
+                  body='foo=Test&bar=2&__token__=bbb052d1185e734dad895f45&',
+                  content_type='application/x-www-form-urlencoded',
+                  headers={'Cookie': 'form_token=bbb052d1185e734dad895f45'})
+    def test_fill_form_values(self):
+        class MyForm(forms.Form):
+            foo = forms.TextValidator()
+            bar = forms.IntValidator()
+        def test_handler(request, response, *args):
+            MyForm(name='myform').validate(request.POST)
+            response.content_type = 'text/html'
+            return Stream(HTML('''<html><form name="myform" method="post">
+                <input type="text" name="foo">
+                <select name="bar"><option>1</option><option>2</option></select>
+            </form></html>'''))
+
+        request = app.ctxt.request
+        response = app.ctxt.response
+        stream = forms.form_filter(request, response, iter([test_handler]))
+        output = stream.render('html')
+        self.assertEqual(output, '''<html><form name="myform" method="post"><div style="display: none"><input type="hidden" name="__token__" value="bbb052d1185e734dad895f45"></div>
+                <input type="text" name="foo" value="Test">
+                <select name="bar"><option>1</option><option selected>2</option></select>
+            </form></html>''')
+
 
 def suite():
     suite = unittest.TestSuite()
