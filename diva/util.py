@@ -7,10 +7,10 @@
 # you should have received as part of this distribution.
 
 try:
-    from hashlib import md5, sha
+    from hashlib import md5, sha1
 except ImportError:
     from md5 import new as md5
-    from sha import new as sha
+    from sha import new as sha1
 import os
 import random
 
@@ -86,7 +86,7 @@ def distinct(iterable):
 
 def hex_digest(string, algo='sha1'):
     if algo == 'sha1':
-        return sha(str(string)).hexdigest()
+        return sha1(str(string)).hexdigest()
     elif algo == 'md5':
         return md5(str(string)).hexdigest()
     raise ValueError('Unknown hash algorithm %r' % algo)
