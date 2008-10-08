@@ -79,7 +79,6 @@ False
 Please enter a whole number.
 """
 
-from cgi import parse_header
 import logging
 import os
 from random import random
