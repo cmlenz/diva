@@ -211,6 +211,17 @@ class Application(object):
 
     # Overridable methods
 
+    def cleanup(self, environ):
+        """Called after a request has been processed (successfully or not).
+
+        :param environ: the WSGI environment dictionary
+        """
+        if environ['wsgi.multithread']:
+            # Clear any thread-local context attributes
+            for attrname in dir(self.ctxt):
+                if not attrname.startswith('__'):
+                    delattr(self.ctxt, attrname)
+
     def prepare(self, environ):
         """Called before processing a request.
 
@@ -226,30 +237,7 @@ class Application(object):
         self.ctxt.environ = environ
         self.ctxt.request = Request(environ, charset='utf-8')
         self.ctxt.response = Response()
-
-        # Assemble the list of request filters to apply
-        filters = self.get_filters(environ)
-        def _collect_filters(cls):
-            for base in cls.__bases__:
-                if base is Application or base is ApplicationMixIn:
-                    continue
-                if issubclass(base, ApplicationMixIn):
-                    filters.extend(base.contribute_filters(self))
-                if base.__bases__:
-                    _collect_filters(base)
-        _collect_filters(type(self))
-        filters = list(distinct(filters))
-
-        def _compare_filters(filter1, filter2):
-            if any(x for x in filter2.requires if x == filter1.provides):
-                return -1 # filter2 requires filter1
-            if any(x for x in filter1.requires if x == filter2.provides):
-                return 1 # filter1 requires filter2
-            return 0
-        filters.sort(_compare_filters)
-
-        log.debug('Applying request filters %r', [f.__name__ for f in filters])
-        self.ctxt.filters = filters
+        self.ctxt.filters = self._prepare_filters(environ)
 
     def get_filters(self, environ):
         """Return the list of request filters for the given request.
@@ -271,17 +259,6 @@ class Application(object):
             l10n_filter,        # Perform localization
             form_filter,        # Automatic CSRF protection
         ]
-
-    def cleanup(self, environ):
-        """Called after a request has been processed (successfully or not).
-
-        :param environ: the WSGI environment dictionary
-        """
-        if environ['wsgi.multithread']:
-            # Clear any thread-local context attributes
-            for attrname in dir(self.ctxt):
-                if not attrname.startswith('__'):
-                    delattr(self.ctxt, attrname)
 
     # Internal methods
 
@@ -323,6 +300,40 @@ class Application(object):
 
         # Invoke the handler
         return function(request, response, **kwargs)
+
+    def _prepare_filters(self, environ):
+        """Prepare the list of request filters that should be applied to the
+        given WSGI request.
+        
+        :param: the WSGI environ dictionary
+        :return: a list of filters
+        :rtype: `list`
+        """
+        # Assemble the list of request filters to apply
+        filters = self.get_filters(environ)
+        def _collect_filters(cls):
+            for base in cls.__bases__:
+                if base is Application or base is ApplicationMixIn:
+                    continue
+                if issubclass(base, ApplicationMixIn):
+                    filters.extend(base.contribute_filters(self))
+                if base.__bases__:
+                    _collect_filters(base)
+        _collect_filters(type(self))
+        filters = list(distinct(filters))
+
+        def _compare_filters(f1, f2):
+            if any(x for x in getattr(f2, 'requires', ()) if
+                   x == getattr(f1, 'provides', '')):
+                return -1 # filter2 requires filter1
+            if any(x for x in getattr(f1, 'requires', ()) if
+                   x == getattr(f2, 'provides', '')):
+                return 1 # filter1 requires filter2
+            return 0
+        filters.sort(_compare_filters)
+
+        log.debug('Applying request filters %r', [f.__name__ for f in filters])
+        return filters
 
 
 class ApplicationMixIn(object):
