@@ -106,7 +106,7 @@ def main(app, host='127.0.0.1', port=8080, auto_reload=False,
     parser.set_defaults(host=host, port=port, auto_reload=auto_reload,
                         protect_paths=[], realm=type(app).__name__,
                         log_level=log_level, config=[], dump_headers=False,
-                        validate=False, zerconf=False)
+                        validate=False, zeroconf=False)
     options, args = parser.parse_args()
     if args:
         parser.error('incorrect number of arguments')
@@ -142,7 +142,7 @@ def serve(app, host='127.0.0.1', port=8080, auto_reload=False,
     :param protect_paths: the paths to protected by authentication
     :param dump_headers: whether to log request and response headers
     :param validate: whether WSGI conformance validation should be enabled
-    :param zerconf: whether the server should be advertised over Zeroconf
+    :param zeroconf: whether the server should be advertised over Zeroconf
     :param config: configuration variables to set on the application
     """
     # Set up logging
