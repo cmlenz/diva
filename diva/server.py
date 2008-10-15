@@ -51,7 +51,7 @@ if WSGIServer:
 
 
 def main(app, host='127.0.0.1', port=8080, auto_reload=False,
-         log_level=logging.INFO):
+         log_level=logging.INFO, **config):
     """Command-line entry point for running an application on a standalone
     development server.
     
@@ -61,6 +61,7 @@ def main(app, host='127.0.0.1', port=8080, auto_reload=False,
     :param auto_reload: whether the server should be automatically restarted
                         when a source file is modified
     :param log_level: the default log level
+    :param config: configuration variables to set on the application
     """
     parser = OptionParser('usage: %prog [options]')
     parser.add_option('-O', dest='config', action='append',
@@ -111,7 +112,7 @@ def main(app, host='127.0.0.1', port=8080, auto_reload=False,
     if args:
         parser.error('incorrect number of arguments')
 
-    config = {}
+    config = config.copy()
     for option in options.config:
         name, value = option.split('=')
         config[name.strip()] = value.strip()
