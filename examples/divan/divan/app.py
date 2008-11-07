@@ -2,7 +2,10 @@
 # -*- coding: utf-8 -*-
 
 from couchdb import Database
+from couchdb.design import ViewDefinition
 from diva.core import Application
+
+from divan.model import Post, Reaction, Ping, Comment
 
 
 class Blog(Application):
@@ -11,6 +14,15 @@ class Blog(Application):
     def __init__(self, db_uri=None, **kwargs):
         Application.__init__(self, **kwargs)
         self.config['db_uri'] = db_uri
+
+        ViewDefinition.sync_many(self.db, [
+            Post.by_month, Post.by_slug, Post.by_tag, Post.by_time,
+            Post.by_update, Post.all_months, Post.all_tags,
+
+            Reaction.by_post, Reaction.by_time,
+            Comment.whitelist,
+            Ping.by_uri
+        ])
 
     def db(self):
         if not hasattr(self.ctxt, 'db'):

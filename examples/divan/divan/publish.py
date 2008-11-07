@@ -39,7 +39,7 @@ def service(request, response):
 @output('publish/categories.xml', mimetype='application/atom+xml')
 def categories(request, response):
     return render(
-        categories = Post.all_tags()
+        categories = Post.all_tags(app.db)
     )
 
 
@@ -93,8 +93,8 @@ def collection(request, response, collection):
     offset = (page - 1) * 10
 
     if collection == 'entries':
-        entries = Post.by_update(eager=True, descending=True, count=10,
-                                 skip=offset)
+        entries = Post.view(app.db, 'posts/by_update', eager=True,
+                            descending=True, count=10, skip=offset)
         num_entries = entries.total_rows
     else:
         filenames = os.listdir(media_dir)

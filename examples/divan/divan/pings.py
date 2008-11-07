@@ -62,8 +62,8 @@ def pingback_received(request, src_uri, dst_uri):
         raise Fault(32, 'The specified target URI does not exist')
     if func is not view.post:
         raise Fault(33, 'The specified target URI cannot be used as a target')
-    posts = list(Post.by_slug()[(params['year'], params['month'],
-                                 params['slug'])])
+    posts = list(Post.by_slug(app.db)[(params['year'], params['month'],
+                                       params['slug'])])
     if not posts:
         raise Fault(32, 'The specified target URI does not exist')
     post = posts[0]

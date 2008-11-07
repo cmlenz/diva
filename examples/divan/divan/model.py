@@ -4,7 +4,7 @@ from datetime import datetime
 from itertools import groupby
 
 from couchdb.schema import Document, Schema, BooleanField, DateTimeField, \
-                           IntegerField, TextField, DictField, ListField
+                           IntegerField, TextField, DictField, ListField, View
 from diva import app
 from genshi.core import Stream, START, END
 from genshi.input import HTML
@@ -50,48 +50,130 @@ class Post(Document):
             self.updated = datetime.now()
         Document.store(self, db)
 
-    @classmethod
-    def all_months(cls):
-        return [datetime(row.key[0], row.key[1], 1) for row in
-                app.db.view('_view/posts/months', group=True)]
+    all_months = View('posts', '''
+        function(doc) {
+          if (doc.type == 'Post') {
+            var year = parseInt(doc.published.substr(0, 4), 10);
+            var month = parseInt(doc.published.substr(5, 2), 10);
+            emit([year, month], 1);
+          }
+        }''', '''
+        function(keys, values) {
+          return sum(values);
+        }''',
+        wrapper=lambda row: datetime(row.key[0], row.key[1], 1),
+        name='months', group=True)
 
-    @classmethod
-    def all_tags(cls):
-        return [row.key for row in
-                app.db.view('_view/posts/tags', group=True)]
+    all_tags = View('posts', '''
+        function(doc) {
+          if (doc.type == 'Post' && doc.tags) {
+            for (var idx in doc.tags) {
+              emit(doc.tags[idx], 1);
+            }
+          }
+        }''', '''
+        function(keys, values) {
+          return sum(values);
+        }''',
+        wrapper=lambda row: row.key,
+        name='tags', group=True)
 
-    @classmethod
-    def by_month(cls, **options):
-        return cls.view(app.db, '_view/posts/by_month', **options)
+    by_month = View('posts', '''
+        function(doc) {
+          if (doc.type == 'Post') {
+            var year = parseInt(doc.published.substr(0, 4), 10);
+            var month = parseInt(doc.published.substr(5, 2), 10);
+            emit([year, month, doc.published], {
+              slug: doc.slug, title: doc.title, author: doc.author,
+              summary: doc.summary, published: doc.published,
+              updated: doc.updated, tags: doc.tags
+            });
+          }
+        }''')
 
-    @classmethod
-    def by_slug(cls, **options):
-        return cls.view(app.db, '_view/posts/by_slug', **options)
+    by_slug = View('posts', '''
+        function(doc) {
+          if (doc.type == 'Post') {
+            var year = parseInt(doc.published.substr(0, 4), 10);
+            var month = parseInt(doc.published.substr(5, 2), 10);
+            emit([year, month, doc.slug], doc);
+          }
+        }''')
 
-    @classmethod
-    def by_tag(cls, **options):
-        return cls.view(app.db, '_view/posts/by_tag', **options)
+    by_tag = View('posts', u'''
+        function(doc) {
+          if (doc.type == 'Post' && doc.tags) {
+            for (var idx in doc.tags) {
+              emit([doc.tags[idx], doc.published], {
+                slug: doc.slug, title: doc.title, author: doc.author,
+                published: doc.published, updated: doc.updated,
+                summary: doc.summary, body: doc.body, tags: doc.tags,
+                extended: doc.extended != '' ? '…' : null
+              });
+            }
+          }
+        }''')
 
-    @classmethod
-    def by_time(cls, **options):
-        return cls.view(app.db, '_view/posts/by_time', **options)
+    by_time = View('posts', u'''
+        function(doc) {
+          if (doc.type == 'Post') {
+            emit([doc.published], {
+              slug: doc.slug, title: doc.title, author: doc.author,
+              summary: doc.summary, body: doc.body, published: doc.published,
+              updated: doc.updated, extended: doc.extended != '' ? '…' : null,
+              tags: doc.tags, allow_comments: doc.allow_comments,
+              num_comments: doc.num_comments, allow_pings: doc.allow_pings,
+              num_pings: doc.num_pings});
+          }
+        }''')
 
-    @classmethod
-    def by_update(cls, **options):
-        return cls.view(app.db, '_view/posts/by_update', **options)
+    by_update = View('posts', '''
+        function(doc) {
+          if (doc.type == 'Post') {
+            emit([doc.updated], null);
+          }
+        }''')
 
     def get_reactions(self):
-        for row in app.db.view('_view/reactions/by_post') \
-                              [[self.id]:[self.id, "9999"]]:
-            if row.value['type'] == 'Ping':
-                yield Ping.wrap(row.value)
-            if row.value['type'] == 'Comment':
-                yield Comment.wrap(row.value)
+        for reaction in Reaction.by_post(app.db)[[self.id]:[self.id, "9999"]]:
+            if reaction['type'] == 'Ping':
+                yield Ping.wrap(reaction._data)
+            if reaction['type'] == 'Comment':
+                yield Comment.wrap(reaction._data)
 
 
-class Ping(Document):
-    type = TextField(default='Ping')
+class Reaction(Document):
     post_id = TextField()
+
+    by_post = View('reactions', '''
+        function(doc) {
+          if (doc.type == 'Ping' && doc.published) {
+            emit([doc.post_id, doc.time], {
+              type: doc.type, uri: doc.uri, title: doc.title,
+              author: doc.author, excerpt: doc.excerpt,
+              time: doc.time
+            });
+          } else if (doc.type == 'Comment' && doc.published) {
+            emit([doc.post_id, doc.time], {
+              type: doc.type, openid: doc.openid, author: doc.author,
+              markup: doc.markup, time: doc.time
+            });
+          }
+        }''')
+
+    by_time = View('reactions', '''
+        function(doc) {
+          if (doc.type == 'Ping' && !doc.published) {
+            emit([doc.time, doc.type], doc);
+          } else if (doc.type == 'Comment' && doc.authenticated && !doc.published) {
+            emit([doc.time, doc.type], doc);
+          }
+        }''')
+
+
+
+class Ping(Reaction):
+    type = TextField(default='Ping')
     uri = TextField()
     title = TextField()
     excerpt = TextField(default='')
@@ -99,10 +181,16 @@ class Ping(Document):
     time = DateTimeField()
     published = BooleanField(default=False)
 
+    by_uri = View('pings', '''
+        function(doc) {
+          if (doc.type == 'Ping') {
+            emit([doc.post_id, doc.uri], null);
+          }
+        }''')
 
-class Comment(Document):
+
+class Comment(Reaction):
     type = TextField(default='Comment')
-    post_id = TextField()
     openid = TextField()
     author = TextField()
     content = TextField(default='')
@@ -113,7 +201,17 @@ class Comment(Document):
     authenticated = BooleanField(default=False)
     published = BooleanField(default=False)
 
+    whitelist = View('comments', '''
+        function(doc) {
+          if (doc.type == 'Comment' && doc.published) {
+            emit(doc.openid, 1);
+          }
+        }''', '''
+        function(keys, values) {
+          return sum(values);
+        }''')
+
     @classmethod
     def is_whitelisted(cls, openid):
-        rows = app.db.view('comments/whitelist', group=True)[openid]
+        rows = cls.whitelist(app.db, group=True)[openid]
         return len(rows) > 0

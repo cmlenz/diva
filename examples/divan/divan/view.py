@@ -18,7 +18,7 @@ from divan.model import Post, Ping, Comment
 @output('index.html')
 def index(request, response):
     return render(
-        posts = list(Post.by_time(descending=True, count=10))
+        posts = list(Post.by_time(app.db, descending=True, count=10))
     )
 
 
@@ -26,7 +26,7 @@ def index(request, response):
 def feed(request, response):
     page = int(request.GET.get('p', '1'))
     offset = (page - 1) * 10
-    results = Post.by_time(descending=True, count=10, skip=offset)
+    results = Post.by_time(app.db, descending=True, count=10, skip=offset)
     return render(
         posts = list(results),
         num_pages = int(ceil(results.total_rows / 10)),
@@ -37,12 +37,12 @@ def feed(request, response):
 
 @output('post.html')
 def post(request, response, year, month, slug):
-    posts = list(Post.by_slug()[(year, month, slug)]) or abort(404)
+    posts = list(Post.by_slug(app.db)[(year, month, slug)]) or abort(404)
     post = posts[0]
 
-    prev = list(Post.by_time(count=-1, startkey_docid=post.id, skip=1)
+    prev = list(Post.by_time(app.db, count=-1, startkey_docid=post.id, skip=1)
                 [[post.published.isoformat() + 'Z']:])
-    next = list(Post.by_time(count=1, startkey_docid=post.id, skip=1)
+    next = list(Post.by_time(app.db, count=1, startkey_docid=post.id, skip=1)
                 [[post.published.isoformat() + 'Z']:])
 
     return render(
@@ -57,8 +57,8 @@ def archives(request, response):
     if 'tag' in request.POST:
         redirect_to(tag, request.POST['tag'])
     return render(
-        months = Post.all_months(),
-        tags = Post.all_tags()
+        months = list(Post.all_months(app.db)),
+        tags = list(Post.all_tags(app.db))
     )
 
 
@@ -66,8 +66,8 @@ def archives(request, response):
 def tag(request, response, tag):
     return render(
         tag = tag,
-        tags = Post.all_tags(),
-        posts = list(Post.by_tag()[[tag]:[tag, "9999"]]),
+        tags = Post.all_tags(app.db),
+        posts = list(Post.by_tag(app.db)[[tag]:[tag, "9999"]]),
     )
 
 
@@ -75,7 +75,7 @@ def tag(request, response, tag):
 def tag_feed(request, response, tag):
     page = int(request.GET.get('p', '1'))
     offset = (page - 1) * 10
-    results = Post.by_tag(descending=True, count=10, skip=offset) \
+    results = Post.by_tag(app.db, descending=True, count=10, skip=offset) \
                          [[tag, "9999"]:[tag]]
     return render(
         tag = tag,
@@ -90,7 +90,7 @@ def tag_feed(request, response, tag):
 def month(request, response, year, month):
     posts = []
     prev = next = None
-    for year_month, lst in groupby(Post.by_month(),
+    for year_month, lst in groupby(Post.by_month(app.db),
                                    lambda x: (x.published.year,
                                               x.published.month)):
         if year_month == (year, month):
@@ -111,7 +111,7 @@ def month(request, response, year, month):
 @output('sitemap.xml', mimetype='application/xml')
 def sitemap(request, response):
     return render(
-        posts = list(Post.by_time(descending=True)),
-        months = Post.all_months(),
-        tags = Post.all_tags()
+        posts = list(Post.by_time(app.db, descending=True)),
+        months = Post.all_months(app.db),
+        tags = Post.all_tags(app.db)
     )

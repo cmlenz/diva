@@ -7,8 +7,9 @@ import os
 from pkg_resources import resource_filename
 
 from couchdb import Database
+from couchdb.design import ViewDefinition
 from couchdb.schema import Document, DictField, ListField, TextField, \
-                           DateTimeField, Schema
+                           DateTimeField, Schema, View
 from diva import app
 from diva.core import Application
 from diva.forms import Form, TextValidator
@@ -29,6 +30,13 @@ log = logging.getLogger('scratchpad.app')
 
 class Scratchpad(Application):
     package = 'scratchpad'
+
+    def __init__(self, **kwargs):
+        super(Scratchpad, self).__init__(**kwargs)
+
+        ViewDefinition.sync_many(self.db, [
+            Snippet.by_author, Snippet.by_time, Snippet.by_type
+        ])
 
     def db(self):
         if not hasattr(self.ctxt, 'db'):
@@ -52,12 +60,40 @@ class Snippet(Document):
         time = DateTimeField()
     )))
 
+    by_author = View('snippets', '''
+        function(doc) {
+          if (doc.author) {
+            emit([doc.author, doc.time], {
+              title: doc.title, author: doc.author, time: doc.time,
+              mimetype: doc.mimetype, description: doc.description,
+              num_comments: doc.comments ? doc.comments.length : 0
+            });
+          }
+        }''')
+
+    by_time = View('snippets', '''
+        function(doc) {
+          emit([doc.time, doc.title], {
+            title: doc.title, author: doc.author, time: doc.time,
+            mimetype: doc.mimetype, description: doc.description,
+            num_comments: doc.comments ? doc.comments.length : 0
+          });
+        }''')
+
+    by_type = View('snippets', '''
+        function(doc) {
+          emit([doc.mimetype, doc.time], {
+            title: doc.title, author: doc.author, time: doc.time,
+            mimetype: doc.mimetype, description: doc.description,
+            num_comments: doc.comments ? doc.comments.length : 0
+          });
+        }''')
+
 
 @output('index.html')
 def index(request, response):
     return render(
-        snippets = Snippet.view(app.db, '_view/snippets/by_time',
-                                descending=True, count=15)
+        snippets = Snippet.by_time(app.db, descending=True, count=15)
     )
 
 
@@ -65,9 +101,8 @@ def index(request, response):
 def by_author(request, response, name=None):
     return render(
         author = name,
-        snippets = Snippet.view(app.db, '_view/snippets/by_author',
-                                descending=True, count=15)
-                                [(name, '9999'):(name,)]
+        snippets = Snippet.by_author(app.db, descending=True, count=15)
+                                    [(name, '9999'):(name,)]
     )
 
 
@@ -79,9 +114,8 @@ def by_type(request, response, mimetype=None):
         abort(404)
     return render(
         lexer = lexer,
-        snippets = Snippet.view(app.db, '_view/snippets/by_type',
-                                descending=True, count=15)
-                                [(mimetype, '9999'):(mimetype,)]
+        snippets = Snippet.by_type(app.db, descending=True, count=15)
+                                  [(mimetype, '9999'):(mimetype,)]
     )
 
 
