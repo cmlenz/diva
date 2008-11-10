@@ -40,7 +40,8 @@ def post(request, response, year, month, slug):
     posts = list(Post.by_slug(app.db)[(year, month, slug)]) or abort(404)
     post = posts[0]
 
-    prev = list(Post.by_time(app.db, count=-1, startkey_docid=post.id, skip=1)
+    prev = list(Post.by_time(app.db, count=1, startkey_docid=post.id, skip=1,
+                             descending=True)
                 [[post.published.isoformat() + 'Z']:])
     next = list(Post.by_time(app.db, count=1, startkey_docid=post.id, skip=1)
                 [[post.published.isoformat() + 'Z']:])
