@@ -138,7 +138,8 @@ def member(request, response, collection, id):
 
             return render('publish/member.xml',
                 collection_name = collection,
-                entry = post
+                entry = post,
+                is_media = False
             )
 
         return render(
