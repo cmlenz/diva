@@ -18,7 +18,7 @@ from divan.model import Post, Ping, Comment
 @output('index.html')
 def index(request, response):
     return render(
-        posts = list(Post.by_time(app.db, descending=True, count=10))
+        posts = list(Post.by_time(app.db, descending=True, limit=10))
     )
 
 
@@ -26,7 +26,7 @@ def index(request, response):
 def feed(request, response):
     page = int(request.GET.get('p', '1'))
     offset = (page - 1) * 10
-    results = Post.by_time(app.db, descending=True, count=10, skip=offset)
+    results = Post.by_time(app.db, descending=True, limit=10, skip=offset)
     return render(
         posts = list(results),
         num_pages = int(ceil(results.total_rows / 10)),
@@ -40,10 +40,10 @@ def post(request, response, year, month, slug):
     posts = list(Post.by_slug(app.db)[(year, month, slug)]) or abort(404)
     post = posts[0]
 
-    prev = list(Post.by_time(app.db, count=1, startkey_docid=post.id, skip=1,
+    prev = list(Post.by_time(app.db, limit=1, startkey_docid=post.id, skip=1,
                              descending=True)
                 [[post.published.isoformat() + 'Z']:])
-    next = list(Post.by_time(app.db, count=1, startkey_docid=post.id, skip=1)
+    next = list(Post.by_time(app.db, limit=1, startkey_docid=post.id, skip=1)
                 [[post.published.isoformat() + 'Z']:])
 
     return render(
@@ -76,7 +76,7 @@ def tag(request, response, tag):
 def tag_feed(request, response, tag):
     page = int(request.GET.get('p', '1'))
     offset = (page - 1) * 10
-    results = Post.by_tag(app.db, descending=True, count=10, skip=offset) \
+    results = Post.by_tag(app.db, descending=True, limit=10, skip=offset) \
                          [[tag, "9999"]:[tag]]
     return render(
         tag = tag,

@@ -94,7 +94,7 @@ def collection(request, response, collection):
 
     if collection == 'entries':
         entries = Post.view(app.db, 'posts/by_update', eager=True,
-                            descending=True, count=10, skip=offset)
+                            descending=True, limit=10, skip=offset)
         num_entries = entries.total_rows
     else:
         filenames = os.listdir(media_dir)

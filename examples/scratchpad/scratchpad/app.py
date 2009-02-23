@@ -93,7 +93,7 @@ class Snippet(Document):
 @output('index.html')
 def index(request, response):
     return render(
-        snippets = Snippet.by_time(app.db, descending=True, count=15)
+        snippets = Snippet.by_time(app.db, descending=True, limit=15)
     )
 
 
@@ -101,7 +101,7 @@ def index(request, response):
 def by_author(request, response, name=None):
     return render(
         author = name,
-        snippets = Snippet.by_author(app.db, descending=True, count=15)
+        snippets = Snippet.by_author(app.db, descending=True, limit=15)
                                     [(name, '9999'):(name,)]
     )
 
@@ -114,7 +114,7 @@ def by_type(request, response, mimetype=None):
         abort(404)
     return render(
         lexer = lexer,
-        snippets = Snippet.by_type(app.db, descending=True, count=15)
+        snippets = Snippet.by_type(app.db, descending=True, limit=15)
                                   [(mimetype, '9999'):(mimetype,)]
     )
 
