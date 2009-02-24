@@ -61,13 +61,21 @@ class Application(object):
         dictionary.
         """
         Application._instance = self
+        self._initialized = False
         self.config = kwargs
         self.routing_cfg = routing
         self.locale_dir = locale_dir
         self.template_dirs = template_dirs
         self._mime_types = self._routing = None
         self._templates = None
-        log.debug('Started application %r', self)
+
+    def init(self):
+        """Subclasses should override this method instead of `__init__` to
+        perform any initialization that may be needed after instantiation.
+        This method is called directly before the first request is handled.
+        
+        The default implementation is empty.
+        """
 
     @classmethod
     def configure(cls, filename, section='app', **kwargs):
@@ -183,6 +191,9 @@ class Application(object):
         :param environ: the WSGI environment dictionary
         :param start_response: function to call to start the response
         """
+        if not self._initialized:
+            self._init()
+
         log.debug('Handle %s request to %s', environ['REQUEST_METHOD'],
                   environ['PATH_INFO'])
         self.prepare(environ)
@@ -300,6 +311,12 @@ class Application(object):
 
         # Invoke the handler
         return function(request, response, **kwargs)
+
+    def _init(self):
+        """Initialize the application before the first request is handled."""
+        self.init()
+        self._initialized = True
+        log.debug('Started application %r', self)
 
     def _prepare_filters(self, environ):
         """Prepare the list of request filters that should be applied to the
