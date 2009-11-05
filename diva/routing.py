@@ -76,6 +76,7 @@ class Routing(object):
         self.filename = filename
         self.routes = []
         self.lookup = {}
+        self.reroutes = {}
         self.mounts = []
 
     def __repr__(self):
@@ -162,8 +163,14 @@ class Routing(object):
             if value is None:
                 value = ''
             argdict[name] = quote(unicode(value).encode('utf-8'))
-        result = template % argdict
-        # FIXME: better error handling/reporting
+
+        reroute = self.reroutes.get(target)
+        if reroute is not None:
+            result = reroute(**argdict)
+            log.debug('Rerouting URL for route %r to %r', target, result)
+        else:
+            # FIXME: better error handling/reporting
+            result = template % argdict
 
         if kwargs:
             for name, value in kwargs.items():
@@ -203,8 +210,8 @@ class Routing(object):
         # Delegate to mounted routes
         for prefix, routing in self.mounts:
             if path.startswith(prefix):
-                log.debug('Looking up %r in mount from %r with prefix %r', path,
-                          relpath(routing.filename), prefix)
+                log.debug('Looking up %r in mount from %r with prefix %r',
+                          path, relpath(routing.filename), prefix)
                 target, params = routing.match(path[len(prefix):])
                 if target is not None:
                     return target, params
@@ -264,6 +271,22 @@ class Routing(object):
         self.lookup = routing.lookup
         self.mounts = routing.mounts
         self.mount(old)
+
+    def reroute(self, target, func):
+        """Intercept URL generation requests for the specified route and use
+        the result of calling the given function, instead of the path the
+        route was configured with.
+
+        This can be used for shifting all generated URLs to a different host.
+        For example, you can set up a static media route to point to one or
+        more domains that should actually serve the static files.
+
+        :param target: the name or target function of the route
+        :param func: the function to delegate to for URL generation; this
+                     function should expect the route variables as keyword
+                     arguments and return the corresponding URL as a string
+        """
+        self.reroutes[target] = func
 
     _ROUTE_RE = re.compile(r'(?:(?P<name>\w+):)?\s*(?P<path>/\S*)?'
                            r'(?:\s*->\s*(?P<target>[\w.:]+)$)?')
