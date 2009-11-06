@@ -10,6 +10,7 @@
 FirePHP extensions. See <http://www.firephp.org/> for more information.
 """
 
+from StringIO import StringIO
 from time import time
 import logging
 import re
@@ -24,8 +25,18 @@ __docformat__ = 'restructuredtext en'
 
 class FirePHPHandler(logging.Handler):
 
-    LEVEL_MAP = {'DEBUG': 'LOG', 'WARNING': 'WARN', 'CRITICAL': 'ERROR'}
-    PREFIX = 'X-FirePHP-Data-'
+    CHUNK_SIZE = 4096
+    LEVEL_MAP = {
+        'DEBUG': 'LOG',
+        'INFO': 'INFO',
+        'WARNING': 'WARN',
+        'CRITICAL': 'ERROR'
+    }
+    PREFIX_HEADERS = {
+        'X-Wf-Protocol-1': 'http://meta.wildfirehq.org/Protocol/JsonStream/0.2',
+        'X-Wf-1-Plugin-1': 'http://meta.firephp.org/Wildfire/Plugin/FirePHP/Library-FirePHPCore/0.3',
+        'X-Wf-1-Structure-1': 'http://meta.firephp.org/Wildfire/Structure/FirePHP/FirebugConsole/0.1'
+    }
     USER_AGENT_RE = re.compile(r'\sFirePHP\/([\.|\d]*)\s?')
 
     def emit(self, record):
@@ -34,41 +45,68 @@ class FirePHPHandler(logging.Handler):
             return
         response = app.ctxt.response
 
-        prefix = self.PREFIX
-        counter = request.environ.get('diva.firephp_counter', 2)
+        counter = request.environ.get('diva.firephp_counter', 1)
 
-        if counter <= 2:
-            response.headers[prefix + '100000000001'] = '{'
-            response.headers[prefix + '300000000001'] = '"FirePHP.Firebug.Console":['
-            response.headers[prefix + '399999999999'] = '["__SKIP__"]],'
-            response.headers[prefix + '999999999999'] = '"__SKIP__":"__SKIP__"}'
-        secs = str(int(time()))[-3:]
+        if counter < 2:
+            for name, value in self.PREFIX_HEADERS.items():
+                response.headers[name] = value
 
-        msgid = '3' + secs + ('%08d' % counter)
         if record.exc_info:
             exc_type, exc_value, exc_tb = record.exc_info
             frames = _filter_traceback(_extract_traceback(exc_tb))
-            response.headers[prefix + msgid] = dumps([
-                'EXCEPTION', {
-                    'Type': 'throw',
-                    'Class': exc_type.__name__,
-                    'Message': record.getMessage(),
-                    'File': frames[-1]['filename'],
-                    'Line': frames[-1]['lineno'],
-                    'Function': frames[-1]['name'],
-                    'Trace': list(reversed([{
-                        'function': frame['name'],
-                        'line': frame['lineno'],
-                        'file': frame['filename']
-                    } for frame in frames]))
-                }
-            ]) + ','
+            counter = self._add_message(response, {
+                'Type': 'EXCEPTION',
+                'File': record.pathname,
+                'Line': record.lineno
+            }, {
+                'Class': exc_type.__name__,
+                'Type': 'throw',
+                'Message': record.getMessage(),
+                'File': frames[-1]['filename'],
+                'Line': frames[-1]['lineno'],
+                'Function': frames[-1]['name'],
+                'Trace': list(reversed([{
+                    'function': frame['name'],
+                    'line': frame['lineno'],
+                    'file': frame['filename'],
+                    'args': [self._obj_to_json(frame['locals'][arg])
+                             for arg in frame['args']]
+                } for frame in frames]))
+            }, counter)
         else:
-            msgtype = self.LEVEL_MAP.get(record.levelname, record.levelname)
-            msgid = '3' + secs + ('%08d' % counter)
-            response.headers[prefix + msgid] = dumps(
-                [msgtype, record.getMessage()]
-            ) + ','
+            counter = self._add_message(response, {
+                'Type': self.LEVEL_MAP.get(record.levelname, record.levelname),
+                'File': record.pathname,
+                'Line': record.lineno
+            }, record.getMessage(), counter)
 
-        counter += 1
         request.environ['diva.firephp_counter'] = counter
+
+    def _add_message(self, response, meta, body, counter,
+                     chunk_size=CHUNK_SIZE):
+        header = 'X-Wf-1-1-1-%d'
+        payload = dumps([meta, body])
+        buf = StringIO(payload)
+        first = True
+        while 1:
+            chunk = '|' + buf.read(chunk_size) + '|'
+            if first:
+                chunk = str(len(payload)) + chunk
+                first = False
+            last = len(chunk) < chunk_size
+            if not last:
+                chunk = chunk + '\\'
+            response.headers[header % counter] = chunk
+            counter += 1
+            if last:
+                break
+        return counter
+
+    def _obj_to_json(self, obj, default=None):
+        try:
+            dumps(obj)
+            return obj
+        except TypeError:
+            if default is None:
+                default = repr(obj)
+            return default
