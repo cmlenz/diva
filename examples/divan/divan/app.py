@@ -26,7 +26,9 @@ class Blog(Application):
 
     def db(self):
         if not hasattr(self.ctxt, 'db'):
-            self.ctxt.db = Database(self.config.get('db_uri'))
+            db_uri = self.config.get('db_uri')
+            assert db_uri, 'required configuration option "db_uri" not set'
+            self.ctxt.db = Database(db_uri)
         return self.ctxt.db
     db = property(db)
 

@@ -19,6 +19,7 @@ try:
 except ImportError:
     import json
 import logging
+import sys
 
 from diva import app
 from diva.core import register_filter
@@ -127,6 +128,14 @@ def session_filter(request, response, chain):
     """
     secret = app.config.get('session_secret')
     cookie_name = app.config.get('session_cookie_name', 'session')
+    attrs = {
+        'max_age': app.config.get('session_max_age', 360),
+        'path': app.config.get('session_cookie_path', '/'),
+        'domain': app.config.get('session_cookie_domain'),
+    }
+    if sys.version_info >= (2, 6):
+        attrs['httponly'] = True
+
     cookie = request.cookies.get(cookie_name, '')
     if cookie and secret is not None:
         session = decode(cookie, secret=secret)
@@ -143,12 +152,6 @@ def session_filter(request, response, chain):
                 response.delete_cookie(cookie_name)
             elif secret:
                 cookie = encode(new_session, secret=secret)
-                response.set_cookie(cookie_name, cookie,
-                    max_age = app.config.get('session_max_age', 360),
-                    path = app.config.get('session_cookie_path', '/'),
-                    domain = app.config.get('session_cookie_domain'),
-                    httponly = True
-                )
+                response.set_cookie(cookie_name, cookie, **attrs)
             else:
-                log.warn('session_secret option required for session '
-                         'support')
+                log.warn('session_secret option required for session support')
