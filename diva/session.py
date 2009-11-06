@@ -30,6 +30,12 @@ __docformat__ = 'restructuredtext en'
 log = logging.getLogger('diva.session')
 
 
+def clear():
+    """Delete all entries from the current session."""
+    log.debug('Clearing session')
+    app.ctxt.session.clear()
+
+
 def delete(key):
     """Delete an entry from the current session.
     
