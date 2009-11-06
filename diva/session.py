@@ -84,9 +84,10 @@ def encode(session, secret):
     :return: the encoded session data, or an empty string if encoding failed
     :rtype: str
     """
-    jsonstr = json.dumps(session, ensure_ascii=False, separators=(',', ':'))
-    digest = hmac.new(secret, jsonstr, sha1).digest()[:16]
     try:
+        jsonstr = json.dumps(session, ensure_ascii=False,
+                             separators=(',', ':')).encode('utf-8')
+        digest = hmac.new(secret, jsonstr, sha1).digest()[:16]
         return b64encode(jsonstr + digest)
     except Exception:
         log.warn('Could not encode session cookie', exc_info=True)

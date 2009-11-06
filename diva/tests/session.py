@@ -15,6 +15,14 @@ from diva.session import session_filter
 from diva.testing import get_response_cookies, with_app, with_environ
 
 
+class CodecTestCase(unittest.TestCase):
+
+    def test_unicode(self):
+        encoded = session.encode({'foo': u'Iñtërnâtiônàlizætiøn'}, 'secretkey')
+        self.assertEqual({'foo': u'Iñtërnâtiônàlizætiøn'},
+                         session.decode(encoded, 'secretkey'))
+
+
 class SessionFilterTestCase(unittest.TestCase):
 
     @with_app(session_cookie_name='session', session_secret='secret')
@@ -53,6 +61,7 @@ def suite():
     logging.basicConfig()
 
     suite = unittest.TestSuite()
+    suite.addTest(unittest.makeSuite(CodecTestCase, 'test'))
     suite.addTest(unittest.makeSuite(SessionFilterTestCase, 'test'))
     suite.addTest(doctest.DocTestSuite(session))
     return suite

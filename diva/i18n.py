@@ -120,7 +120,7 @@ def l10n_filter(request, response, chain):
         try:
             from pytz import timezone
         except ImportError:
-            pass
+            tzinfo = None
         else:
             tzinfo = timezone(tzinfo)
 
