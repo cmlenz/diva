@@ -32,7 +32,7 @@ def abort(status, message='', headers=None):
     Traceback (most recent call last):
       ...
     HTTPNotFound: 404 Not Found
-    content-type: text/html; charset=UTF-8
+    Content-Type: text/html; charset=UTF-8
     Content-Length: 0
     <BLANKLINE>
     <BLANKLINE>
@@ -41,7 +41,7 @@ def abort(status, message='', headers=None):
     Traceback (most recent call last):
       ...
     HTTPMovedPermanently: 301 Moved Permanently
-    content-type: text/html; charset=UTF-8
+    Content-Type: text/html; charset=UTF-8
     Content-Length: 0
     Location: http://example.org/
     <BLANKLINE>

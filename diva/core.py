@@ -22,9 +22,9 @@ try:
 except ImportError:
     resource_filename = None
 try:
-    from threading import local
+    from threading import local, Lock
 except ImportError:
-    from dummy_threading import local
+    from dummy_threading import local, Lock
 
 from diva.routing import Routing, redirect_to
 from diva.server import watch_file
@@ -62,6 +62,7 @@ class Application(object):
         """
         Application._instance = self
         self._initialized = False
+        self._init_lock = Lock()
         self.config = kwargs
         self.routing_cfg = routing
         self.locale_dir = locale_dir
@@ -191,34 +192,37 @@ class Application(object):
         :param environ: the WSGI environment dictionary
         :param start_response: function to call to start the response
         """
-        if not self._initialized:
-            self._init()
-
-        log.debug('Handle %s request to %s', environ['REQUEST_METHOD'],
-                  environ['PATH_INFO'])
-        self.prepare(environ)
         try:
-            response = self.ctxt.response
-            # Hack needed to preserve the value of the Content-Length header,
-            # potentially set by a handler or filter
-            del response.body
+            log.debug('Handle %s request to %s', environ['REQUEST_METHOD'],
+                      environ['PATH_INFO'])
+            self._maybe_init()
+            self.prepare(environ)
+            try:
+                response = self.ctxt.response
+                # Hack needed to preserve the value of the Content-Length
+                # header, potentially set by a handler or filter
+                del response.body
 
-            # Set up the chain of request processors and invoke the first
-            # element in the chain; the actual handler function is
-            # always the last element on the chain
-            filter_chain = chain(self.ctxt.filters, [self._dispatch])
-            output = filter_chain.next()(self.ctxt.request, response,
-                                         filter_chain)
+                # Set up the chain of request processors and invoke the first
+                # element in the chain; the actual handler function is
+                # always the last element on the chain
+                filter_chain = chain(self.ctxt.filters, [self._dispatch])
+                output = filter_chain.next()(self.ctxt.request, response,
+                                             filter_chain)
 
-            if isinstance(output, unicode):
-                response.unicode_body = output
-            elif isinstance(output, str):
-                response.body = output
-            else:
-                response.app_iter = output
-            return response(environ, start_response)
-        finally:
-            self.cleanup(environ)
+                if isinstance(output, unicode):
+                    response.unicode_body = output
+                elif isinstance(output, str):
+                    response.body = output
+                else:
+                    response.app_iter = output
+                return response(environ, start_response)
+            finally:
+                self.cleanup(environ)
+
+        except Exception, e:
+            log.exception(e)
+            raise
 
     # Overridable methods
 
@@ -261,11 +265,13 @@ class Application(object):
         from diva.http import caching_filter
         from diva.forms import form_filter
         from diva.i18n import l10n_filter
+        from diva.session import session_filter
         from diva.templating import template_filter
 
         return [
             caching_filter,     # Apply cache-control headers
             error_filter,       # Catch exceptions and display error page
+            session_filter,     # Enable cookie-based session state
             template_filter,    # Serialize template output
             l10n_filter,        # Perform localization
             form_filter,        # Automatic CSRF protection
@@ -312,11 +318,16 @@ class Application(object):
         # Invoke the handler
         return function(request, response, **kwargs)
 
-    def _init(self):
+    def _maybe_init(self):
         """Initialize the application before the first request is handled."""
-        self.init()
-        self._initialized = True
-        log.debug('Started application %r', self)
+        self._init_lock.acquire()
+        try:
+            if not self._initialized:
+                self.init()
+                self._initialized = True
+                log.debug('Started application %r', self)
+        finally:
+            self._init_lock.release()
 
     def _prepare_filters(self, environ):
         """Prepare the list of request filters that should be applied to the

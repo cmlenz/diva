@@ -21,13 +21,10 @@ def get_response_cookies(response):
     them as a `Cookie.BaseCookie` instance. If no cookie header are found in
     the response, return `None`.
     """
-    buf = []
-    for name, value in response.headerlist:
-        if name.lower() == 'set-cookie':
-            buf.append(value)
-    if not buf:
+    headers = response.headers.getall('Set-Cookie')
+    if not headers:
         return None
-    return Cookie('; '.join(buf))
+    return Cookie('; '.join(headers))
 
 
 def make_environ(server_protocol='HTTP/1.0', server_name='127.0.0.1',
@@ -106,9 +103,8 @@ def with_environ(**kwargs):
         def wrapper(*args, **kwargs):
             try:
                 app.config
-                testapp = app
             except AttributeError:
-                testapp = Application()
+                Application()
             environ = make_environ(**environ_kwargs)
             app.prepare(environ)
             try:

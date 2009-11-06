@@ -11,7 +11,7 @@ import unittest
 
 def suite():
     from diva.tests import auth, core, errors, forms, http, routing, \
-                           templating, util
+                           session, templating, util
 
     logging.basicConfig()
 
@@ -22,6 +22,7 @@ def suite():
     suite.addTest(forms.suite())
     suite.addTest(http.suite())
     suite.addTest(routing.suite())
+    suite.addTest(session.suite())
     suite.addTest(templating.suite())
     suite.addTest(util.suite())
     return suite
