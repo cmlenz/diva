@@ -10,6 +10,10 @@
 FirePHP extensions. See <http://www.firephp.org/> for more information.
 """
 
+try:
+    from simplejson import dumps
+except ImportError:
+    from json import dumps
 from StringIO import StringIO
 from time import time
 import logging
@@ -17,7 +21,6 @@ import re
 
 from diva import app
 from diva.debugging import _extract_traceback, _filter_traceback
-from simplejson import dumps
 
 __all__ = ['FirePHPHandler']
 __docformat__ = 'restructuredtext en'
