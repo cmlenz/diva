@@ -14,16 +14,15 @@ try:
 except ImportError:
     from sha import new as sha1
 import hmac
-try:
-    import simplejson as json
-except ImportError:
-    import json
 import logging
+try:
+    import cPickle as pickle
+except ImportError:
+    import pickle
 import sys
 
 from diva import app
 from diva.core import register_filter
-from diva.util import hex_digest
 
 __all__ = ['delete', 'get', 'set']
 __docformat__ = 'restructuredtext en'
@@ -85,13 +84,11 @@ def encode(session, secret):
     :rtype: str
     """
     try:
-        jsonstr = json.dumps(session, ensure_ascii=False,
-                             separators=(',', ':')).encode('utf-8')
-        digest = hmac.new(secret, jsonstr, sha1).digest()[:16]
-        return b64encode(jsonstr + digest)
+        payload = pickle.dumps(session, 2)
+        digest = hmac.new(secret, payload, sha1).digest()[:16]
+        return b64encode(payload + digest)
     except Exception:
         log.warn('Could not encode session cookie', exc_info=True)
-        return ''
 
 
 def decode(cookie, secret):
@@ -107,15 +104,12 @@ def decode(cookie, secret):
     """
     try:
         data = b64decode(cookie)
+        payload, digest = data[:-16], data[-16:]
+        if hmac.new(secret, payload, sha1).digest()[:16] == digest:
+            return pickle.loads(payload)
+        log.warn('Session cookie %r has been tampered with', data)
     except Exception, e:
         log.warn('Could not decode session cookie', exc_info=True)
-    else:
-        jsonstr, digest = data[:-16], data[-16:]
-        if hmac.new(secret, jsonstr, sha1).digest()[:16] == digest:
-            return json.loads(jsonstr)
-        else:
-            log.warn('Session cookie %r has been tampered with', data)
-    return {}
 
 
 @register_filter('session')
@@ -138,9 +132,10 @@ def session_filter(request, response, chain):
         attrs['httponly'] = True
 
     cookie = request.cookies.get(cookie_name, '')
+    session = None
     if cookie and secret is not None:
         session = decode(cookie, secret=secret)
-    else:
+    if not session:
         session = {}
     app.ctxt.session = session.copy()
 
@@ -153,6 +148,7 @@ def session_filter(request, response, chain):
                 response.delete_cookie(cookie_name)
             elif secret:
                 cookie = encode(new_session, secret=secret)
-                response.set_cookie(cookie_name, cookie, **attrs)
+                if cookie is not None:
+                    response.set_cookie(cookie_name, cookie, **attrs)
             else:
                 log.warn('session_secret option required for session support')
