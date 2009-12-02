@@ -112,7 +112,7 @@ def decode(cookie, secret):
         log.warn('Could not decode session cookie', exc_info=True)
 
 
-@register_filter('session')
+@register_filter('session', requires='error-handling')
 def session_filter(request, response, chain):
     """Request filter that makes cookie-based session storage available to
     the application.
