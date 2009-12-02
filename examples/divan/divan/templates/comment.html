@@ -39,7 +39,7 @@
           <div py:if="'openid_url' in errors" class="error">${errors.openid_url}</div>
           <p class="hint">
             You need an OpenID to post comments on this site. Visit
-            <a href="http://openid.net/">openid.net</a> to learn more about OpenID.
+            <a href="http://openid.net/" tabindex="-1">openid.net</a> to learn more about OpenID.
           </p>
         </td>
       </tr><tr class="${classes(error='author' in errors)}">
@@ -56,7 +56,7 @@
           <div py:if="'content' in errors" class="error">${errors.content}</div>
           <p class="hint">
             You can use
-            <a href="http://daringfireball.net/projects/markdown/syntax">Markdown</a>
+            <a href="http://daringfireball.net/projects/markdown/syntax" tabindex="-1">Markdown</a>
             here for formatting (links, emphasis, code, and so on).
           </p>
         </td>

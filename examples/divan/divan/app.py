@@ -40,6 +40,7 @@ if __name__ == '__main__':
         doctype = 'html5',
         locale = 'en_GB',
         timezone = 'UTC',
+        session_secret = 'verysecret',
 
         blog_author = 'Joe',
         blog_author_email = 'joe@example.org',
