@@ -93,7 +93,7 @@ def collection(request, response, collection):
     offset = (page - 1) * 10
 
     if collection == 'entries':
-        entries = Post.view(app.db, 'posts/by_update', eager=True,
+        entries = Post.view(app.db, 'posts/by_update', include_docs=True,
                             descending=True, limit=10, skip=offset)
         num_entries = entries.total_rows
     else:
