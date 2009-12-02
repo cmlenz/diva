@@ -35,7 +35,7 @@ def index(request, response):
         redirect_to(index)
 
     def iter_reactions():
-        for row in app.db.view('_view/reactions/by_time', descending=True):
+        for row in app.db.view('_design/reactions/_view/by_time', descending=True):
             if row.value['type'] == 'Comment':
                 yield Comment.wrap(row.value)
             elif row.value['type'] == 'Ping':
@@ -48,8 +48,10 @@ def index(request, response):
 
 def notify(post, reaction):
     # Send an email to someone who can review and maybe publish the comment
-    recipients = [addr.strip() for addr in
-                  app.config.get('moderation_email_to', '').split(',')]
+    recipients = filter(None,
+        [addr.strip() for addr in
+         app.config.get('moderation_email_to', '').split(',')]
+    )
     if recipients and smtp_configured():
         template = app.templates.load('moderation/notification.txt',
                                       cls=NewTextTemplate)

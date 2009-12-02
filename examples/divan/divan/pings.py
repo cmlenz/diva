@@ -72,7 +72,7 @@ def pingback_received(request, src_uri, dst_uri):
 
     # Check whether we already have a pingback on file for that post and
     # src_uri combination
-    existing = app.db.view('_view/pings/by_uri')[(post.id, src_uri)]
+    existing = app.db.view('_design/pings/_view/by_uri')[(post.id, src_uri)]
     if len(existing):
         raise Fault(48, 'The pingback has already been registered')
 
