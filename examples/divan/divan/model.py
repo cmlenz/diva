@@ -3,8 +3,9 @@
 from datetime import datetime
 from itertools import groupby
 
-from couchdb.schema import Document, Schema, BooleanField, DateTimeField, \
-                           IntegerField, TextField, DictField, ListField, View
+from couchdb.mapping import Document, BooleanField, DateTimeField, \
+                            IntegerField, TextField, DictField, ListField, \
+                            ViewField
 from diva import app
 from genshi.core import Stream, START, END
 from genshi.input import HTML
@@ -50,7 +51,7 @@ class Post(Document):
             self.updated = datetime.now()
         Document.store(self, db)
 
-    all_months = View('posts', '''
+    all_months = ViewField('posts', '''
         function(doc) {
           if (doc.type == 'Post') {
             var year = parseInt(doc.published.substr(0, 4), 10);
@@ -64,7 +65,7 @@ class Post(Document):
         wrapper=lambda row: datetime(row.key[0], row.key[1], 1),
         name='months', group=True)
 
-    all_tags = View('posts', '''
+    all_tags = ViewField('posts', '''
         function(doc) {
           if (doc.type == 'Post' && doc.tags) {
             for (var idx in doc.tags) {
@@ -78,7 +79,7 @@ class Post(Document):
         wrapper=lambda row: row.key,
         name='tags', group=True)
 
-    by_month = View('posts', '''
+    by_month = ViewField('posts', '''
         function(doc) {
           if (doc.type == 'Post') {
             var year = parseInt(doc.published.substr(0, 4), 10);
@@ -91,7 +92,7 @@ class Post(Document):
           }
         }''')
 
-    by_slug = View('posts', '''
+    by_slug = ViewField('posts', '''
         function(doc) {
           if (doc.type == 'Post') {
             var year = parseInt(doc.published.substr(0, 4), 10);
@@ -100,7 +101,7 @@ class Post(Document):
           }
         }''')
 
-    by_tag = View('posts', u'''
+    by_tag = ViewField('posts', u'''
         function(doc) {
           if (doc.type == 'Post' && doc.tags) {
             for (var idx in doc.tags) {
@@ -114,7 +115,7 @@ class Post(Document):
           }
         }''')
 
-    by_time = View('posts', u'''
+    by_time = ViewField('posts', u'''
         function(doc) {
           if (doc.type == 'Post') {
             emit([doc.published], {
@@ -127,7 +128,7 @@ class Post(Document):
           }
         }''')
 
-    by_update = View('posts', '''
+    by_update = ViewField('posts', '''
         function(doc) {
           if (doc.type == 'Post') {
             emit([doc.updated], null);
@@ -145,7 +146,7 @@ class Post(Document):
 class Reaction(Document):
     post_id = TextField()
 
-    by_post = View('reactions', '''
+    by_post = ViewField('reactions', '''
         function(doc) {
           if (doc.type == 'Ping' && doc.published) {
             emit([doc.post_id, doc.time], {
@@ -161,7 +162,7 @@ class Reaction(Document):
           }
         }''')
 
-    by_time = View('reactions', '''
+    by_time = ViewField('reactions', '''
         function(doc) {
           if (doc.type == 'Ping' && !doc.published) {
             emit([doc.time, doc.type], doc);
@@ -181,7 +182,7 @@ class Ping(Reaction):
     time = DateTimeField()
     published = BooleanField(default=False)
 
-    by_uri = View('pings', '''
+    by_uri = ViewField('pings', '''
         function(doc) {
           if (doc.type == 'Ping') {
             emit([doc.post_id, doc.uri], null);
@@ -201,7 +202,7 @@ class Comment(Reaction):
     authenticated = BooleanField(default=False)
     published = BooleanField(default=False)
 
-    whitelist = View('comments', '''
+    whitelist = ViewField('comments', '''
         function(doc) {
           if (doc.type == 'Comment' && doc.published) {
             emit(doc.openid, 1);

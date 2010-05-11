@@ -8,8 +8,8 @@ from pkg_resources import resource_filename
 
 from couchdb import Database
 from couchdb.design import ViewDefinition
-from couchdb.schema import Document, DictField, ListField, TextField, \
-                           DateTimeField, Schema, View
+from couchdb.mapping import Document, Mapping, DictField, ListField, \
+                            TextField, DateTimeField, ViewField
 from diva import app
 from diva.core import Application
 from diva.forms import Form, TextValidator
@@ -54,13 +54,13 @@ class Snippet(Document):
     content = TextField()
     ipaddr = TextField()
 
-    comments = ListField(DictField(Schema.build(
+    comments = ListField(DictField(Mapping.build(
         author = TextField(default='anonymous'),
         content = TextField(),
         time = DateTimeField()
     )))
 
-    by_author = View('snippets', '''
+    by_author = ViewField('snippets', '''
         function(doc) {
           if (doc.author) {
             emit([doc.author, doc.time], {
@@ -71,7 +71,7 @@ class Snippet(Document):
           }
         }''')
 
-    by_time = View('snippets', '''
+    by_time = ViewField('snippets', '''
         function(doc) {
           emit([doc.time, doc.title], {
             title: doc.title, author: doc.author, time: doc.time,
@@ -80,7 +80,7 @@ class Snippet(Document):
           });
         }''')
 
-    by_type = View('snippets', '''
+    by_type = ViewField('snippets', '''
         function(doc) {
           emit([doc.mimetype, doc.time], {
             title: doc.title, author: doc.author, time: doc.time,

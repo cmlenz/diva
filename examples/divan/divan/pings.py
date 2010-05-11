@@ -7,6 +7,7 @@ import re
 from SimpleXMLRPCServer import SimpleXMLRPCDispatcher
 import sys
 from urllib import unquote
+from urllib2 import urlopen, URLError
 from urlparse import urlsplit
 from xmlrpclib import ServerProxy, Error, Fault
 
@@ -16,7 +17,6 @@ from diva.http import abort, allow
 from diva.templating import output
 from diva.util import truncate
 from genshi.util import striptags
-from httplib2 import Http
 
 from divan import moderation, view
 from divan.model import Post, Ping
@@ -78,11 +78,9 @@ def pingback_received(request, src_uri, dst_uri):
 
     log.info('Fetching resource at %r', src_uri)
     try:
-        http = Http()
-        resp, body = http.request(src_uri, method='GET')
-        if resp.status != 200:
-            raise Fault(16, 'The specified source URL does not exist')
-    except Exception, e:
+        resp = urlopen(src_uri)
+        body = resp.read()
+    except URLError, e:
         log.exception(e)
         raise Fault(16, 'The specified source URL does not exist')
 
@@ -138,26 +136,19 @@ def _collect_pingbacks(html):
     """Collect all links in the given HTML snippet, and find the associated
     pingback URL by retrieving the linked document via HTTP.
     """
-    http = Http()
     for dst_uri in set(_collect_links(html)):
         try:
-            resp, body = http.request(dst_uri, method='HEAD')
-            if resp.status != 200:
-                log.warn('Could not retrieve URL for pingback: %d %s',
-                         resp.status, resp.reason)
-                continue
-            rpc_uri = resp.get('x-pingback')
+            resp = urlopen(dst_uri)
+            resp_info = resp.info()
+            rpc_uri = resp_info.get('x-pingback')
             if not rpc_uri:
-                mimetype = resp.get('content-type')
+                mimetype = resp_info.get('content-type')
                 if mimetype:
                     mimetype, _ = parse_header(mimetype)
                 if mimetype in ('application/xhtml+xml', 'text/html'):
                     if not body:
-                        resp, body = http.request(dst_uri, method='GET')
-                        if resp.status != 200:
-                            log.warn('Could not retrieve URL for pingback: '
-                                     '%d %s', resp.status, resp.reason)
-                            continue
+                        resp = urlopen(dst_uri)
+                        body = resp.read()
                     rpc_uri = find_rpc_uri(body)
             if not rpc_uri:
                 log.warn('No pingback URL found for %r', dst_uri)
