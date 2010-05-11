@@ -16,7 +16,7 @@ setup(
     zip_safe = False,
 
     install_requires = [
-        'CouchDB>=0.4.0',
+        'CouchDB>=0.7.0',
         'Diva',
         'Pygments>=0.6.0'
     ]
