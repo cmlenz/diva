@@ -164,11 +164,13 @@ class Routing(object):
                 value = ''
             argdict[name] = quote(unicode(value).encode('utf-8'))
 
+        result = None
         reroute = self.reroutes.get(target)
         if reroute is not None:
             result = reroute(**argdict)
-            log.debug('Rerouting URL for route %r to %r', target, result)
-        else:
+            if result is not None:
+                log.debug('Rerouting URL for route %r to %r', target, result)
+        if result is None:
             # FIXME: better error handling/reporting
             result = template % argdict
 
