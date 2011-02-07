@@ -62,7 +62,7 @@ class Post(Document):
         function(keys, values) {
           return sum(values);
         }''',
-        wrapper=lambda row: datetime(row.key[0], row.key[1], 1),
+        wrapper=lambda row: datetime(row['key'][0], row['key'][1], 1),
         name='months', group=True)
 
     all_tags = ViewField('posts', '''
@@ -76,7 +76,7 @@ class Post(Document):
         function(keys, values) {
           return sum(values);
         }''',
-        wrapper=lambda row: row.key,
+        wrapper=lambda row: row['key'],
         name='tags', group=True)
 
     by_month = ViewField('posts', '''
