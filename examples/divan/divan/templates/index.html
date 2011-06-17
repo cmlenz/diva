@@ -31,19 +31,6 @@
           <a href="$path#feedback">Reactions</a>
           (${post.num_pings + post.num_comments})
         </li>
-        <py:with vars="flattr_uid = app.config.get('flattr_uid')">
-          <li py:if="flattr_uid" class="flattr">
-            <a class="FlattrButton" style="display:none"
-               title="${truncate(post.title, 100)}"
-               data-flattr-uid="${flattr_uid}"
-               data-flattr-tags="${post.tags and ', '.join(post.tags) or None}"
-               data-flattr-category="text"
-               data-flattr-button="compact"
-               href="${abs_url(path_to('post', *post.path()))}">
-              ${truncate(HTML(post.body).render('text', encoding=None), 420)}
-            </a>
-          </li>
-        </py:with>
       </ul>
     </div>
   </body>
