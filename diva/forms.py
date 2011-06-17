@@ -649,7 +649,8 @@ def form_filter(request, response, chain):
     stream = chain.next()(request, response, chain)
     if isinstance(stream, Stream) and \
             response.content_type in ('application/xhtml+xml', 'text/html'):
-        if protect:
+        forms = app.ctxt.forms
+        if protect and forms:
             log.debug('Adding form token %r to response', expected)
             response.set_cookie('form_token', expected)
             stream |= Transformer('//form[@method="post"]').prepend(
