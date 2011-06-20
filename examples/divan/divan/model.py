@@ -172,6 +172,9 @@ class Reaction(Document):
           }
         }''')
 
+    @property
+    def is_author(self):
+        return False
 
 
 class Ping(Reaction):
@@ -189,6 +192,13 @@ class Ping(Reaction):
             emit([doc.post_id, doc.uri], null);
           }
         }''')
+
+    @property
+    def is_author(self):
+        uri = app.config.get('blog_uri')
+        if uri:
+            return self.uri.startswith(uri)
+        return False
 
 
 class Comment(Reaction):
@@ -218,3 +228,10 @@ class Comment(Reaction):
     def is_whitelisted(cls, openid):
         rows = cls.whitelist(app.db, group=True)[openid]
         return len(rows) > 0
+
+    @property
+    def is_author(self):
+        openid = app.config.get('blog_author_openid')
+        if openid:
+            return self.openid == openid
+        return False

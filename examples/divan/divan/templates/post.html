@@ -62,7 +62,7 @@
         </p>
         <ol>
           <li py:for="reaction in post.get_reactions()"
-              py:choose="reaction.type" class="${reaction.type.lower()}">
+              py:choose="reaction.type" class="${classes(reaction.type.lower(), self=reaction.is_author)}">
             <py:when test="'Ping'" py:with="ping=reaction">
               <h3>In “<a href="${ping.uri}">${ping.title}</a>”, ${ping.author or 'someone'} says:</h3>
               <p class="pubdate">
