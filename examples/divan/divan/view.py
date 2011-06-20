@@ -3,6 +3,7 @@
 from __future__ import division
 
 from datetime import datetime
+from hashlib import md5
 from itertools import groupby
 from math import ceil
 from operator import attrgetter
@@ -47,6 +48,7 @@ def post(request, response, year, month, slug):
                 [[post.published.isoformat() + 'Z']:])
 
     return render(
+        gravatar_hash = lambda email: md5(email.strip().lower()).hexdigest(),
         post = post,
         prev = prev and prev[0] or None,
         next = next and next[0] or None

@@ -10,23 +10,23 @@
     <py:choose test="reactions">
       <form action="${path_to('moderation')}" method="post" py:when="">
         <table>
-          <thead>
+          <thead><tr>
             <th></th><th>Source</th><th>Time</th>
-          </thead>
+          </tr></thead>
           <tbody>
-            <tr py:for="reaction in reactions">
-              <td><input type="checkbox" name="id" value="${reaction.id}" /></td>
+            <tr py:for="idx, reaction in enumerate(reactions)">
+              <td><input type="checkbox" name="id[$idx]" value="${reaction.id}" /></td>
               <td py:choose="reaction.type">
                 <py:when test="'Comment'">Comment by
                   <a href="${reaction.openid}"><strong>${reaction.author}</strong></a>
                   <blockquote py:if="reaction.markup">
-                    <p>${HTML(reaction.markup)}</p>
+                    ${HTML(reaction.markup)}
                   </blockquote>
                 </py:when>
                 <py:when test="'Ping'">Ping from
                   <a href="${reaction.uri}"><strong>${reaction.title}</strong></a>
                   <blockquote py:if="reaction.excerpt">
-                    <p>${reaction.excerpt}</p>
+                    ${reaction.excerpt}
                   </blockquote>
                 </py:when>
               </td>

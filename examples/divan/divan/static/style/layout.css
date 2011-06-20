@@ -48,6 +48,7 @@ tbody td, tbody th { border-right: 1px solid #aaa; border-left: 1px solid #ccc;
 
 #feedback { margin-top: 3em; }
 #feedback li.actions { list-style: none; }
+#feedback img.avatar { float: left; }
 
 #footer { color: #666; font-size: 90%; margin: 2em 0 0; text-align: center; }
 

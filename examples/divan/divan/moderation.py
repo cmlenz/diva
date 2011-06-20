@@ -3,6 +3,7 @@
 import textwrap
 
 from diva import app
+from diva.forms import Form, TextValidator
 from diva.http import allow
 from diva.i18n import ngettext
 from diva.mail import send_mail, smtp_configured
@@ -13,24 +14,30 @@ from genshi.template.text import NewTextTemplate
 from divan.model import Post, Ping, Comment
 
 
+class ModerationForm(Form):
+    id = [TextValidator()]
+
+
 @allow('GET', 'POST')
 @output('moderation/index.html')
 def index(request, response):
+    form = ModerationForm()
     if request.method == 'POST':
-        for doc_id in request.POST.getall('id'):
-            doc = app.db[doc_id]
+        if form.validate(request.POST):
+            for doc_id in form['id']:
+                doc = app.db[doc_id]
 
-            if 'publish' in request.POST:
-                post = Post.load(app.db, doc['post_id'])
-                if doc['type'] == "Ping":
-                    post.num_pings += 1
-                elif doc['type'] == "Comment":
-                    post.num_comments += 1
-                doc['published'] = True
-                app.db.update([post, doc])
+                if 'publish' in request.POST:
+                    post = Post.load(app.db, doc['post_id'])
+                    if doc['type'] == "Ping":
+                        post.num_pings += 1
+                    elif doc['type'] == "Comment":
+                        post.num_comments += 1
+                    doc['published'] = True
+                    app.db.update([post, doc])
 
-            elif 'delete' in request.POST:
-                del app.db[doc_id]
+                elif 'delete' in request.POST:
+                    del app.db[doc_id]
 
         redirect_to(index)
 
@@ -42,6 +49,8 @@ def index(request, response):
                 yield Ping.wrap(row.value)
 
     return render(
+        errors = form.errors,
+        form = form,
         reactions = list(iter_reactions())
     )
 

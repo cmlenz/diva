@@ -2,6 +2,7 @@
 
 from cgi import parse_header
 from datetime import datetime
+from hashlib import md5
 import logging
 from urllib import urlencode
 from urlparse import urlsplit, urlunsplit
@@ -15,6 +16,7 @@ from genshi import escape, HTML, ParseError
 from genshi.filters import HTMLSanitizer
 from openid.consumer.consumer import Consumer, CANCEL, FAILURE, SUCCESS
 from openid.consumer.discover import DiscoveryFailure
+from openid.extensions.sreg import SRegRequest, SRegResponse
 from openid import oidutil
 
 from divan import moderation, view
@@ -38,8 +40,9 @@ def to_xhtml(text):
 
 
 class CommentForm(Form):
-    openid_url = TextValidator(required=True)
+    openid_url = TextValidator()
     author = TextValidator()
+    email = TextValidator()
     content = TextValidator(required=True)
 
 
@@ -65,6 +68,17 @@ def authenticate(request, response, id):
         log.info('OpenID authentication for %r validated by %r',
                  comment.openid, comment.openid_server)
         comment.authenticated = True
+
+        sreg_req = SRegResponse.fromSuccessResponse(auth_resp)
+        if sreg_req and sreg_req.data:
+            if not comment.email:
+                comment.email = sreg_req.data.get('email')
+            if not comment.author:
+                comment.author = sreg_req.data.get('fullname')
+
+        session.set('openid', comment.openid)
+        session.set('author', comment.author)
+        session.set('email', comment.email)
 
         if Comment.is_whitelisted(comment.openid):
             # OpenID of commenter is on the whitelist, no moderation needed
@@ -96,29 +110,38 @@ def comment(request, response, refid):
         if 'cancel' in request.POST:
             return redirect_to(view.post, *post.path())
         if form.validate(request.POST) and 'preview' not in request.POST:
-            log.info('Attempting OpenID authentication for %r',
-                     form['openid_url'])
-            consumer = Consumer(app.ctxt.session, None)
             try:
-                auth_req = consumer.begin(form['openid_url'])
-            except DiscoveryFailure, e:
-                form.errors['openid_url'] = [e.args[0]]
+                markup = to_xhtml(form['content']).render('xhtml',
+                                                          encoding=None)
+            except ParseError, e:
+                form.errors['content'] = ['HTML parsing error: %s' % e]
             else:
+                comment = Comment(
+                    post_id = post.id,
+                    time = datetime.utcnow(),
+                    markup = markup,
+                    **form.data
+                )
+                if not form['openid_url']:
+                    comment.store(app.db)
+                    return render('thanks.html', post=post, comment=comment)
+
+                log.info('Attempting OpenID authentication for %r',
+                         form['openid_url'])
+                consumer = Consumer(app.ctxt.session, None)
                 try:
-                    markup = to_xhtml(form['content']).render('xhtml',
-                                                              encoding=None)
-                except ParseError, e:
-                    form.errors['content'] = ['HTML parsing error: %s' % e]
+                    auth_req = consumer.begin(form['openid_url'])
+                    if not form['author'] or not form['email']:
+                        auth_req.addExtension(SRegRequest(required=[
+                            'fullname',
+                            'email'
+                        ]))
+                except DiscoveryFailure, e:
+                    form.errors['openid_url'] = [e.args[0]]
                 else:
-                    comment = Comment(
-                        post_id = post.id,
-                        time = datetime.utcnow(),
-                        openid = auth_req.endpoint.claimed_id,
-                        openid_server = auth_req.endpoint.server_url,
-                        openid_identity = auth_req.endpoint.local_id,
-                        markup = markup,
-                        **form.data
-                    )
+                    comment.openid = auth_req.endpoint.claimed_id
+                    comment.openid_server = auth_req.endpoint.server_url
+                    comment.openid_identity = auth_req.endpoint.local_id
                     comment.store(app.db)
 
                     return redirect_to(auth_req.redirectURL(
@@ -131,9 +154,15 @@ def comment(request, response, refid):
         except ParseError, e:
             form.errors['content'] = ['HTML parsing error: %s' % e]
 
+    else:
+        form['openid'] = session.get('openid')
+        form['author'] = session.get('author')
+        form['email'] = session.get('email')
+
     return render(
         errors = form.errors,
         form = form,
+        gravatar_hash = lambda email: md5(email.strip().lower()).hexdigest(),
         post = post,
         preview = preview
     )

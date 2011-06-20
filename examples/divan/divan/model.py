@@ -157,7 +157,7 @@ class Reaction(Document):
           } else if (doc.type == 'Comment' && doc.published) {
             emit([doc.post_id, doc.time], {
               type: doc.type, openid: doc.openid, author: doc.author,
-              markup: doc.markup, time: doc.time
+              email: doc.email, markup: doc.markup, time: doc.time
             });
           }
         }''')
@@ -166,7 +166,8 @@ class Reaction(Document):
         function(doc) {
           if (doc.type == 'Ping' && !doc.published) {
             emit([doc.time, doc.type], doc);
-          } else if (doc.type == 'Comment' && doc.authenticated && !doc.published) {
+          } else if (doc.type == 'Comment' && !doc.published &&
+                     (!doc.openid || doc.authenticated)) {
             emit([doc.time, doc.type], doc);
           }
         }''')
@@ -193,6 +194,7 @@ class Ping(Reaction):
 class Comment(Reaction):
     type = TextField(default='Comment')
     openid = TextField()
+    email = TextField()
     author = TextField()
     content = TextField(default='')
     markup = TextField(default='')
@@ -210,7 +212,7 @@ class Comment(Reaction):
         }''', '''
         function(keys, values) {
           return sum(values);
-        }''')
+        }''', wrapper=lambda row: bool(row))
 
     @classmethod
     def is_whitelisted(cls, openid):

@@ -72,6 +72,8 @@
               <blockquote cite="${ping.uri}">${ping.excerpt}</blockquote>
             </py:when>
             <py:when test="'Comment'" py:with="comment=reaction">
+              <img class="avatar" py:if="comment.email" width="42" height="42"
+                   src="http://gravatar.com/avatar/${gravatar_hash(comment.email)}?s=42" />
               <h3><a href="${comment.openid}">${comment.author or 'someone'}</a> says:</h3>
               <p class="pubdate">
                 ${format.date(comment.time, "long")}<br />

@@ -15,6 +15,8 @@
         <h2>Reactions</h2>
         <ol>
           <li id="preview" class="comment">
+            <img class="avatar" py:if="form['email']" width="32" height="32"
+                 src="http://gravatar.com/avatar/${gravatar_hash(form['email'])}?s=32" />
             <h3><a href="${form['resolved_url']}">${form['author'] or 'Someone'}</a> says:</h3>
             <p class="pubdate" py:with="now=datetime.now()">
               ${format.date(now, "long")}<br />
@@ -31,32 +33,42 @@
       <table class="form" summary=""><tr py:if="None in errors" class="error">
         <td colspan="2">${errors[None]}</td>
       </tr><tr class="${classes(error='openid_url' in errors)}">
-        <th><label for="openid" class="required">Your OpenID:</label></th>
+        <th><label for="openid">Your OpenID:</label></th>
         <td>
           <input type="hidden" name="resolved_url" />
-          <input type="text" id="openid" name="openid_url" class="text"
-                 size="50" value="${request.cookies.get('openid')}" />
+          <input type="text" id="openid" name="openid_url" class="text" size="60" />
           <div py:if="'openid_url' in errors" class="error">${errors.openid_url}</div>
           <p class="hint">
-            You need an OpenID to post comments on this site. Visit
-            <a href="http://openid.net/" tabindex="-1">openid.net</a> to learn more about OpenID.
+            You can use OpenID to post comments on this site. Visit
+            <a href="http://openid.net/" tabindex="-1">openid.net</a> to learn
+            more about OpenID.
           </p>
         </td>
       </tr><tr class="${classes(error='author' in errors)}">
-        <th><label for="name">Your name (optional):</label></th>
+        <th><label for="name">Your name:</label></th>
         <td>
-          <input type="text" id="author" name="author" class="text" size="35"
-                 value="${request.cookies.get('author')}" />
+          <input type="text" id="author" name="author" class="text" size="40" />
           <div py:if="'author' in errors" class="error">${errors.author}</div>
+        </td>
+      </tr><tr class="${classes(error='email' in errors)}">
+        <th><label for="name">Your email address:</label></th>
+        <td>
+          <input type="text" id="email" name="email" class="text" size="40" />
+          <div py:if="'email' in errors" class="error">${errors.email}</div>
+          <p class="hint">
+            Your email address is not published, and only used to pull an
+            avatar image from <a href="http://gravatar.com/">Gravatar</a> (if
+            available).
+          </p>
         </td>
       </tr><tr class="${classes(error='content' in errors)}">
         <th><label for="comment" class="required">Your comment:</label></th>
         <td>
-          <textarea id="comment" name="content" rows="10" cols="60"></textarea>
+          <textarea id="comment" name="content" rows="10" cols="50"></textarea>
           <div py:if="'content' in errors" class="error">${errors.content}</div>
           <p class="hint">
             You can use
-            <a href="http://daringfireball.net/projects/markdown/syntax" tabindex="-1">Markdown</a>
+            <a href="http://daringfireball.net/projects/markdown/syntax" tabindex="-1" target="_blank">Markdown</a>
             here for formatting (links, emphasis, code, and so on).
           </p>
         </td>
