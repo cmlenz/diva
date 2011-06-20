@@ -18,6 +18,7 @@ setup(
 
     install_requires = [
         'CouchDB>=0.7.0',
-        'Diva'
+        'Diva',
+        'python-openid',
     ]
 )
