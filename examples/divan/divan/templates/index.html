@@ -27,7 +27,7 @@
             <a rel="tag" href="${path_to('tag', tag)}">$tag</a><py:if test="len(post.tags) > idx + 1">, </py:if>
           </py:for>
         </li>
-        <li py:if="post.allow_comments or post.num_pings" class="feedback">
+        <li py:if="post.allow_comments or post.num_comments or post.num_pings" class="feedback">
           <a href="$path#feedback">Reactions</a>
           (${post.num_pings + post.num_comments})
         </li>
