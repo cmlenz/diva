@@ -6,9 +6,9 @@ function loadCommentForm(a, url) {
 			return false;
 		}
 		function initForm() {
-			form.find("input[@name='cancel']").click(closeForm);
+			form.find("input[name='cancel']").click(closeForm);
 			form.submit(function() {
-				var data = form.find("input[@type!='submit'], textarea").serialize();
+				var data = form.find("input[type!='submit'], textarea").serialize();
 				$.post(url, data, function(html) {
 					var elem = $(html).get(0);
 					if (/form/i.test(elem.tagName)) {
