@@ -124,6 +124,9 @@ def comment(request, response, refid):
                 )
                 if not form['openid_url']:
                     comment.store(app.db)
+                    moderation.notify(post, comment)
+                    log.info('Comment by %r <%s> awaiting moderation',
+                             comment.author, comment.openid)
                     return render('thanks.html', post=post, comment=comment)
 
                 log.info('Attempting OpenID authentication for %r',
