@@ -3,16 +3,16 @@
       xmlns:py="http://genshi.edgewall.org/">
   <title type="text">${app.config.get('blog_title', 'Divan')}</title>
   <link rel="self" href="${abs_url(path_to('feed', p=(page > 1 and page or None)))}"/>
-  <link rel="alternate" href="${path_to('index')}" type="text/html"/>
-  <link py:if="page > 1" rel="first" href="${path_to('feed')}"
+  <link rel="alternate" href="${abs_url(path_to('index'))}" type="text/html"/>
+  <link py:if="page > 1" rel="first" href="${abs_url(path_to('feed'))}"
         type="application/atom+xml"/>
-  <link py:if="page > 1" rel="previous" href="${path_to('feed', p=(page > 2 and page - 1 or None))}"
+  <link py:if="page > 1" rel="previous" href="${abs_url(path_to('feed', p=(page > 2 and page - 1 or None)))}"
         type="application/atom+xml"/>
-  <link py:if="num_pages > page" rel="next" href="${path_to('feed', p=page + 1)}"
+  <link py:if="num_pages > page" rel="next" href="${abs_url(path_to('feed', p=page + 1))}"
         type="application/atom+xml"/>
-  <link py:if="num_pages > page" rel="last" href="${path_to('feed', p=num_pages)}"
+  <link py:if="num_pages > page" rel="last" href="${abs_url(path_to('feed', p=num_pages))}"
         type="application/atom+xml"/>
-  <icon>${path_to('favicon')}</icon>
+  <icon>${abs_url(path_to('favicon'))}</icon>
   <updated py:if="posts">${format.datetime(posts[0].updated, "yyyy-MM-dd'T'HH:mm:ss'Z'")}</updated>
   <author>
     <name>${app.config.get('blog_author', '')}</name>
