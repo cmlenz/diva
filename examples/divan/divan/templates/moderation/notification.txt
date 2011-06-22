@@ -9,8 +9,9 @@ Excerpt:
 ${quote(ping.excerpt)}
 {% end %}{% end %}\
 {% when 'Comment' %}{% with comment=reaction %}\
-Comment by:     ${comment.author}
-OpenID URL:     <${comment.openid}>
+Comment by:     ${comment.author or 'Unknown'}
+Email:          ${comment.email}
+OpenID URL:     <${comment.openid or '?'}>
 Content:
 ${quote(comment.content)}
 {% end %}{% end %}\
