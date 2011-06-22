@@ -3,7 +3,7 @@
 
   <py:match path="head" once="true"><head py:attrs="select('@*')">
     <title py:with="title = list(select('title/text()'))">
-      ${app.config.get('blog_title', 'Divan')}<py:if test="title"> - ${title}</py:if>
+      <py:if test="title">${title} - </py:if>${app.config.get('blog_author', 'Divan')}
     </title>
     <link rel="icon" href="${path_to('favicon')}" type="image/x-ico" />
     <link rel="shortcut icon" href="${path_to('favicon')}" type="image/x-ico" />
