@@ -22,6 +22,7 @@ class Post(Document):
     extended = TextField(default='')
     published = DateTimeField()
     updated = DateTimeField()
+    draft = BooleanField()
 
     tags = ListField(TextField())
 
@@ -53,7 +54,7 @@ class Post(Document):
 
     all_months = ViewField('posts', '''
         function(doc) {
-          if (doc.type == 'Post') {
+          if (doc.type == 'Post' && !doc.draft) {
             var year = parseInt(doc.published.substr(0, 4), 10);
             var month = parseInt(doc.published.substr(5, 2), 10);
             emit([year, month], 1);
@@ -67,7 +68,7 @@ class Post(Document):
 
     all_tags = ViewField('posts', '''
         function(doc) {
-          if (doc.type == 'Post' && doc.tags) {
+          if (doc.type == 'Post' && !doc.draft && doc.tags) {
             for (var idx in doc.tags) {
               emit(doc.tags[idx], 1);
             }
@@ -81,7 +82,7 @@ class Post(Document):
 
     by_month = ViewField('posts', '''
         function(doc) {
-          if (doc.type == 'Post') {
+          if (doc.type == 'Post' && !doc.draft) {
             var year = parseInt(doc.published.substr(0, 4), 10);
             var month = parseInt(doc.published.substr(5, 2), 10);
             emit([year, month, doc.published], {
@@ -94,7 +95,7 @@ class Post(Document):
 
     by_slug = ViewField('posts', '''
         function(doc) {
-          if (doc.type == 'Post') {
+          if (doc.type == 'Post' && !doc.draft) {
             var year = parseInt(doc.published.substr(0, 4), 10);
             var month = parseInt(doc.published.substr(5, 2), 10);
             emit([year, month, doc.slug], doc);
@@ -103,7 +104,7 @@ class Post(Document):
 
     by_tag = ViewField('posts', u'''
         function(doc) {
-          if (doc.type == 'Post' && doc.tags) {
+          if (doc.type == 'Post' && !doc.draft && doc.tags) {
             for (var idx in doc.tags) {
               emit([doc.tags[idx], doc.published], {
                 slug: doc.slug, title: doc.title, author: doc.author,
@@ -117,7 +118,7 @@ class Post(Document):
 
     by_time = ViewField('posts', u'''
         function(doc) {
-          if (doc.type == 'Post') {
+          if (doc.type == 'Post' && !doc.draft) {
             emit([doc.published], {
               slug: doc.slug, title: doc.title, author: doc.author,
               summary: doc.summary, body: doc.body, published: doc.published,

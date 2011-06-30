@@ -5,7 +5,6 @@ from cgi import parse_header
 import logging
 import re
 from SimpleXMLRPCServer import SimpleXMLRPCDispatcher
-import sys
 from urllib import unquote
 from urllib2 import urlopen, URLError
 from urlparse import urlsplit
@@ -27,10 +26,7 @@ log = logging.getLogger('divan.pings')
 @allow('POST')
 @output(mimetype='application/xml')
 def xmlrpc(request, response):
-    if sys.version_info[:2] < (2, 5):
-        dispatcher = SimpleXMLRPCDispatcher()
-    else:
-        dispatcher = SimpleXMLRPCDispatcher(False, 'utf-8')
+    dispatcher = SimpleXMLRPCDispatcher(False, 'utf-8')
     dispatcher.register_introspection_functions()
 
     def handle_ping(src_uri, dst_uri):

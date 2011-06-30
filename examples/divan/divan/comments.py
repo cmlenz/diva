@@ -2,7 +2,6 @@
 
 from cgi import parse_header
 from datetime import datetime
-from hashlib import md5
 import logging
 from urllib import urlencode
 from urlparse import urlsplit, urlunsplit
@@ -12,8 +11,7 @@ from diva.forms import Form, TextValidator
 from diva.http import abort
 from diva.routing import abs_url, path_to, redirect_to
 from diva.templating import output, render
-from genshi import escape, HTML, ParseError
-from genshi.filters import HTMLSanitizer
+from genshi import ParseError
 from openid.consumer.consumer import Consumer, CANCEL, FAILURE, SUCCESS
 from openid.consumer.discover import DiscoveryFailure
 from openid.extensions.sreg import SRegRequest, SRegResponse
@@ -21,22 +19,12 @@ from openid import oidutil
 
 from divan import moderation, view
 from divan.model import Post, Comment
+from divan.utils import gravatar_hash, to_xhtml
+
 
 log = logging.getLogger('divan.comments')
 openid_log = logging.getLogger('openid.consumer')
 oidutil.log = lambda msg, lvl=0: openid_log.debug(msg)
-
-
-def to_xhtml(text):
-    if text is None:
-        text = ''
-    try:
-        from markdown2 import markdown
-    except ImportError:
-        log.warning('markdown2 import failed', exc_info=True)
-        return HTML(escape(text))
-    else:
-        return HTML(markdown(text, html4tags=True)) | HTMLSanitizer()
 
 
 class CommentForm(Form):
@@ -165,7 +153,7 @@ def comment(request, response, refid):
     return render(
         errors = form.errors,
         form = form,
-        gravatar_hash = lambda email: md5(email.strip().lower()).hexdigest(),
+        gravatar_hash = gravatar_hash,
         post = post,
         preview = preview
     )

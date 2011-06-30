@@ -299,6 +299,7 @@ def _update_post(post, data):
     body = HTML(entry['content']) | HTMLSanitizer() | \
            Transformer('.[local-name()="div"]').unwrap()
     post.body, post.extended = _split_body_extended(body)
+    post.draft = entry['draft']
 
     if 'summary' in entry:
         post.summary = entry['summary']

@@ -12,7 +12,7 @@ from divan.model import Post
 class UtilsTestCase(unittest.TestCase):
 
     def test_extract_summary(self):
-        body = '''<p>Here we go <em>again</em>.</p>
+        body = u'''<p>Here we go <em>again</em>.</p>
         <ul>
           <li>A list</li>
           <li>item</li>
@@ -29,7 +29,7 @@ class UtilsTestCase(unittest.TestCase):
                          publish._make_slug(u'Iñtërnâtiônàlizätiön'))
 
     def test_parse_entry(self):
-        body = '''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+        body = u'''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
         <entry xmlns="http://www.w3.org/2005/Atom">
             <title type="text">Test</title>
             <content type="html" xml:space="preserve">
@@ -47,7 +47,7 @@ class UtilsTestCase(unittest.TestCase):
         self.assertEqual(True, entry['draft'])
 
     def test_split_body_extended(self):
-        body = '''<p>Foo bar</p>
+        body = u'''<p>Foo bar</p>
         <hr id="more" />
         <p>And here's the extended text.</p>
         '''
@@ -56,7 +56,7 @@ class UtilsTestCase(unittest.TestCase):
                          publish._split_body_extended(HTML(body)))
 
     def test_split_body_extended_no_separator(self):
-        body = '<p>Foo bar</p>'
+        body = u'<p>Foo bar</p>'
         self.assertEqual(('<p>Foo bar</p>', ''),
                           publish._split_body_extended(HTML(body)))
 

@@ -8,7 +8,6 @@ from divan import comments
 
 def suite():
     suite = unittest.TestSuite()
-    suite.addTest(doctest.DocTestSuite(comments))
     return suite
 
 

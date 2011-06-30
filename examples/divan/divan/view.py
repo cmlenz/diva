@@ -3,19 +3,20 @@
 from __future__ import division
 
 from datetime import datetime
-from hashlib import md5
 from itertools import groupby
 from math import ceil
 from operator import attrgetter
 
 from diva import app
-from diva.http import abort
+from diva.http import abort, allow
 from diva.routing import redirect_to
 from diva.templating import output, render
 
 from divan.model import Post, Ping, Comment
+from divan.utils import gravatar_hash
 
 
+@allow('GET')
 @output('index.html')
 def index(request, response):
     return render(
@@ -23,6 +24,7 @@ def index(request, response):
     )
 
 
+@allow('GET')
 @output('index.xml', mimetype='application/atom+xml')
 def feed(request, response):
     page = int(request.GET.get('p', '1'))
@@ -36,6 +38,7 @@ def feed(request, response):
     )
 
 
+@allow('GET')
 @output('post.html')
 def post(request, response, year, month, slug):
     posts = list(Post.by_slug(app.db)[(year, month, slug)]) or abort(404)
@@ -48,13 +51,28 @@ def post(request, response, year, month, slug):
                 [[post.published.isoformat() + 'Z']:])
 
     return render(
-        gravatar_hash = lambda email: md5(email.strip().lower()).hexdigest(),
+        gravatar_hash = gravatar_hash,
         post = post,
         prev = prev and prev[0] or None,
         next = next and next[0] or None
     )
 
 
+@allow('GET')
+@output('post.html')
+def draft(request, response, uuid):
+    obj = Post.load(app.db, uuid) or abort(404)
+    if not obj.draft:
+        redirect_to(post, *obj.path())
+    return render(
+        gravatar_hash = gravatar_hash,
+        post = obj,
+        prev = None,
+        next = None
+    )
+
+
+@allow('GET')
 @output('archives.html')
 def archives(request, response):
     if 'tag' in request.POST:
@@ -65,6 +83,7 @@ def archives(request, response):
     )
 
 
+@allow('GET')
 @output('tag.html')
 def tag(request, response, tag):
     return render(
@@ -74,6 +93,7 @@ def tag(request, response, tag):
     )
 
 
+@allow('GET')
 @output('tag.xml', mimetype='application/atom+xml')
 def tag_feed(request, response, tag):
     page = int(request.GET.get('p', '1'))
@@ -89,6 +109,7 @@ def tag_feed(request, response, tag):
     )
 
 
+@allow('GET')
 @output('month.html')
 def month(request, response, year, month):
     posts = []
@@ -111,6 +132,7 @@ def month(request, response, year, month):
     )
 
 
+@allow('GET')
 @output('sitemap.xml', mimetype='application/xml')
 def sitemap(request, response):
     return render(

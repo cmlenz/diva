@@ -55,7 +55,7 @@
         </li>
       </ul>
 
-      <div id="feedback" py:if="post.num_pings or post.num_comments or post.allow_comments">
+      <div id="feedback" py:if="not post.draft and (post.num_pings or post.num_comments or post.allow_comments)">
         <h2>Reactions</h2>
         <p class="empty" py:if="not (post.num_pings + post.num_comments)">
           No comments or pings so far.
