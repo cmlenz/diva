@@ -2,13 +2,13 @@
 
 from __future__ import division
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from itertools import groupby
 from math import ceil
 from operator import attrgetter
 
 from diva import app
-from diva.http import abort, allow
+from diva.http import abort, allow, caching
 from diva.routing import redirect_to
 from diva.templating import output, render
 
@@ -17,6 +17,7 @@ from divan.utils import gravatar_hash
 
 
 @allow('GET')
+@caching(max_age=int(app.config.get('cache_max_age', '60')))
 @output('index.html')
 def index(request, response):
     return render(
@@ -25,6 +26,7 @@ def index(request, response):
 
 
 @allow('GET')
+@caching(max_age=int(app.config.get('cache_max_age', '60')))
 @output('index.xml', mimetype='application/atom+xml')
 def feed(request, response):
     page = int(request.GET.get('p', '1'))
@@ -39,6 +41,7 @@ def feed(request, response):
 
 
 @allow('GET')
+@caching(max_age=int(app.config.get('cache_max_age', '60')))
 @output('post.html')
 def post(request, response, year, month, slug):
     posts = list(Post.by_slug(app.db)[(year, month, slug)]) or abort(404)
@@ -73,6 +76,7 @@ def draft(request, response, uuid):
 
 
 @allow('GET')
+@caching(max_age=int(app.config.get('cache_max_age', '60')))
 @output('archives.html')
 def archives(request, response):
     if 'tag' in request.POST:
@@ -84,6 +88,7 @@ def archives(request, response):
 
 
 @allow('GET')
+@caching(max_age=int(app.config.get('cache_max_age', '60')))
 @output('tag.html')
 def tag(request, response, tag):
     return render(
@@ -94,6 +99,7 @@ def tag(request, response, tag):
 
 
 @allow('GET')
+@caching(max_age=int(app.config.get('cache_max_age', '60')))
 @output('tag.xml', mimetype='application/atom+xml')
 def tag_feed(request, response, tag):
     page = int(request.GET.get('p', '1'))
@@ -110,6 +116,7 @@ def tag_feed(request, response, tag):
 
 
 @allow('GET')
+@caching(max_age=int(app.config.get('cache_max_age', '60')))
 @output('month.html')
 def month(request, response, year, month):
     posts = []

@@ -45,7 +45,8 @@ if __name__ == '__main__':
         blog_author = 'Joe',
         blog_author_email = 'joe@example.org',
         blog_title = 'Some Blog',
+        cache_max_age = 60, # seconds
         db_uri = 'http://localhost:5984/divan/',
-        
+
         flattr_api = 'http://api.flattr.com/js/0.6/load.js?mode=auto',
     ))
