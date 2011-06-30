@@ -103,7 +103,7 @@ def _add_caching_headers(response, max_age=None, vary_on=None, **options):
                 max_age.seconds + max_age.days * 86400
             ))
         if params:
-            headers['Cache-Control'] = '; '.join(params)
+            headers['Cache-Control'] = ', '.join(params)
 
     if max_age is not None and 'Expires' not in headers:
         expires = datetime.utcnow() + max_age
