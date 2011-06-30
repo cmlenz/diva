@@ -5,7 +5,9 @@
   <id py:if="entry.published">${entry.atom_id()}</id>
   <category py:for="tag in sorted(entry.tags)" term="$tag"
             scheme="${abs_url(path_to('atom_categories'))}"/>
-  <link py:if="entry.published and not is_media" rel="alternate"
+  <link py:if="entry.draft and not is_media" rel="alternate"
+        type="text/html" href="${abs_url(path_to('draft', entry.id))}"/>
+  <link py:if="not entry.draft and not is_media" rel="alternate"
         type="text/html" href="${abs_url(path_to('post', *entry.path()))}"/>
   <py:choose test="is_media">
     <py:when>
