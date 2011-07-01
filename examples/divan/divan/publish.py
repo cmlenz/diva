@@ -219,7 +219,7 @@ def _parse_entry(data):
     entry = et.fromstring(data)
 
     ATOM_NS = 'http://www.w3.org/2005/Atom',
-    APP_NS = 'http://purl.org/atom/app#'
+    APP_NS = 'http://www.w3.org/2007/app'
 
     # TODO: support @type
     title = entry.find('{%s}title' % ATOM_NS)

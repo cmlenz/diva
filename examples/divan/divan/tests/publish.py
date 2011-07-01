@@ -35,13 +35,13 @@ class UtilsTestCase(unittest.TestCase):
             <content type="html" xml:space="preserve">
                 <![CDATA[<p>Testing published versus draft. This is a draft.</p>]]>
             </content>
-            <app:control xmlns:app='http://purl.org/atom/app#'>
+            <app:control xmlns:app='http://www.w3.org/2007/app'>
                 <app:draft>yes</app:draft>
             </app:control>
             <generator url="http://www.red-sweater.com/marsedit/">MarsEdit</generator>
         </entry>'''
         entry = publish._parse_entry(body)
-        self.assertEqual('Test', entry['title'])
+            self.assertEqual('Test', entry['title'])
         self.assertEqual('<p>Testing published versus draft. This is a draft.</p>',
                          entry['content'])
         self.assertEqual(True, entry['draft'])
