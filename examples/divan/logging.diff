@@ -1,0 +1,30 @@
+Index: divan/publish.py
+===================================================================
+--- divan/publish.py	(revision 256)
++++ divan/publish.py	(working copy)
+@@ -4,6 +4,7 @@
+ import logging
+ from math import ceil
+ import os
++from pprint import pformat
+ import re
+ import shutil
+ import unicodedata
+@@ -215,6 +216,8 @@
+ 
+ 
+ def _parse_entry(data):
++    log.debug('Parsing entry:\n%s\n', data)
++
+     retval = {}
+     entry = et.fromstring(data)
+ 
+@@ -256,6 +259,8 @@
+         if draft is not None and draft.text.strip() == 'yes':
+             retval['draft'] = True
+ 
++    log.debug('Entry parsed to:\n%s\n', pformat(retval))
++
+     return retval
+ 
+ 
