@@ -10,7 +10,6 @@
     <link py:if="next" rel="next" type="text/html" title="${next.title}"
           href="${path_to('post', *next.path())}" />
     <link py:if="post.allow_pings" rel="pingback" href="${path_to('rpc')}" />
-    <script src="${path_to('media', 'script/comments.js')}" type="text/javascript"></script>
   </head>
   <body>
     <ul id="shortcuts" py:if="prev or next">
@@ -91,7 +90,7 @@
       </div>
       <script type="text/javascript" py:if="post.allow_comments">
         $("#feedback button").click(function() {
-          loadCommentForm($(this), "${path_to('comment', post.id)}");
+          $.divan.loadCommentForm($(this), "${path_to('comment', post.id)}");
           return false;
         });
       </script>

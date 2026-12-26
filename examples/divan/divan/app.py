@@ -5,7 +5,7 @@ from couchdb import Database
 from couchdb.design import ViewDefinition
 from diva.core import Application
 
-from divan.model import Post, Reaction, Ping, Comment
+from divan.model import Post, Reaction, Ping, Comment, PageView
 
 
 class Blog(Application):
@@ -21,7 +21,9 @@ class Blog(Application):
 
             Reaction.by_post, Reaction.by_time,
             Comment.whitelist,
-            Ping.by_uri
+            Ping.by_uri,
+
+            PageView.by_time
         ])
 
     def db(self):

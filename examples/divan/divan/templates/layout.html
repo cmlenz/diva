@@ -12,6 +12,7 @@
     <link rel="home" href="${path_to('index')}" title="Home" />
     <link rel="service" href="${path_to('atom_service')}" type="application/atomsvc+xml" />
     <script src="${path_to('media', 'script/jquery.js')}"></script>
+    <script src="${path_to('media', 'script/divan.js')}"></script>
     <py:with vars="flattr_api = app.config.get('flattr_api');
                    flattr_uid = app.config.get('flattr_uid')">
       <script py:if="flattr_api and flattr_uid">(function() {
@@ -41,6 +42,9 @@
         Powered by <a href="http://code.cmlenz.net/diva/wiki/Divan">Divan</a>
       </div>
     </div>
+    <script py:if="not value_of('notracking')">
+      $.divan.trackPageview("${path_to('track')}");
+    </script>
   </body></py:match>
 
   <xi:include href="site.html"><xi:fallback /></xi:include>

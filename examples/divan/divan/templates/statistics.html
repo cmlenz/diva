@@ -1,0 +1,33 @@
+<html xmlns:xi="http://www.w3.org/2001/XInclude"
+      xmlns:py="http://genshi.edgewall.org/"
+      py:with="notracking = True">
+  <xi:include href="layout.html" />
+  <head>
+    <title>Statistics</title>
+    <style>
+      .log .odd { background: #efefef; }
+      .log .time { white-space: nowrap; }
+    </style>
+  </head>
+  <body class="statistics">
+    <h1>Statistics</h1>
+    <table class="log">
+      <thead><tr>
+        <th class="time">Time</th>
+        <th class="doc">Document</th>
+        <th class="referrer">Referrer</th>
+      </tr></thead>
+      <tbody>
+        <tr py:for="idx, pageview in enumerate(pageviews)" class="${idx % 2 and 'odd' or 'even'}">
+          <td class="time">${format.datetime(pageview.time, 'short')}</td>
+          <td class="doc">
+            <a href="${pageview.url}">${pageview.title or 'Untitled'}</a>
+          </td>
+          <td class="referrer">
+            <a href="${pageview.referrer}" py:strip="not pageview.referrer">${pageview.referrer}</a>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </body>
+</html>

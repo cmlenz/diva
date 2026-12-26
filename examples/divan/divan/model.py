@@ -3,7 +3,7 @@
 from datetime import datetime
 from itertools import groupby
 
-from couchdb.mapping import Document, BooleanField, DateTimeField, \
+from couchdb.mapping import Document, Mapping, BooleanField, DateTimeField, \
                             IntegerField, TextField, DictField, ListField, \
                             ViewField
 from diva import app
@@ -236,3 +236,36 @@ class Comment(Reaction):
         if openid:
             return self.openid == openid
         return False
+
+
+class PageView(Document):
+    type = TextField(default='PageView')
+    time = DateTimeField()
+    addr = TextField()
+    user_agent = TextField()
+    url = TextField()
+    title = TextField()
+    referrer = TextField()
+    language = TextField()
+    screen = DictField(Mapping.build(
+        width = IntegerField(),
+        height = IntegerField()
+    ))
+    window = DictField(Mapping.build(
+        width = IntegerField(),
+        height = IntegerField()
+    ))
+    depth = IntegerField()
+    cookies = BooleanField()
+    tzoffset = IntegerField()
+
+    by_time = ViewField('pageviews', '''
+        function(doc) {
+          if (doc.type == "PageView") {
+            emit([doc.time], {
+              url: doc.url,
+              title: doc.title,
+              referrer: doc.referrer
+            });
+          }
+        }''')
