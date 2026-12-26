@@ -155,7 +155,7 @@ def match(etag=None, last_modified=None):
         return
 
     if etag is not None:
-        response.etag = str('"%s"' % etag) # FIXME: WebOb #251
+        response.etag = str(etag) # FIXME: WebOb #251
         if request.method in ('PUT', 'DELETE') and request.if_match \
                 and etag not in request.if_match:
             log.debug('Etag %r did not match %r', etag, request.if_match)

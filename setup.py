@@ -25,7 +25,7 @@ setup(
     install_requires = [
         'Babel>=0.9.2',
         'Genshi>=0.5',
-        'WebOb>=0.9.2'
+        'WebOb>=1.0.0'
     ],
     setup_requires = ['Babel'],
 
