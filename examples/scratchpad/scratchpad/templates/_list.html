@@ -1,8 +1,10 @@
 <dl class="snippets" xmlns:py="http://genshi.edgewall.org/">
   <?python from pygments.lexers import get_lexer_for_mimetype ?>
-  <py:for each="snippet in snippets">
+  <py:for each="result in snippets"
+      py:with="snippet = result.get('snippet', result);
+               language = snippet.language.split()[0]">
     <dt>
-      <a href="${path_to('view', snippet.id)}">${snippet.title}</a>
+      <a href="${path_to('view', snippet.uid)}" class="searchable">${snippet.title}</a>
     </dt>
     <dd class="pubdate">
       ${format.date(snippet.time, "long")}<br />
@@ -10,15 +12,14 @@
     </dd>
     <dd class="info">
       <span class="author">By
-        <a href="${path_to('by_author', snippet.author)}">${snippet.author}</a>
+        <a href="${path_to('by_author', snippet.author)}" class="searchable">${snippet.author}</a>
       </span>
       <span class="language">as
-        <a href="${path_to('by_type', snippet.mimetype)}">${get_lexer_for_mimetype(snippet.mimetype).name}</a>
-      </span>
-      <span class="comments" py:if="snippet._data.num_comments">
-        (<a href="${path_to('view', snippet.id)}#comments">${ngettext('%(num)d comment', '%(num)d comments', snippet._data.num_comments)}</a>)
+        <py:for each="language, sep in separated(snippet.language.split())">
+          <a href="${path_to('by_language', language)}" class="searchable">${language}</a>${sep}
+        </py:for>
       </span>
     </dd>
-    <dd class="description" py:if="snippet.description">${snippet.description}</dd>
+    <dd class="description searchable" py:if="snippet.description">${snippet.description}</dd>
   </py:for>
 </dl>

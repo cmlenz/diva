@@ -3,85 +3,53 @@
   <xi:include href="layout.html" />
   <head>
     <title>${snippet.title}</title>
-    <link rel="alternate" type="application/atom+xml"
-          href="${path_to('comment_feed', snippet.id)}" />
     <link rel="stylesheet" type="text/css"
           href="${path_to('pygments_style', prefs.style)}" />
   </head>
-  <body>
-    <h1>${snippet.title}</h1>
+  <body py:with="language = snippet.language.split()[0]">
     <p class="pubdate">
       ${format.date(snippet.time, "long")}<br />
       ${format.time(snippet.time, "short")}
     </p>
+    <h1 class="editable">${snippet.title}</h1>
     <p class="info">
       <?python from pygments.lexers import get_lexer_for_mimetype ?>
       <span class="author">By
-        <a href="${path_to('by_author', snippet.author)}">${snippet.author}</a>
+        <a href="${path_to('by_author', snippet.author)}" class="editable">${snippet.author}</a>
       </span>
       <span class="language">as
-        <a href="${path_to('by_type', snippet.mimetype)}">${get_lexer_for_mimetype(snippet.mimetype).name}</a>
+        <py:for each="language, sep in separated(snippet.language.split())">
+          <a href="${path_to('by_language', language)}" class="searchable">${language}</a>${sep}
+        </py:for>
       </span>
     </p>
-    <p class="description" py:if="snippet.description">
+    <p class="editable description">
       ${snippet.description}
     </p>
 
-    <div class="highlighted-wrap"><table class="highlighted">
-      <col class="lineno" /><col class="text" />
-      <thead>
-        <th></th>
-        <th>
-          <label>Theme:
-            <select id="theme">
-              <option py:for="style in sorted(styles)" value="$style"
-                      selected="${(style == prefs.style) or None}">${style.title()}</option>
-            </select>
-          </label>
-          <label>Tab width:
-            <select id="tab-width">
-              <option py:for="tab_width in [2, 3, 4, 8]"
-                      selected="${(tab_width == prefs.tab_width) or None}">$tab_width</option>
-            </select>
-          </label>
-          <label>
-            <input type="checkbox" id="wrap-lines" checked="checked" /> Wrap long lines
-          </label>
-          <label>
-            <input type="checkbox" id="show-linenos" checked="checked" /> Show line numbers
-          </label>
-        </th>
-      </thead>
-      <tbody>
-        <tr py:for="lineno, text in enumerate(pygments.lines(snippet.content.expandtabs(prefs.tab_width), snippet.mimetype))">
-          <th id="line${lineno + 1}"><a href="#line${lineno + 1}">${lineno + 1}</a></th>
-          <td class="wrap">$text </td>
-        </tr>
-      </tbody>
-    </table></div>
-
-    <p id="options">
-      <a href="${path_to('download', snippet.id)}">Download Raw Source</a>
-    </p>
-
-    <div id="feedback">
-      <h2>Comments</h2>
-      <p py:if="not snippet.comments" class="empty">
-        No comments so far.
-      </p>
-      <ol>
-        <xi:include href="_comment.html"
-                    py:for="num, comment in enumerate(snippet.comments)" />
-        <li class="actions">
-          <form method="get" action="${path_to('comment', snippet.id)}"><div>
-            <button type="submit">Add Comment …</button>
-          </div></form>
-        </li>
-      </ol>
+    <div class="codebox">
+      <div class="highlightoptions">
+        <label class="theme">Theme:
+          <select id="theme">
+            <option py:for="style in sorted(styles)" value="$style"
+                    selected="${(style == prefs.style) or None}">${style.title()}</option>
+          </select>
+        </label>
+        <label>Tab width:
+          <select id="tab-width">
+            <option py:for="tab_width in [2, 3, 4, 8]"
+                    selected="${(tab_width == prefs.tab_width) or None}">$tab_width</option>
+          </select>
+        </label>
+      </div>
+      ${highlighted}
     </div>
 
+    <p id="options">
+      <a href="${path_to('download', snippet.uid)}">Download Raw Source</a>
+    </p>
+
     <script type="text/javascript" src="${path_to('media', 'cookies.js')}"></script>
-    <script type="text/javascript" src="${path_to('media', 'comments.js')}"></script>
     <script type="text/javascript">
       $("#theme").change(function() {
         setCookie("style", this.value, 60);
@@ -91,34 +59,7 @@
         setCookie("tab-width", this.value, 60);
         document.location.reload();
       });
-      $("#wrap-lines").click(function() {
-        if (this.checked) {
-          deleteCookie("nowrap-lines");
-        } else {
-          setCookie("nowrap-lines", "yes", 60);
-        }
-        $("table.highlighted td").toggleClass("wrap");
-      });
-      $("#show-linenos").click(function() {
-        if (this.checked) {
-          deleteCookie("hide-linenos");
-        } else {
-          setCookie("hide-linenos", "yes", 60);
-        }
-        $("table.highlighted col:first, table.highlighted thead th:first, table.highlighted tbody th").toggle();
-      });
-      $("#feedback li.actions form").submit(function() {
-        loadCommentForm($(this), "${path_to('comment', snippet.id)}");
-        return false;
-      });
-      $(window).load(function() {
-        if (getCookie("nowrap-lines")) {
-          $("#wrap-lines").each(function() { this.checked = false; }).triggerHandler("click");
-        }
-        if (getCookie("hide-linenos")) {
-          $("#show-linenos").each(function() { this.checked = false; }).triggerHandler("click");
-        }
-      }, 1000);
+      $(".editable").makeEditable();
     </script>
   </body>
 </html>

@@ -1,0 +1,5 @@
+/build
+/dist
+/index
+/*.egg-info
+/*.pyc

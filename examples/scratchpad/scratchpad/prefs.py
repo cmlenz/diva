@@ -23,5 +23,5 @@ class Preferences(object):
         return self.request.cookies.get('author', 'anonymous')
 
     @property
-    def mimetype(self):
-        return self.request.cookies.get('mimetype', 'text/plain')
+    def type(self):
+        return self.request.cookies.get('type', 'text/plain')
